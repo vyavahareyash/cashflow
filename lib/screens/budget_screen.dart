@@ -446,19 +446,19 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
 
-                    // SUMMARY SPEND CHIPS (Budgeted vs Unbudgeted vs Total)
+                    // SUMMARY SPEND CHIPS (in budgets vs outside budgets vs total)
                     Wrap(
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
                       children: [
                         _buildSpendChip(
-                          'Budgeted',
+                          'Spent in budgets',
                           AppFormatters.currency(_totalSpent),
                           isDark ? AppColors.emerald500 : AppColors.emerald700,
                           isDark,
                         ),
                         _buildSpendChip(
-                          'Unbudgeted',
+                          'Spent outside budgets',
                           AppFormatters.currency(_totalUnbudgetedSpent),
                           AppColors.orange,
                           isDark,

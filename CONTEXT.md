@@ -24,6 +24,14 @@ _Avoid_: Pot, vault, piggy bank, deposit
 An intentional monthly spending target used for pacing and awareness rather than an escrow reserve.
 _Avoid_: Hard limit, allowance, expense cap
 
+**Spent in Budgets**:
+The Payday Cycle's expenses in categories that have a Category Budget.
+_Avoid_: Budgeted (as a spend label)
+
+**Spent outside Budgets**:
+The Payday Cycle's expenses outside categories with a Category Budget, including uncategorized transactions and deleted categories.
+_Avoid_: Unbudgeted (as a spend label)
+
 **Payday Cycle**:
 A spending period anchored to the user's monthly salary date rather than the first day of the calendar month.
 _Avoid_: Billing cycle, statement period, calendar month

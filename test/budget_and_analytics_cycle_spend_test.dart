@@ -41,7 +41,7 @@ void main() {
   }
 
   testWidgets(
-    'BudgetScreen displays budgeted, unbudgeted, and total cycle spend chips',
+    'BudgetScreen chips show spend in and outside budgets and total cycle outflow',
     (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
@@ -85,12 +85,13 @@ void main() {
       expect(find.text('Spent so far'), findsOneWidget);
       expect(find.text(AppFormatters.currency(3000.0)), findsWidgets);
 
-      // Summary chips display Budgeted, Unbudgeted, and Total Cycle Outflow
-      expect(find.text('Budgeted: '), findsOneWidget);
-      expect(find.text('Unbudgeted: '), findsOneWidget);
+      // Summary chips label spending, so they can't be read as the budget total
+      expect(find.text('Spent in budgets: '), findsOneWidget);
+      expect(find.text('Spent outside budgets: '), findsOneWidget);
+      expect(find.text('Budgeted: '), findsNothing);
       expect(find.text('Total Cycle Outflow: '), findsOneWidget);
 
-      // Unbudgeted chip shows 1,500 and Total Cycle Outflow shows 4,500
+      // Spent outside budgets chip shows 1,500 and Total Cycle Outflow shows 4,500
       expect(find.text(AppFormatters.currency(1500.0)), findsWidgets);
       expect(find.text(AppFormatters.currency(4500.0)), findsOneWidget);
     },
