@@ -3646,8 +3646,10 @@ class DatabaseHelper {
       final existingAccounts = await txn.query('accounts');
       final accountIdMap = <int, int>{};
       final localAccountNames = <String, int>{};
-      // Copied balances already include their transactions; never re-apply them.
-      final newAccountIds = <int>{};
+      // Remote accounts whose balance was copied already include their
+      // transactions; never re-apply them. Keyed by remote id, since a second
+      // remote account can merge by name into the same new local row.
+      final copiedRemoteAccountIds = <int>{};
       for (final a in existingAccounts) {
         localAccountNames[(a['name'] as String).toLowerCase().trim()] =
             a['id'] as int;
@@ -3665,7 +3667,7 @@ class DatabaseHelper {
           final newId = await txn.insert('accounts', insertMap);
           accountIdMap[remoteId] = newId;
           localAccountNames[lowerName] = newId;
-          newAccountIds.add(newId);
+          copiedRemoteAccountIds.add(remoteId);
           addedAccounts++;
         }
       }
@@ -3740,11 +3742,14 @@ class DatabaseHelper {
 
       // Positive delta = money in (lowers a credit card's outstanding).
       // Never refuses an overdraft: synced history is already settled.
-      Future<void> applyMergedDelta(int? accountId, double delta) async {
-        if (accountId == null || newAccountIds.contains(accountId)) return;
+      Future<void> applyMergedDelta(int? remoteAccountId, double delta) async {
+        if (remoteAccountId == null ||
+            copiedRemoteAccountIds.contains(remoteAccountId)) {
+          return;
+        }
         await _adjustAccountBalance(
           txn,
-          accountId,
+          accountIdMap[remoteAccountId] ?? remoteAccountId,
           delta,
           allowOverdraft: true,
         );
@@ -3789,18 +3794,16 @@ class DatabaseHelper {
           addedTransactions++;
 
           final amount = (insertMap['amount'] as num).toDouble();
-          final accId = insertMap['account_id'] as int?;
-          final destId = insertMap['destination_account_id'] as int?;
           switch (insertMap['type'] as String? ?? 'expense') {
             case 'expense':
             case 'goal_payment':
-              await applyMergedDelta(accId, -amount);
+              await applyMergedDelta(remoteAccId, -amount);
             case 'income':
-              await applyMergedDelta(accId, amount);
+              await applyMergedDelta(remoteAccId, amount);
             case 'transfer':
             case 'cc_payment':
-              await applyMergedDelta(accId, -amount);
-              await applyMergedDelta(destId, amount);
+              await applyMergedDelta(remoteAccId, -amount);
+              await applyMergedDelta(remoteDestId, amount);
           }
         }
       }

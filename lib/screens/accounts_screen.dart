@@ -1470,7 +1470,8 @@ class CreditCardAccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final limit = creditCard?.creditLimit ?? 0.0;
-    final outstanding = account.balance;
+    // A card overpaid past zero holds a credit, not a negative amount owed.
+    final outstanding = account.balance < 0 ? 0.0 : account.balance;
     final availableCredit = (limit - outstanding).clamp(0.0, double.infinity);
     final utilization = limit > 0 ? (outstanding / limit).clamp(0.0, 1.0) : 0.0;
 
@@ -1980,8 +1981,9 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                   final cardName = card == null
                       ? null
                       : (await db.readAllAccounts())
-                            .firstWhere((a) => a.id == card.accountId)
-                            .name;
+                            .where((a) => a.id == card.accountId)
+                            .firstOrNull
+                            ?.name;
                   if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                   if (context.mounted) {
                     await AppDialogs.showWarning(

@@ -1400,7 +1400,10 @@ class _DashboardScreenState extends State<DashboardScreen>
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                AppFormatters.currency(acc.balance, isPrivate: _isPrivate),
+                AppFormatters.currency(
+                  isCC && acc.balance < 0 ? 0.0 : acc.balance,
+                  isPrivate: _isPrivate,
+                ),
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w700,
                   color: (isCC && acc.balance > 0)
@@ -1817,7 +1820,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             initialValue: selectedAccountId,
                             items: eligibleAccounts.map((acc) {
                               final balanceText = acc.isCreditCard
-                                  ? 'Due: ₹${acc.balance.toStringAsFixed(0)}'
+                                  ? 'Due: ₹${(acc.balance < 0 ? 0.0 : acc.balance).toStringAsFixed(0)}'
                                   : '₹${acc.balance.toStringAsFixed(0)}';
                               return AppChoiceItem<int>(
                                 value: acc.id!,

@@ -71,6 +71,20 @@ class SyncCrypto {
     return utf8.decode(cipher.process(bytes.sublist(12)));
   }
 
+  /// Pure-Dart GCM over a whole-database snapshot would freeze frames, so
+  /// large payloads are sealed and opened on another isolate.
+  static Future<String> encryptInBackground(Uint8List key, String plaintext) =>
+      compute(_encryptArgs, (key, plaintext));
+
+  static Future<String> decryptInBackground(Uint8List key, String box) async =>
+      box.length < _backgroundThreshold
+      ? decrypt(key, box)
+      : compute(_decryptArgs, (key, box));
+
+  static const _backgroundThreshold = 64 * 1024;
+  static String _encryptArgs((Uint8List, String) a) => encrypt(a.$1, a.$2);
+  static String _decryptArgs((Uint8List, String) a) => decrypt(a.$1, a.$2);
+
   static GCMBlockCipher _gcm(bool forEncryption, Uint8List key, Uint8List iv) =>
       GCMBlockCipher(AESEngine())..init(
         forEncryption,

@@ -147,7 +147,7 @@ erDiagram
     }
 ```
 
-Schema v7 adds `transactions.sync_id` so sync can tell a genuine new transaction from one it already has (#177). The unique index `idx_transactions_sync_id` keeps it one row per identity, and the `transactions_assign_sync_id` trigger fills a random id (`lower(hex(randomblob(16)))`) after any insert that leaves it `NULL`, so no insert path has to set it. Rows from before v7 get a deterministic `legacy:` id during migration.
+Schema v7 adds `transactions.sync_id` so sync can tell a genuine new transaction from one it already has (#177). The unique index `idx_transactions_sync_id` keeps it one row per identity, and the `transactions_assign_sync_id` trigger fills a random id (`lower(hex(randomblob(16)))`) after any insert that leaves it `NULL`, so no insert path has to set it. Rows from before v7 get a deterministic `legacy:` id during migration. JSON backups and sync snapshots now carry `sync_id` on every transaction, so a backup exported from v7 can't be restored by an older app version: its restore inserts rows verbatim and fails on the unknown column. Older builds don't check `BackupCodec.schemaVersion`, so they can't refuse the file up front; restore on the same or a newer version.
 
 ### Table Definitions & Foreign Key Rules
 

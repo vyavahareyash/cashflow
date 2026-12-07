@@ -170,6 +170,33 @@ void main() {
       expect(accounts.firstWhere((a) => a.name == 'Card').balance, 1500.0);
     });
 
+    test('a second peer account merged by name into a new one still lands its transactions', () async {
+      final db = DatabaseHelper.instance;
+      final remoteJson = BackupCodec.encode(
+        accounts: [
+          {'id': 1, 'name': 'Cash', 'type': 'Cash', 'balance': 1000.0},
+          {'id': 2, 'name': 'cash ', 'type': 'Cash', 'balance': 500.0},
+        ],
+        categories: [],
+        goals: [],
+        transactions: [
+          {
+            'account_id': 2,
+            'amount': 500.0,
+            'date': '2026-10-01',
+            'type': 'income',
+            'note': 'Gift',
+          },
+        ],
+        lockedAllocations: [],
+      );
+
+      await db.mergeDatabaseFromJSON(remoteJson);
+
+      // 'Cash' copied 1,000; 'cash ' merged into it, so its income applies.
+      expect((await db.readAllAccounts()).single.balance, 1500.0);
+    });
+
     test('two identical same-day transactions both reach this device, and re-sync adds none (#177)', () async {
       final db = DatabaseHelper.instance;
       await db.createAccount(

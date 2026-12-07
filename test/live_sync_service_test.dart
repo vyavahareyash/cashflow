@@ -252,6 +252,41 @@ void main() {
       await server.close(force: true);
     });
 
+    test('parallel wrong-PIN hellos get only three guesses in total', () async {
+      expect(await service.startHost(port: 0), isTrue);
+      final port = service.activePortNotifier.value!;
+      final pin = service.activePinNotifier.value!;
+      final wrongPin = pin == '111111' ? '222222' : '111111';
+
+      final peers = await Future.wait(
+        List.generate(6, (_) => _Peer.pair(port, wrongPin)),
+      );
+      await Future.wait(peers.map((p) => p.ws.done));
+
+      final reasons = peers.map((p) => p.ws.closeReason).toList();
+      expect(reasons.where((r) => r == 'Unauthorized'), hasLength(3));
+      expect(reasons.where((r) => r == 'Rate limited'), hasLength(3));
+    });
+
+    test('a mid-session Bad key close is a drop, not a PIN failure', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        final ws = await WebSocketTransformer.upgrade(request);
+        await ws.close(WebSocketStatus.policyViolation, 'Bad key');
+      });
+
+      await service.connectWithPin(
+        host: '127.0.0.1',
+        port: server.port,
+        pin: '482913',
+      );
+      await _waitFor(
+        () => service.statusNotifier.value == SyncStatus.disconnected,
+      );
+      expect(service.statusMessageNotifier.value, 'Peer disconnected');
+      await server.close(force: true);
+    });
+
     test('host refuses a second device while one is connected', () async {
       expect(await service.startHost(port: 0), isTrue);
       final port = service.activePortNotifier.value!;

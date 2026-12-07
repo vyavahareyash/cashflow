@@ -46,7 +46,13 @@ class LiveSyncService {
   Uint8List? _sessionKey;
   bool _isApplyingRemoteSnapshot = false;
   int _failedAuthAttempts = 0;
+  DateTime _lastPeerFrameAt = DateTime.now();
   static const _rateLimitedReason = 'Rate limited';
+  static const _unauthorizedReason = 'Unauthorized';
+  static const _maxAuthAttempts = 3;
+  // Pongs answer every 5s ping, so this much silence means a dead peer
+  // (e.g. Wi-Fi dropped without a FIN) that would otherwise hold the host.
+  static const _peerTimeout = Duration(seconds: 15);
 
   bool get isConnected => statusNotifier.value == SyncStatus.connected;
 
@@ -127,7 +133,7 @@ class LiveSyncService {
     try {
       final socket = await WebSocketTransformer.upgrade(request);
 
-      if (_failedAuthAttempts >= 3) {
+      if (_failedAuthAttempts >= _maxAuthAttempts) {
         await socket.close(WebSocketStatus.policyViolation, _rateLimitedReason);
         return;
       }
@@ -147,6 +153,16 @@ class LiveSyncService {
         // Hold later frames until key derivation finishes and handlers swap.
         authSub?.pause();
         var handedOff = false;
+        // Reserve the attempt before the slow key derivation, so parallel
+        // hellos can't each get a PIN guess (and two PBKDF2 isolates) in.
+        if (_failedAuthAttempts >= _maxAuthAttempts) {
+          unawaited(authSub?.cancel());
+          unawaited(
+            socket.close(WebSocketStatus.policyViolation, _rateLimitedReason),
+          );
+          return;
+        }
+        _failedAuthAttempts++;
         try {
           final hello = jsonDecode(data.toString()) as Map<String, dynamic>;
           final salt = base64Decode(hello['salt'] as String);
@@ -163,12 +179,15 @@ class LiveSyncService {
           }
 
           if (key == null || msg?.type != 'auth') {
-            _failedAuthAttempts++;
             unawaited(
-              socket.close(WebSocketStatus.policyViolation, 'Unauthorized'),
+              socket.close(
+                WebSocketStatus.policyViolation,
+                _unauthorizedReason,
+              ),
             );
             return;
           }
+          _failedAuthAttempts--; // The secret was right: release the reservation.
           if (_socket != null) {
             unawaited(_refuseBusy(socket, key));
             return;
@@ -310,6 +329,7 @@ class LiveSyncService {
     StreamSubscription? subscription,
   }) {
     _socket = socket;
+    _lastPeerFrameAt = DateTime.now();
     peerDeviceNameNotifier.value = peerName;
     statusNotifier.value = SyncStatus.connected;
     statusMessageNotifier.value = 'Live Sync Active with $peerName';
@@ -325,14 +345,17 @@ class LiveSyncService {
       ..onDone(() {
         // A host can't seal a rejection for a peer with the wrong key, so a
         // refused client only learns why from the close reason.
+        // Other policy closes (e.g. 'Bad key' mid-session) are just drops.
+        final reason = socket.closeReason;
         if (role == SyncRole.client &&
-            socket.closeCode == WebSocketStatus.policyViolation) {
+            socket.closeCode == WebSocketStatus.policyViolation &&
+            (reason == _rateLimitedReason || reason == _unauthorizedReason)) {
           unawaited(
             _fail(
-              socket.closeReason == _rateLimitedReason
+              reason == _rateLimitedReason
                   ? 'Too many failed attempts. '
                         'Restart sync on the host, then try again.'
-                  : 'Authentication failed (${socket.closeReason}). '
+                  : 'Authentication failed. '
                         'Check the PIN or scan the QR code again.',
             ),
           );
@@ -359,10 +382,11 @@ class LiveSyncService {
   }
 
   void _handleSocketMessage(dynamic raw) async {
+    _lastPeerFrameAt = DateTime.now();
     final SyncMessage msg;
     try {
       msg = SyncMessage.fromJson(
-        SyncCrypto.decrypt(_sessionKey!, raw.toString()),
+        await SyncCrypto.decryptInBackground(_sessionKey!, raw.toString()),
       );
     } catch (_) {
       // Not sealed with our session key: a wrong-key peer or an injected frame.
@@ -474,7 +498,11 @@ class LiveSyncService {
         deviceName: SyncNetworkHelper.getDeviceName(),
         payload: jsonSnapshot,
       );
-      _send(message);
+      final key = _sessionKey;
+      if (key == null) return;
+      final box = await SyncCrypto.encryptInBackground(key, message.toJson());
+      // The session may have ended or changed while sealing.
+      if (identical(_sessionKey, key)) _socket?.add(box);
     } catch (e) {
       developer.log(
         'Failed to broadcast snapshot: $e',
@@ -535,6 +563,12 @@ class LiveSyncService {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (isConnected && _socket != null) {
+        if (DateTime.now().difference(_lastPeerFrameAt) > _peerTimeout) {
+          final stale = _socket;
+          _handleDisconnectNotice('Peer stopped responding');
+          unawaited(stale?.close().catchError((_) {}));
+          return;
+        }
         try {
           _send(SyncMessage(type: 'ping'));
         } catch (_) {
