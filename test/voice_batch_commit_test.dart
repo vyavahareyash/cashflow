@@ -681,8 +681,10 @@ void main() {
       final accounts = await db.readAllAccounts();
       expect(accounts.firstWhere((a) => a.id == ccAccountId).balance, 2500.0);
       expect(accounts.firstWhere((a) => a.id == bankId).balance, 10000.0);
-      expect(await db.getLockedAmountForCreditCard(ccId), 3500.0);
-      expect(await db.calculateUsableBalance(), 6500.0);
+      // The 1000 manual reserve already backs part of the debt (#184), so
+      // the voice expense adds only the 1500 not yet covered.
+      expect(await db.getLockedAmountForCreditCard(ccId), 2500.0);
+      expect(await db.calculateUsableBalance(), 7500.0);
 
       await db.deleteTransaction(ids.single);
 
