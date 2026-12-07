@@ -18,7 +18,7 @@ enum SyncStrategy {
 }
 
 class SyncMessage {
-  final String type; // 'auth', 'auth_ok', 'auth_fail', 'snapshot', 'ping', 'pong', 'request_snapshot'
+  final String type; // 'auth', 'auth_ok', 'auth_fail', 'snapshot', 'ping', 'pong', 'request_snapshot', 'host_busy'
   final String? token;
   final String? deviceName;
   final String syncMode; // 'safe_merge' | 'force_replace'

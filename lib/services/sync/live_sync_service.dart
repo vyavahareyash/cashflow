@@ -140,6 +140,7 @@ class LiveSyncService {
       if (queryToken != null &&
           _sessionToken != null &&
           SyncCrypto.constantTimeEquals(queryToken, _sessionToken!)) {
+        if (await _refuseIfBusy(socket)) return;
         _attachSocket(socket, peerName: 'Paired Device', role: SyncRole.host);
         return;
       }
@@ -155,7 +156,7 @@ class LiveSyncService {
 
       authSub = socket.listen((data) {
         authTimeout.cancel();
-        unawaited(authSub?.cancel());
+        var handedOff = false;
         try {
           final msg = SyncMessage.fromJson(data.toString());
           if (msg.type == 'auth') {
@@ -168,16 +169,22 @@ class LiveSyncService {
                 SyncCrypto.constantTimeEquals(providedToken, _sessionPin!);
 
             if (isTokenValid || isPinValid) {
+              if (_socket != null) {
+                unawaited(_refuseIfBusy(socket));
+                return;
+              }
               socket.add(
                 SyncMessage(
                   type: 'auth_ok',
                   deviceName: SyncNetworkHelper.getDeviceName(),
                 ).toJson(),
               );
+              handedOff = true;
               _attachSocket(
                 socket,
                 peerName: msg.deviceName ?? 'Mobile Device',
                 role: SyncRole.host,
+                subscription: authSub,
               );
             } else {
               _failedAuthAttempts++;
@@ -194,11 +201,28 @@ class LiveSyncService {
           }
         } catch (_) {
           unawaited(socket.close(WebSocketStatus.protocolError));
+        } finally {
+          if (!handedOff) unawaited(authSub?.cancel());
         }
       });
     } catch (e) {
       developer.log('Socket upgrade error: $e', name: 'LiveSyncService');
     }
+  }
+
+  /// The host serves one device at a time; a newcomer is told why and closed.
+  Future<bool> _refuseIfBusy(WebSocket socket) async {
+    if (_socket == null) return false;
+    socket.add(
+      SyncMessage(
+        type: 'host_busy',
+        payload:
+            'Another device is already connected to this host. '
+            'Disconnect it first, then try again.',
+      ).toJson(),
+    );
+    await socket.close(WebSocketStatus.policyViolation, 'Host busy');
+    return true;
   }
 
   /// Connects to a Host using scanned QR payload
@@ -278,22 +302,24 @@ class LiveSyncService {
     WebSocket socket, {
     required String peerName,
     required SyncRole role,
+    StreamSubscription? subscription,
   }) {
     _socket = socket;
     peerDeviceNameNotifier.value = peerName;
     statusNotifier.value = SyncStatus.connected;
     statusMessageNotifier.value = 'Live Sync Active with $peerName';
 
-    _socketSubscription = socket.listen(
-      _handleSocketMessage,
-      onError: (e) {
+    // A WebSocket can be listened to only once, so a socket that already went
+    // through PIN auth keeps its subscription and just gets new handlers.
+    _socketSubscription = (subscription ?? socket.listen(null))
+      ..onData(_handleSocketMessage)
+      ..onError((e) {
         developer.log('Socket error: $e', name: 'LiveSyncService');
         _handleDisconnectNotice('Connection error: $e');
-      },
-      onDone: () {
+      })
+      ..onDone(() {
         _handleDisconnectNotice('Peer disconnected');
-      },
-    );
+      });
 
     _startHeartbeat();
 
@@ -324,6 +350,12 @@ class LiveSyncService {
           statusNotifier.value = SyncStatus.error;
           statusMessageNotifier.value = 'Authentication failed: ${msg.payload}';
           await disconnect();
+          break;
+        case 'host_busy':
+          // Disconnect first so its 'Disconnected' message doesn't hide the reason.
+          await disconnect();
+          statusNotifier.value = SyncStatus.error;
+          statusMessageNotifier.value = '${msg.payload}';
           break;
         case 'request_snapshot':
           // Peer requested our snapshot with requested mode

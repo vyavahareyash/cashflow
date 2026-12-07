@@ -4,8 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cashflow/services/sync/live_sync_service.dart';
 import 'package:cashflow/services/sync/sync_models.dart';
 import 'package:cashflow/services/sync/sync_crypto.dart';
+import 'package:cashflow/services/database_helper.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  databaseFactory = databaseFactoryFfi;
+  DatabaseHelper.setTestDatabaseName(inMemoryDatabasePath);
+
   group('LiveSyncService Tests', () {
     late LiveSyncService service;
 
@@ -65,6 +70,49 @@ void main() {
 
       await client.close();
       await server.close(force: true);
+    });
+
+    test('host refuses a second device while one is connected', () async {
+      expect(await service.startHost(port: 0), isTrue);
+      final port = service.activePortNotifier.value!;
+      final pin = service.activePinNotifier.value!;
+
+      Future<WebSocket> connectWithPin() async {
+        final ws = await WebSocket.connect('ws://127.0.0.1:$port');
+        ws.add(
+          SyncMessage(type: 'auth', token: pin, deviceName: 'Phone').toJson(),
+        );
+        return ws;
+      }
+
+      final first = await connectWithPin();
+      final firstMessages = first.asBroadcastStream();
+      final firstReply = SyncMessage.fromJson(
+        (await firstMessages.first).toString(),
+      );
+      expect(firstReply.type, equals('auth_ok'));
+      expect(service.isConnected, isTrue);
+
+      final second = await connectWithPin();
+      final secondMessages = await second.toList();
+      expect(secondMessages, hasLength(1));
+      final refusal = SyncMessage.fromJson(secondMessages.single.toString());
+      expect(refusal.type, equals('host_busy'));
+      expect(refusal.payload, contains('already connected'));
+      expect(second.closeCode, equals(WebSocketStatus.policyViolation));
+      expect(service.isConnected, isTrue);
+      await second.close();
+
+      // After the first device leaves, a new device can connect.
+      await first.close();
+      await firstMessages.drain<void>();
+      while (service.statusNotifier.value != SyncStatus.listening) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      final third = await connectWithPin();
+      final thirdReply = SyncMessage.fromJson((await third.first).toString());
+      expect(thirdReply.type, equals('auth_ok'));
+      await third.close();
     });
   });
 }
