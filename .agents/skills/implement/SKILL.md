@@ -12,4 +12,6 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 Once done, use /code-review to review the work.
 
+If the work changes anything a user can see or do in the app, run /verify-ticket with the ticket's acceptance criteria before committing, and include its `REPORT.md` under `## Evidence` in the PR body. Don't call the work done while the evidence verdict is FAIL or blocked.
+
 Commit your work to the current branch.
