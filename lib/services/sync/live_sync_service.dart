@@ -46,6 +46,7 @@ class LiveSyncService {
   Uint8List? _sessionKey;
   bool _isApplyingRemoteSnapshot = false;
   int _failedAuthAttempts = 0;
+  static const _rateLimitedReason = 'Rate limited';
 
   bool get isConnected => statusNotifier.value == SyncStatus.connected;
 
@@ -127,7 +128,7 @@ class LiveSyncService {
       final socket = await WebSocketTransformer.upgrade(request);
 
       if (_failedAuthAttempts >= 3) {
-        await socket.close(WebSocketStatus.policyViolation, 'Rate limited');
+        await socket.close(WebSocketStatus.policyViolation, _rateLimitedReason);
         return;
       }
 
@@ -328,8 +329,11 @@ class LiveSyncService {
             socket.closeCode == WebSocketStatus.policyViolation) {
           unawaited(
             _fail(
-              'Authentication failed (${socket.closeReason}). '
-              'Check the PIN or scan the QR code again.',
+              socket.closeReason == _rateLimitedReason
+                  ? 'Too many failed attempts. '
+                        'Restart sync on the host, then try again.'
+                  : 'Authentication failed (${socket.closeReason}). '
+                        'Check the PIN or scan the QR code again.',
             ),
           );
         } else {

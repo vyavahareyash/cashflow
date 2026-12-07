@@ -232,6 +232,26 @@ void main() {
       await server.close(force: true);
     });
 
+    test('a rate-limited client is told it made too many attempts', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        final ws = await WebSocketTransformer.upgrade(request);
+        await ws.close(WebSocketStatus.policyViolation, 'Rate limited');
+      });
+
+      await service.connectWithPin(
+        host: '127.0.0.1',
+        port: server.port,
+        pin: '482913',
+      );
+      await _waitFor(() => service.statusNotifier.value == SyncStatus.error);
+      expect(
+        service.statusMessageNotifier.value,
+        contains('Too many failed attempts'),
+      );
+      await server.close(force: true);
+    });
+
     test('host refuses a second device while one is connected', () async {
       expect(await service.startHost(port: 0), isTrue);
       final port = service.activePortNotifier.value!;
