@@ -1414,7 +1414,7 @@ class DatabaseHelper {
       // For credit cards, balance is liability.
       // Negative adjustment (expense) increases liability; positive adjustment (payment) decreases liability.
       await txn.rawUpdate(
-        'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
+        'UPDATE accounts SET balance = balance - ? WHERE id = ?',
         [adjustment, accountId],
       );
     } else {
@@ -1791,14 +1791,26 @@ class DatabaseHelper {
           (autoLockIfNoExplicit && autoLock ? defaultLockAcc : null);
 
       if (targetLockAccountId != null) {
-        await _checkUsableFunds(txn, targetLockAccountId, tx.amount);
-        await txn.insert('locked_allocations', {
-          'goal_id': null,
-          'credit_card_id': ccId,
-          'account_id': targetLockAccountId,
-          'amount': tx.amount,
-          'transaction_id': tx.id,
-        });
+        // Reserve only the debt not already backed, so a re-applied expense
+        // on a paid-off card (or one holding a credit) locks nothing new.
+        final res = await txn.rawQuery(
+          '''SELECT (SELECT balance FROM accounts WHERE id = ?) -
+             COALESCE((SELECT SUM(amount) FROM locked_allocations
+                       WHERE credit_card_id = ?), 0.0) AS unbacked''',
+          [tx.accountId, ccId],
+        );
+        final unbacked = (res.first['unbacked'] as num? ?? 0).toDouble();
+        final lockAmount = unbacked.clamp(0.0, tx.amount);
+        if (lockAmount > 0) {
+          await _checkUsableFunds(txn, targetLockAccountId, lockAmount);
+          await txn.insert('locked_allocations', {
+            'goal_id': null,
+            'credit_card_id': ccId,
+            'account_id': targetLockAccountId,
+            'amount': lockAmount,
+            'transaction_id': tx.id,
+          });
+        }
       }
     }
   }
@@ -3427,7 +3439,7 @@ class DatabaseHelper {
   Future<double> getTotalCreditCardOutstanding() async {
     final db = await instance.database;
     final res = await db.rawQuery(
-      "SELECT SUM(balance) as total FROM accounts WHERE type = 'Credit Card'",
+      "SELECT SUM(MAX(balance, 0.0)) as total FROM accounts WHERE type = 'Credit Card'",
     );
     return (res.first['total'] as num? ?? 0.0).toDouble();
   }
@@ -3856,7 +3868,7 @@ class DatabaseHelper {
         final isCc = acc.isNotEmpty && acc.first['type'] == 'Credit Card';
         await txn.rawUpdate(
           isCc
-              ? 'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?'
+              ? 'UPDATE accounts SET balance = balance - ? WHERE id = ?'
               : 'UPDATE accounts SET balance = balance + ? WHERE id = ?',
           [delta, accountId],
         );
