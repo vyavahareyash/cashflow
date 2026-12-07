@@ -18,9 +18,11 @@ List the ticket's acceptance criteria as numbered checks. For each one, write do
 - the steps to reach that screen and state;
 - what must be visible there.
 
-If a criterion cannot be shown on screen (for example, a value stored internally that no screen displays), mark it `not-visual` now and name the test that covers it instead.
+If a criterion cannot be shown on screen (for example, a value stored internally that no screen displays), mark it `not-visual` now and name the test that covers it instead. Run that test and save its full output to `$D/NN-<check>.test.txt`. Without that file, the reviewer fails the check.
 
 ## 2. Preflight
+
+Each shell call starts fresh, so put the `export` line at the start of every command that uses `adb`, `emulator` or `flutter` directly. `scripts/adb_ui.sh` finds adb by itself.
 
 ```sh
 export PATH="$HOME/Documents/flutter/bin:$HOME/Library/Android/sdk/platform-tools:$HOME/Library/Android/sdk/emulator:$PATH"
@@ -68,7 +70,10 @@ When a criterion depends on the theme, also capture the dark variant (the `Toggl
 
 For incoming-SMS criteria, use `adb -s emulator-5554 emu sms send <sender> "<body>"`.
 
-Write `$D/CRITERIA.md`: the numbered checks and, for each one, the file names of its evidence.
+Write `$D/CRITERIA.md` in two parts:
+
+1. `## Ticket criteria (verbatim)`: the ticket's acceptance criteria pasted word for word, never paraphrased.
+2. `## Checks`: the numbered checks and, for each one, the file names of its evidence.
 
 ## 5. Independent review
 

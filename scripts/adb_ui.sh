@@ -8,6 +8,8 @@
 # A label matches an element's content-desc or text exactly, or one line of a multi-line label.
 # When several elements match, the last one (topmost in draw order) wins.
 set -euo pipefail
+# Each agent shell starts fresh, so find adb without relying on an earlier PATH export.
+PATH="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools:$PATH"
 SERIAL="${ADB_SERIAL:-emulator-5554}"
 adb_() { adb -s "$SERIAL" "$@"; }
 
@@ -19,6 +21,7 @@ dump() {
 
 center() {
   local label="$1" xml="$2" xy
+  if [ -z "$label" ]; then echo "label not found: (empty label)" >&2; return 1; fi
   xy=$(LABEL="$label" awk 'BEGIN { RS = "<node"; want = ENVIRON["LABEL"] }
     function unesc(s) {
       gsub(/&#10;/, "\n", s); gsub(/&quot;/, "\"", s); gsub(/&apos;/, "\047", s)
@@ -61,7 +64,9 @@ shot() {
   dump "$1/$2.xml"
 }
 
-type_() { adb_ shell input text "$(printf '%s' "$1" | sed 's/ /%s/g')"; }
+# `input text` runs through the device shell: backslash every non-alphanumeric, then spaces become %s.
+esc() { printf '%s' "$1" | sed -e 's/[^A-Za-z0-9 ]/\\&/g' -e 's/ /%s/g'; }
+type_() { adb_ shell input text "$(esc "$1")"; }
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
@@ -70,5 +75,6 @@ case "$cmd" in
   tap) tap "$1" ;;
   shot) shot "$1" "$2" ;;
   type) type_ "$1" ;;
+  esc) esc "$1" ;;
   *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

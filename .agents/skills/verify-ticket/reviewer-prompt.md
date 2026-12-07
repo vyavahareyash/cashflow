@@ -6,7 +6,8 @@ You are reviewing evidence for one ticket in Cashflow, an offline personal-finan
 
 The evidence folder path is given below. It contains:
 
-- `CRITERIA.md`: the numbered acceptance checks, each with the files that are its evidence.
+- `CRITERIA.md`: the ticket's acceptance criteria word for word, then the implementer's numbered checks, each with the files that are its evidence. The checks are the implementer's own wording. If a check is weaker or vaguer than the verbatim criterion it covers, judge it against the verbatim criterion. If a verbatim criterion has no check at all, add a row for it and mark it `fail`.
+- `NN-<name>.test.txt`: test output for `not-visual` checks.
 - `NN-<name>.png`: screenshots from the emulator.
 - `NN-<name>.xml`: the UI tree captured at the same moment. Use it to read exact text, and to confirm that an element exists when the screenshot alone leaves it unclear.
 
@@ -18,7 +19,9 @@ Give one verdict:
 
 - `pass`: the evidence clearly shows what the check requires.
 - `fail`: the evidence shows something different, or the expected element or value is missing.
-- `not-visual`: the check cannot be judged from pixels or the UI tree. Say what would prove it instead.
+- `not-visual`: the check genuinely cannot be judged from pixels or the UI tree, **and** its `.test.txt` is present and shows the named test passing. Quote the passing line.
+  - If the file is missing, or shows a failure, the verdict is `fail`.
+  - If the criterion could in fact be shown on a screen, the verdict is `fail`, with the reason "should have screen evidence".
 
 Missing or unreadable evidence is a `fail`, not a `pass`. If you are unsure, say `fail` and say what made you unsure.
 

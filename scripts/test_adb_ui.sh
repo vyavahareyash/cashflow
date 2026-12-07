@@ -13,5 +13,8 @@ check "matches one line of a multi-line label" "$(./adb_ui.sh center '18 days le
 out=$(./adb_ui.sh center 'Nope' "$X" 2>&1); rc=$?
 check "missing label exits 1"  "$rc" "1"
 check "missing label message"  "$out" "label not found: Nope"
+./adb_ui.sh center '' "$X" >/dev/null 2>&1; rc=$?
+check "empty label exits 1"    "$rc" "1"
+check "escapes shell chars for input text" "$(./adb_ui.sh esc "Rent & Tom's \$(x);")" 'Rent%s\&%sTom\'"'"'s%s\$\(x\)\;'
 
 if [ "$fail" = 0 ]; then echo PASS; else echo FAILED; exit 1; fi
