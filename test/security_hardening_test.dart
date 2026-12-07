@@ -62,7 +62,7 @@ void main() {
         (a) => a.id == accountId,
       );
       expect(accBefore.balance, equals(1000.0)); // Physical balance unchanged
-      final usableBefore = await db.getUsableBalanceForAccount(accountId);
+      final usableBefore = await db.getAccountAvailableToLock(accountId);
       expect(usableBefore, equals(700.0)); // $1000 - $300 locked
 
       // 4. Delete the goal
@@ -75,7 +75,7 @@ void main() {
       expect(accAfter.balance, equals(1000.0)); // Still 1000.0, NOT 1300.0!
 
       // 6. Usable balance is restored to 1000.0 because lock is removed
-      final usableAfter = await db.getUsableBalanceForAccount(accountId);
+      final usableAfter = await db.getAccountAvailableToLock(accountId);
       expect(usableAfter, equals(1000.0));
 
       // 7. Verify transaction still exists and goal_id is nullified
@@ -206,7 +206,7 @@ void main() {
       expect(txId, isPositive);
 
       // Usable balance in bank is now $50 ($100 - $50 locked)
-      final usable = await db.getUsableBalanceForAccount(bankId);
+      final usable = await db.getAccountAvailableToLock(bankId);
       expect(usable, equals(50.0));
     });
 

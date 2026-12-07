@@ -1,25 +1,18 @@
-import 'dart:async';
+part of '../backup_restore_screen.dart';
 
-import 'package:flutter/material.dart';
-
-import '../../models/salary_cycle.dart';
-import '../../services/database_helper.dart';
-import '../../theme/theme_constants.dart';
-import '../../components/custom_card.dart';
-
-class SettingsCycleScreen extends StatefulWidget {
-  const SettingsCycleScreen({super.key});
+class CycleSettingsSection extends StatefulWidget {
+  const CycleSettingsSection({super.key});
 
   @override
-  State<SettingsCycleScreen> createState() => _SettingsCycleScreenState();
+  State<CycleSettingsSection> createState() => _CycleSettingsSectionState();
 }
 
-class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
-  int _salaryDay = 1;
+class _CycleSettingsSectionState extends State<CycleSettingsSection> {
   int _accountsCount = 0;
   int _categoriesCount = 0;
   int _goalsCount = 0;
   int _transactionsCount = 0;
+  int _salaryDay = 1;
 
   @override
   void initState() {
@@ -48,17 +41,21 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
     } catch (_) {}
   }
 
-  Future<void> _updateSalaryDay(int day) async {
-    await DatabaseHelper.instance.setSalaryDay(day);
-    if (mounted) {
-      setState(() {
-        _salaryDay = day;
-      });
-      _showFeedback(
-        'Salary cycle updated to day $day of the month',
-        isSuccess: true,
-      );
-    }
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSectionHeader('Financial & Cycle Preferences', isDark),
+        const SizedBox(height: AppSpacing.xs),
+        _buildSalaryPreferencesCard(isDark),
+        const SizedBox(height: AppSpacing.xl),
+        _buildSectionHeader('Storage & Record Count', isDark),
+        const SizedBox(height: AppSpacing.xs),
+        _buildStorageOverviewCard(isDark),
+      ],
+    );
   }
 
   String _getDaySuffix(int day) {
@@ -75,76 +72,30 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
     }
   }
 
-  void _showFeedback(
-    String message, {
-    bool isError = false,
-    bool isSuccess = true,
-  }) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? AppColors.danger
-            : (isSuccess ? AppColors.emerald700 : AppColors.gray700),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  String _formatDayOrdinal(int day) {
+    return '$day${_getDaySuffix(day)}';
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Financial Cycle & Storage',
-          style: AppTypography.titleLarge,
+  Future<void> _updateSalaryDay(int newDay) async {
+    final clamped = newDay.clamp(1, 31);
+    await DatabaseHelper.instance.setSalaryDay(clamped);
+    if (mounted) {
+      setState(() {
+        _salaryDay = clamped;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Salary payday set to ${_formatDayOrdinal(clamped)} of the month',
+          ),
+          backgroundColor: AppColors.emerald700,
+          duration: const Duration(seconds: 2),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildSectionHeader('Financial & Cycle Preferences', isDark),
-            const SizedBox(height: AppSpacing.xs),
-            _buildSalaryPreferencesCard(isDark),
-            const SizedBox(height: AppSpacing.xl),
-            _buildSectionHeader('Storage & Record Count', isDark),
-            const SizedBox(height: AppSpacing.xs),
-            _buildStorageOverviewCard(isDark),
-          ],
-        ),
-      ),
-    );
+      );
+    }
   }
 
-  Widget _buildSectionHeader(
-    String title,
-    bool isDark, {
-    bool isDanger = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 4),
-      child: Text(
-        title,
-        style: AppTypography.labelLarge.copyWith(
-          color: isDanger
-              ? AppColors.danger
-              : (isDark ? AppColors.gray400 : AppColors.gray700),
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
+  // --- 2. SALARY & CYCLE PREFERENCES CARD ---
   Widget _buildSalaryPreferencesCard(bool isDark) {
     final cycle = SalaryCycle.resolve(salaryDay: _salaryDay);
 
@@ -447,6 +398,7 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Drag handle
                   Center(
                     child: Container(
                       width: 40,
@@ -458,6 +410,8 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
+
+                  // Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -480,6 +434,8 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
+
+                  // 7-column grid of days 1 to 31
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -542,6 +498,8 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.lg),
+
+                  // Info note
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
@@ -590,6 +548,7 @@ class _SettingsCycleScreenState extends State<SettingsCycleScreen> {
     );
   }
 
+  // --- 3. STORAGE OVERVIEW CARD ---
   Widget _buildStorageOverviewCard(bool isDark) {
     return CustomCard(
       padding: const EdgeInsets.symmetric(

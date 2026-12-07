@@ -58,7 +58,7 @@ void main() {
       );
 
       // Add regular expense
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accountId,
           categoryId: categoryId,

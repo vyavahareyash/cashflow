@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cashflow/models/account_model.dart';
+import 'package:cashflow/models/credit_card_model.dart';
 import 'package:cashflow/models/goal_model.dart';
 import 'package:cashflow/screens/accounts_screen.dart';
 import 'package:cashflow/screens/budget_screen.dart';
@@ -301,6 +302,42 @@ void main() {
           find.text('Combined next month recommendation across goals'),
           findsOneWidget,
         );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
+
+    testWidgets(
+      'card liabilities count only what cards owe, ignoring a card holding a credit (#184)',
+      (tester) async {
+        await tester.runAsync(() async {
+          final db = DatabaseHelper.instance;
+          for (final (name, balance) in [
+            ('Owing Card', 1200.0),
+            ('Credit Card', -500.0),
+          ]) {
+            final accId = await db.createAccount(
+              Account(name: name, balance: balance, type: 'Credit Card'),
+            );
+            await db.createCreditCard(
+              CreditCard(
+                accountId: accId,
+                creditLimit: 10000,
+                statementDay: 1,
+                dueDay: 20,
+              ),
+            );
+          }
+        });
+
+        await tester.pumpWidget(const MaterialApp(home: AccountsScreen()));
+        await pumpUntilLoaded(tester);
+
+        // A credit on one card must not offset another card's debt.
+        expect(find.text('Card Liabilities (Money Owed)'), findsOneWidget);
+        expect(find.text('₹700'), findsNothing);
+        expect(find.text('Backed: ₹0'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

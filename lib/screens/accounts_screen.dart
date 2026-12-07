@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../services/database_helper.dart';
 import '../models/account_model.dart';
@@ -116,10 +117,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
     for (var acc in data) {
       if (acc.isCreditCard) {
-        ccTotal += acc.balance;
+        // A card holding a credit owes nothing; it must not offset other cards' debt (#184).
+        final owed = math.max(0.0, acc.balance);
+        ccTotal += owed;
         final cc = ccMap[acc.id];
         final cardLocked = cc?.id != null ? (ccLocks[cc!.id!] ?? 0.0) : 0.0;
-        ccBackedTotal += math.min(acc.balance, cardLocked);
+        ccBackedTotal += math.min(owed, cardLocked);
       } else {
         physicalTotal += acc.balance;
       }
@@ -1467,7 +1470,8 @@ class CreditCardAccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final limit = creditCard?.creditLimit ?? 0.0;
-    final outstanding = account.balance;
+    // A card overpaid past zero holds a credit, not a negative amount owed.
+    final outstanding = account.balance < 0 ? 0.0 : account.balance;
     final availableCredit = (limit - outstanding).clamp(0.0, double.infinity);
     final utilization = limit > 0 ? (outstanding / limit).clamp(0.0, 1.0) : 0.0;
 
@@ -1955,7 +1959,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         builder: (dialogCtx) => AlertDialog(
           title: const Text('Delete Account?'),
           content: Text(
-            'Are you sure you want to delete "${widget.account.name}"? Any past transactions referencing this account will remain in ledger.',
+            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or Locked Funds can\'t be deleted.',
           ),
           actions: [
             TextButton(
@@ -1964,7 +1968,34 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
             ),
             TextButton(
               onPressed: () async {
-                await DatabaseHelper.instance.deleteAccount(widget.account.id!);
+                try {
+                  await DatabaseHelper.instance.deleteAccount(
+                    widget.account.id!,
+                  );
+                } on DatabaseException {
+                  // Foreign keys refuse the delete while transactions, locks or cards reference the account.
+                  final db = DatabaseHelper.instance;
+                  final card = (await db.readAllCreditCards())
+                      .where((c) => c.defaultLockAccountId == widget.account.id)
+                      .firstOrNull;
+                  final cardName = card == null
+                      ? null
+                      : (await db.readAllAccounts())
+                            .where((a) => a.id == card.accountId)
+                            .firstOrNull
+                            ?.name;
+                  if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                  if (context.mounted) {
+                    await AppDialogs.showWarning(
+                      context,
+                      title: "Can't Delete Account",
+                      message: cardName != null
+                          ? '"${widget.account.name}" is the default account to lock funds for "$cardName", so it can\'t be deleted. Pick another account on that card first.'
+                          : '"${widget.account.name}" has transactions or Locked Funds, so it can\'t be deleted.',
+                    );
+                  }
+                  return;
+                }
                 if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                 if (context.mounted) Navigator.pop(context);
                 widget.onAccountDeleted?.call();

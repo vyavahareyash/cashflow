@@ -6,7 +6,6 @@ void main() {
     test('SyncMessage serialization and deserialization', () {
       final msg = SyncMessage(
         type: 'auth',
-        token: 'test-token-123',
         deviceName: 'Pixel 8',
         payload: {'status': 'ok'},
       );
@@ -15,7 +14,6 @@ void main() {
       final restored = SyncMessage.fromJson(jsonStr);
 
       expect(restored.type, equals('auth'));
-      expect(restored.token, equals('test-token-123'));
       expect(restored.deviceName, equals('Pixel 8'));
       expect((restored.payload as Map)['status'], equals('ok'));
     });

@@ -53,8 +53,14 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null && _database!.isOpen) return _database!;
-    _databaseFuture ??= _initDB(_dbName);
-    _database = await _databaseFuture;
+    final future = _databaseFuture ??= _initDB(_dbName);
+    try {
+      _database = await future;
+    } catch (_) {
+      // Drop the failed attempt so the next access tries to open again.
+      if (identical(_databaseFuture, future)) _databaseFuture = null;
+      rethrow;
+    }
     return _database!;
   }
 
@@ -97,7 +103,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -126,6 +132,9 @@ class DatabaseHelper {
         }
         if (oldVersion < 6) {
           await _migrateV5toV6(db);
+        }
+        if (oldVersion < 7) {
+          await _migrateV6toV7(db);
         }
       },
     );
@@ -439,6 +448,56 @@ class DatabaseHelper {
     }
   }
 
+  /// Gives every transaction a stable `sync_id` so sync can tell genuine
+  /// same-day duplicates apart (#177). Idempotent; also runs on fresh install.
+  Future<void> _migrateV6toV7(Database db) async {
+    final cols = await db.rawQuery("PRAGMA table_info('transactions')");
+    if (cols.isEmpty) return;
+    if (!cols.any((c) => c['name'] == 'sync_id')) {
+      await db.execute('ALTER TABLE transactions ADD COLUMN sync_id TEXT');
+    }
+    final rows = (await db.query(
+      'transactions',
+      where: 'sync_id IS NULL',
+      orderBy: 'id',
+    )).map(Map<String, dynamic>.from).toList();
+    fillLegacySyncIds(rows);
+    for (final row in rows) {
+      await db.update(
+        'transactions',
+        {'sync_id': row['sync_id']},
+        where: 'id = ?',
+        whereArgs: [row['id']],
+      );
+    }
+    await db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_sync_id ON transactions (sync_id)',
+    );
+    // Every insert path gets an identity without each call site knowing.
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS transactions_assign_sync_id
+      AFTER INSERT ON transactions WHEN NEW.sync_id IS NULL
+      BEGIN
+        UPDATE transactions SET sync_id = lower(hex(randomblob(16)))
+        WHERE id = NEW.id;
+      END
+    ''');
+  }
+
+  /// Assigns a deterministic `sync_id` to rows that lack one (pre-#177 data),
+  /// so the same legacy history gets the same identity on every device.
+  /// Identical rows are told apart by their order in [rows].
+  static void fillLegacySyncIds(List<Map<String, dynamic>> rows) {
+    final seen = <String, int>{};
+    for (final row in rows) {
+      if (row['sync_id'] != null) continue;
+      final key =
+          '${row['date']}|${(row['amount'] as num).toDouble()}|${row['type'] ?? 'expense'}|${row['note'] ?? ''}';
+      final n = seen[key] = (seen[key] ?? -1) + 1;
+      row['sync_id'] = 'legacy:$key#$n';
+    }
+  }
+
   // --- CREATE TABLES ---
   Future _createDB(Database db, int version) async {
     // 1. Accounts Table
@@ -475,12 +534,14 @@ class DatabaseHelper {
         note TEXT,
         type TEXT NOT NULL DEFAULT 'expense'
           CHECK (type IN ('expense', 'income', 'transfer', 'goal_lock', 'goal_unlock', 'goal_payment', 'cc_payment', 'cc_lock', 'cc_unlock')),
+        sync_id TEXT,
         FOREIGN KEY (account_id) REFERENCES accounts (id),
         FOREIGN KEY (destination_account_id) REFERENCES accounts (id),
         FOREIGN KEY (category_id) REFERENCES categories (id),
         FOREIGN KEY (goal_id) REFERENCES goals (id)
       )
     ''');
+    await _migrateV6toV7(db);
 
     // 4. Goals Table
     await db.execute('''
@@ -568,18 +629,6 @@ class DatabaseHelper {
       return Account.fromMap(result.first);
     }
     return null;
-  }
-
-  Future<int> updateAccountBalance(int id, double newBalance) async {
-    final db = await instance.database;
-    final res = await db.update(
-      'accounts',
-      {'balance': newBalance},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-    notifyDataChanged();
-    return res;
   }
 
   Future<int> updateAccount(Account account) async {
@@ -814,16 +863,11 @@ class DatabaseHelper {
     return result.map(Category.fromMap).toList();
   }
 
-  Future<List<Category>> readCategoriesByType(String type) async {
-    return readAllCategories(type: type);
-  }
-
   // --- TRANSACTION OPERATIONS ---
   /// Commits a batch of reviewed [DraftTransaction] items atomically in a single SQLite transaction.
   ///
-  /// For each valid draft:
-  /// - Adjusts account balance(s) based on transaction type (expense, income, or transfer).
-  /// - Inserts a record into the `transactions` table.
+  /// Each valid draft is inserted and then goes through the same
+  /// [_applyTransactionEffects] path as manual entry (including credit card reserves).
   ///
   /// If any write fails or any draft is invalid, the entire SQLite transaction rolls back.
   /// Broadcasts a single [notifyDataChanged] revision increment upon successful batch completion.
@@ -872,90 +916,45 @@ class DatabaseHelper {
           }
         }
 
-        if (draft.isTransfer) {
-          if (draft.categoryId != null) {
+        final type = draft.isTransfer
+            ? 'transfer'
+            : draft.isIncome
+            ? 'income'
+            : 'expense';
+        if (draft.isTransfer && draft.categoryId != null) {
+          throw ArgumentError(
+            'Transfer drafts cannot have a category assigned',
+          );
+        }
+        if (!draft.isTransfer && draft.categoryId != null) {
+          final cat = await _requireCategory(txn, draft.categoryId!);
+          final catType = (cat['type'] as String?) ?? 'expense';
+          if (catType != type) {
             throw ArgumentError(
-              'Transfer drafts cannot have a category assigned',
+              'Cannot commit $type transaction with non-$type category: ${cat['name']}',
             );
           }
-          final destAccountId = draft.destinationAccountId!;
-          if (accountId == destAccountId) {
-            throw ArgumentError('Transfer accounts must be different');
-          }
-          await _requireAccount(txn, destAccountId);
-          await _adjustAccountBalance(txn, accountId, -draft.amount);
-          await _adjustAccountBalance(txn, destAccountId, draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': destAccountId,
-            'category_id': null,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'transfer',
-          });
-          insertedIds.add(id);
-        } else if (draft.isIncome) {
-          if (draft.categoryId != null) {
-            final cat = await _requireCategory(txn, draft.categoryId!);
-            final catType = (cat['type'] as String?) ?? 'expense';
-            if (catType != 'income') {
-              throw ArgumentError(
-                'Cannot commit income transaction with non-income category: ${cat['name']}',
-              );
-            }
-          }
-          await _adjustAccountBalance(txn, accountId, draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': null,
-            'category_id': draft.categoryId,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'income',
-          });
-          insertedIds.add(id);
-        } else {
-          if (draft.categoryId != null) {
-            final cat = await _requireCategory(txn, draft.categoryId!);
-            final catType = (cat['type'] as String?) ?? 'expense';
-            if (catType != 'expense') {
-              throw ArgumentError(
-                'Cannot commit expense transaction with non-expense category: ${cat['name']}',
-              );
-            }
-          }
-          await _adjustAccountBalance(txn, accountId, -draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': null,
-            'category_id': draft.categoryId,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'expense',
-          });
-          insertedIds.add(id);
         }
+
+        final txModel = TransactionModel(
+          accountId: accountId,
+          destinationAccountId: draft.isTransfer
+              ? draft.destinationAccountId
+              : null,
+          categoryId: draft.categoryId,
+          amount: draft.amount,
+          date: resolvedDate,
+          note: draft.note,
+          type: type,
+        );
+        final id = await txn.insert('transactions', txModel.toMap());
+        await _applyTransactionEffects(txn, txModel.copyWith(id: id));
+        insertedIds.add(id);
       }
     });
 
     notifyDataChanged();
     return insertedIds;
-  }
-
-  Future<int> insertTransaction(TransactionModel transaction) async {
-    final db = await instance.database;
-    final id = await db.insert('transactions', transaction.toMap());
-    notifyDataChanged();
-    return id;
   }
 
   /// Atomically creates a transaction from a [TransactionModel], applying all balance and allocation effects.
@@ -1391,8 +1390,9 @@ class DatabaseHelper {
   Future<void> _adjustAccountBalance(
     Transaction txn,
     int accountId,
-    double adjustment,
-  ) async {
+    double adjustment, {
+    bool allowOverdraft = false,
+  }) async {
     final acc = await txn.query(
       'accounts',
       columns: ['type', 'balance', 'name'],
@@ -1408,11 +1408,13 @@ class DatabaseHelper {
       // For credit cards, balance is liability.
       // Negative adjustment (expense) increases liability; positive adjustment (payment) decreases liability.
       await txn.rawUpdate(
-        'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
+        'UPDATE accounts SET balance = balance - ? WHERE id = ?',
         [adjustment, accountId],
       );
     } else {
-      if (adjustment < 0 && (currentBalance + adjustment) < -0.0001) {
+      if (!allowOverdraft &&
+          adjustment < 0 &&
+          (currentBalance + adjustment) < -0.0001) {
         throw StateError(
           'Transaction amount exceeds account balance for $name (current balance: ₹${currentBalance.toStringAsFixed(2)}, requested: ₹${(-adjustment).toStringAsFixed(2)}).',
         );
@@ -1594,41 +1596,6 @@ class DatabaseHelper {
     return getTransactionHistory(goalId: goalId);
   }
 
-  // Helper method to subtract money from an account
-  Future<void> subtractFromAccount(int accountId, double amount) async {
-    final db = await instance.database;
-
-    // 1. Get current balance and type
-    final List<Map> result = await db.query(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [accountId],
-    );
-    if (result.isEmpty) return;
-    final double currentBalance = (result.first['balance'] as num).toDouble();
-    final String type = result.first['type'] as String? ?? 'Bank';
-    final String name = result.first['name'] as String? ?? 'Account';
-
-    if (type != 'Credit Card' && (currentBalance - amount) < -0.0001) {
-      throw StateError(
-        'Expense amount exceeds account balance for $name (current balance: ₹${currentBalance.toStringAsFixed(2)}, requested: ₹${amount.toStringAsFixed(2)}).',
-      );
-    }
-
-    final newBalance = type == 'Credit Card'
-        ? currentBalance + amount
-        : currentBalance - amount;
-
-    // 2. Update with new balance
-    await db.update(
-      'accounts',
-      {'balance': newBalance},
-      where: 'id = ?',
-      whereArgs: [accountId],
-    );
-    notifyDataChanged();
-  }
-
   Future<void> _restoreLockedAllocation(
     Transaction txn,
     int goalId,
@@ -1785,14 +1752,26 @@ class DatabaseHelper {
           (autoLockIfNoExplicit && autoLock ? defaultLockAcc : null);
 
       if (targetLockAccountId != null) {
-        await _checkUsableFunds(txn, targetLockAccountId, tx.amount);
-        await txn.insert('locked_allocations', {
-          'goal_id': null,
-          'credit_card_id': ccId,
-          'account_id': targetLockAccountId,
-          'amount': tx.amount,
-          'transaction_id': tx.id,
-        });
+        // Reserve only the debt not already backed, so a re-applied expense
+        // on a paid-off card (or one holding a credit) locks nothing new.
+        final res = await txn.rawQuery(
+          '''SELECT (SELECT balance FROM accounts WHERE id = ?) -
+             COALESCE((SELECT SUM(amount) FROM locked_allocations
+                       WHERE credit_card_id = ?), 0.0) AS unbacked''',
+          [tx.accountId, ccId],
+        );
+        final unbacked = (res.first['unbacked'] as num? ?? 0).toDouble();
+        final lockAmount = unbacked.clamp(0.0, tx.amount);
+        if (lockAmount > 0) {
+          await _checkUsableFunds(txn, targetLockAccountId, lockAmount);
+          await txn.insert('locked_allocations', {
+            'goal_id': null,
+            'credit_card_id': ccId,
+            'account_id': targetLockAccountId,
+            'amount': lockAmount,
+            'transaction_id': tx.id,
+          });
+        }
       }
     }
   }
@@ -2854,49 +2833,6 @@ class DatabaseHelper {
     return result.map(Goal.fromMap).toList();
   }
 
-  // Lock funds: This does TWO things:
-  // 1. Adds a record to locked_allocations
-  // 2. Updates the current_saved amount in goals
-  Future<void> lockFunds(int goalId, int accountId, double amount) async {
-    final db = await instance.database;
-
-    // 1. Insert or update the allocation
-    final existingLock = await db.query(
-      'locked_allocations',
-      where: 'goal_id = ? AND account_id = ?',
-      whereArgs: [goalId, accountId],
-      limit: 1,
-    );
-    if (existingLock.isNotEmpty) {
-      await db.rawUpdate(
-        'UPDATE locked_allocations SET amount = amount + ? WHERE id = ?',
-        [amount, existingLock.first['id']],
-      );
-    } else {
-      await db.insert('locked_allocations', {
-        'goal_id': goalId,
-        'account_id': accountId,
-        'amount': amount,
-      });
-    }
-
-    // 2. Update the goal's total saved amount
-    final List<Map> goalResult = await db.query(
-      'goals',
-      where: 'id = ?',
-      whereArgs: [goalId],
-    );
-    final double currentSaved = goalResult.first['current_saved'];
-
-    await db.update(
-      'goals',
-      {'current_saved': currentSaved + amount},
-      where: 'id = ?',
-      whereArgs: [goalId],
-    );
-    notifyDataChanged();
-  }
-
   // Get total locked amount across all accounts (for Dashboard usable balance)
   Future<double> getTotalLockedAmount() async {
     final db = await instance.database;
@@ -2931,11 +2867,6 @@ class DatabaseHelper {
     final locks = await getLocksForAccount(accountId);
     final totalLocked = locks.fold<double>(0.0, (sum, l) => sum + l.amount);
     return (account.balance - totalLocked).clamp(0.0, double.infinity);
-  }
-
-  /// Gets the usable balance for an account (balance - total locked allocations).
-  Future<double> getUsableBalanceForAccount(int accountId) async {
-    return getAccountAvailableToLock(accountId);
   }
 
   // Get locked breakdown for a specific account (for Accounts screen)
@@ -2994,17 +2925,6 @@ class DatabaseHelper {
       card.toMap(),
       where: 'id = ?',
       whereArgs: [card.id],
-    );
-    notifyDataChanged();
-    return res;
-  }
-
-  Future<int> deleteCreditCard(int id) async {
-    final db = await instance.database;
-    final res = await db.delete(
-      'credit_cards',
-      where: 'id = ?',
-      whereArgs: [id],
     );
     notifyDataChanged();
     return res;
@@ -3363,26 +3283,6 @@ class DatabaseHelper {
     );
   }
 
-  /// Processes a payment for a goal.
-  /// Moves money from "Locked" to "Spent" atomically and logs a typed goal_payment transaction.
-  Future<int> payBill(
-    int goalId,
-    int accountId,
-    double amount, {
-    int? categoryId,
-    String? date,
-    String note = '',
-  }) async {
-    return createGoalPaymentTransaction(
-      goalId: goalId,
-      accountId: accountId,
-      amount: amount,
-      date: date ?? DateTime.now().toIso8601String(),
-      categoryId: categoryId,
-      note: note.isNotEmpty ? note : 'Payment for goal',
-    );
-  }
-
   // --- CORE CALCULATION LOGIC ---
 
   /// Calculates usable cash after excluding funds locked for goals.
@@ -3421,7 +3321,7 @@ class DatabaseHelper {
   Future<double> getTotalCreditCardOutstanding() async {
     final db = await instance.database;
     final res = await db.rawQuery(
-      "SELECT SUM(balance) as total FROM accounts WHERE type = 'Credit Card'",
+      "SELECT SUM(MAX(balance, 0.0)) as total FROM accounts WHERE type = 'Credit Card'",
     );
     return (res.first['total'] as num? ?? 0.0).toDouble();
   }
@@ -3675,8 +3575,9 @@ class DatabaseHelper {
         for (final goal in data['goals'] as List<Map<String, dynamic>>) {
           await txn.insert('goals', goal);
         }
-        for (final transaction
-            in data['transactions'] as List<Map<String, dynamic>>) {
+        final transactions = data['transactions'] as List<Map<String, dynamic>>;
+        fillLegacySyncIds(transactions);
+        for (final transaction in transactions) {
           await txn.insert('transactions', transaction);
         }
         for (final lock
@@ -3745,6 +3646,10 @@ class DatabaseHelper {
       final existingAccounts = await txn.query('accounts');
       final accountIdMap = <int, int>{};
       final localAccountNames = <String, int>{};
+      // Remote accounts whose balance was copied already include their
+      // transactions; never re-apply them. Keyed by remote id, since a second
+      // remote account can merge by name into the same new local row.
+      final copiedRemoteAccountIds = <int>{};
       for (final a in existingAccounts) {
         localAccountNames[(a['name'] as String).toLowerCase().trim()] =
             a['id'] as int;
@@ -3762,6 +3667,7 @@ class DatabaseHelper {
           final newId = await txn.insert('accounts', insertMap);
           accountIdMap[remoteId] = newId;
           localAccountNames[lowerName] = newId;
+          copiedRemoteAccountIds.add(remoteId);
           addedAccounts++;
         }
       }
@@ -3834,19 +3740,32 @@ class DatabaseHelper {
         }
       }
 
-      // 4. TRANSACTIONS (Match by date, amount, type, and note)
-      final existingTransactions = await txn.query('transactions');
-      final localTxKeys = <String>{};
-      for (final t in existingTransactions) {
-        final key =
-            '${t['date']}|${t['amount']}|${t['type']}|${t['note'] ?? ''}';
-        localTxKeys.add(key);
+      // Positive delta = money in (lowers a credit card's outstanding).
+      // Never refuses an overdraft: synced history is already settled.
+      Future<void> applyMergedDelta(int? remoteAccountId, double delta) async {
+        if (remoteAccountId == null ||
+            copiedRemoteAccountIds.contains(remoteAccountId)) {
+          return;
+        }
+        await _adjustAccountBalance(
+          txn,
+          accountIdMap[remoteAccountId] ?? remoteAccountId,
+          delta,
+          allowOverdraft: true,
+        );
       }
 
-      for (final rawTx
-          in (data['transactions'] as List<Map<String, dynamic>>)) {
-        final key =
-            '${rawTx['date']}|${rawTx['amount']}|${rawTx['type']}|${rawTx['note'] ?? ''}';
+      // 4. TRANSACTIONS (Match by sync_id)
+      final localTxKeys = (await txn.query(
+        'transactions',
+        columns: ['sync_id'],
+      )).map((t) => t['sync_id']).toSet();
+      final remoteTransactions =
+          data['transactions'] as List<Map<String, dynamic>>;
+      fillLegacySyncIds(remoteTransactions);
+
+      for (final rawTx in remoteTransactions) {
+        final key = rawTx['sync_id'];
         if (!localTxKeys.contains(key)) {
           final insertMap = Map<String, dynamic>.from(rawTx)..remove('id');
 
@@ -3875,78 +3794,16 @@ class DatabaseHelper {
           addedTransactions++;
 
           final amount = (insertMap['amount'] as num).toDouble();
-          final type = insertMap['type'] as String? ?? 'expense';
-          final accId = insertMap['account_id'] as int?;
-          final destId = insertMap['destination_account_id'] as int?;
-
-          if (accId != null) {
-            final acc = await txn.query(
-              'accounts',
-              columns: ['type'],
-              where: 'id = ?',
-              whereArgs: [accId],
-            );
-            final isCc = acc.isNotEmpty && acc.first['type'] == 'Credit Card';
-
-            if (type == 'expense' || type == 'goal_payment') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance - ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-            } else if (type == 'income') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-            } else if (type == 'transfer') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance - ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-              if (destId != null) {
-                final destAcc = await txn.query(
-                  'accounts',
-                  columns: ['type'],
-                  where: 'id = ?',
-                  whereArgs: [destId],
-                );
-                final isDestCc =
-                    destAcc.isNotEmpty &&
-                    destAcc.first['type'] == 'Credit Card';
-                if (isDestCc) {
-                  await txn.rawUpdate(
-                    'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
-                    [amount, destId],
-                  );
-                } else {
-                  await txn.rawUpdate(
-                    'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                    [amount, destId],
-                  );
-                }
-              }
-            }
+          switch (insertMap['type'] as String? ?? 'expense') {
+            case 'expense':
+            case 'goal_payment':
+              await applyMergedDelta(remoteAccId, -amount);
+            case 'income':
+              await applyMergedDelta(remoteAccId, amount);
+            case 'transfer':
+            case 'cc_payment':
+              await applyMergedDelta(remoteAccId, -amount);
+              await applyMergedDelta(remoteDestId, amount);
           }
         }
       }

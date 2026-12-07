@@ -1,20 +1,14 @@
-import 'dart:async';
+part of '../backup_restore_screen.dart';
 
-import 'package:flutter/material.dart';
-
-import '../../services/database_helper.dart';
-import '../../services/platform_security_service.dart';
-import '../../theme/theme_constants.dart';
-import '../../components/custom_card.dart';
-
-class SettingsPrivacyScreen extends StatefulWidget {
-  const SettingsPrivacyScreen({super.key});
+class PrivacySettingsSection extends StatefulWidget {
+  const PrivacySettingsSection({super.key});
 
   @override
-  State<SettingsPrivacyScreen> createState() => _SettingsPrivacyScreenState();
+  State<PrivacySettingsSection> createState() => _PrivacySettingsSectionState();
 }
 
-class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
+class _PrivacySettingsSectionState extends State<PrivacySettingsSection>
+    with _SettingsFeedback {
   bool _startInPrivacyMode = false;
   bool _appLockEnabled = false;
   bool _canUseBiometric = false;
@@ -22,10 +16,10 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadSettings());
+    unawaited(_loadStats());
   }
 
-  Future<void> _loadSettings() async {
+  Future<void> _loadStats() async {
     try {
       final db = DatabaseHelper.instance;
       final startInPrivacy = await db.getStartInPrivacyMode();
@@ -41,6 +35,23 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
         });
       }
     } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildPrivacyHeroCard(isDark),
+        const SizedBox(height: AppSpacing.md),
+        _buildPrivacyPreferencesCard(isDark),
+        if (_canUseBiometric) ...[
+          const SizedBox(height: AppSpacing.md),
+          _buildAppLockCard(isDark),
+        ],
+      ],
+    );
   }
 
   Future<void> _updateStartInPrivacyMode(bool value) async {
@@ -84,113 +95,7 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
     }
   }
 
-  void _showFeedback(
-    String message, {
-    bool isError = false,
-    bool isSuccess = true,
-  }) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? AppColors.danger
-            : (isSuccess ? AppColors.emerald700 : AppColors.gray700),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Privacy & Security',
-          style: AppTypography.titleLarge,
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildPrivacyHeroCard(isDark),
-            const SizedBox(height: AppSpacing.lg),
-            _buildPrivacyPreferencesCard(isDark),
-            if (_canUseBiometric) ...[
-              const SizedBox(height: AppSpacing.md),
-              _buildAppLockCard(isDark),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPrivacyHeroCard(bool isDark) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF064E3B), Color(0xFF047857)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppBorderRadius.largeBorder,
-        boxShadow: [AppShadows.level1],
-      ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.shield_rounded,
-              color: Colors.white,
-              size: 26,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '100% Local & Offline',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Your financial data never leaves this device. No servers, trackers, or cloud subscriptions.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
+  // --- 1b. PRIVACY PREFERENCES CARD ---
   Widget _buildPrivacyPreferencesCard(bool isDark) {
     return CustomCard(
       child: Column(
@@ -242,6 +147,7 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
     );
   }
 
+  // --- 1c. APP LOCK PREFERENCES CARD ---
   Widget _buildAppLockCard(bool isDark) {
     return CustomCard(
       child: Column(
