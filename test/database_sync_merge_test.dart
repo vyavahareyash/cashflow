@@ -86,11 +86,11 @@ void main() {
       expect(mergedAccounts.length, equals(2));
       expect(mergedTx.length, equals(2));
 
-      // 4b. Verify remote account balance adjusted for the remote transaction (1000 - 80 = 920)
+      // 4b. The copied balance already includes the remote transaction (#176)
       final mobileSavings = mergedAccounts.firstWhere(
         (a) => a.name == 'Mobile Savings',
       );
-      expect(mobileSavings.balance, equals(920.0));
+      expect(mobileSavings.balance, equals(1000.0));
 
       // 5. Test rollback undo
       expect(db.hasPreSyncBackup, isTrue);
@@ -103,6 +103,69 @@ void main() {
       expect(restoredAccounts.length, equals(1));
       expect(restoredTx.length, equals(1));
       expect(restoredTx.first['note'], equals('Coffee on Desktop'));
+    });
+
+    test('first sync of an account with past income gives the same balance on both devices (#176)', () async {
+      final db = DatabaseHelper.instance;
+      final remoteJson = BackupCodec.encode(
+        accounts: [
+          {'id': 1, 'name': 'HDFC', 'type': 'Bank', 'balance': 1000.0},
+        ],
+        categories: [],
+        goals: [],
+        transactions: [
+          {
+            'account_id': 1,
+            'amount': 1000.0,
+            'date': '2026-10-01',
+            'type': 'income',
+            'note': 'Salary',
+          },
+        ],
+        lockedAllocations: [],
+      );
+
+      await db.mergeDatabaseFromJSON(remoteJson);
+
+      final hdfc = (await db.readAllAccounts()).firstWhere(
+        (a) => a.name == 'HDFC',
+      );
+      expect(hdfc.balance, equals(1000.0));
+    });
+
+    test('synced credit-card bill payment lowers bank balance and card outstanding (#176)', () async {
+      final db = DatabaseHelper.instance;
+      await db.createAccount(
+        Account(name: 'Bank', balance: 5000.0, type: 'Bank'),
+      );
+      await db.createAccount(
+        Account(name: 'Card', balance: 2000.0, type: 'Credit Card'),
+      );
+      final remoteJson = BackupCodec.encode(
+        accounts: [
+          {'id': 7, 'name': 'Bank', 'type': 'Bank', 'balance': 4500.0},
+          {'id': 8, 'name': 'Card', 'type': 'Credit Card', 'balance': 1500.0},
+        ],
+        categories: [],
+        goals: [],
+        transactions: [
+          {
+            'account_id': 7,
+            'destination_account_id': 8,
+            'amount': 500.0,
+            'date': '2026-10-05',
+            'type': 'cc_payment',
+            'note': 'Credit Card Bill Payment',
+          },
+        ],
+        lockedAllocations: [],
+      );
+
+      await db.mergeDatabaseFromJSON(remoteJson);
+
+      final accounts = await db.readAllAccounts();
+      expect(accounts.firstWhere((a) => a.name == 'Bank').balance, 4500.0);
+      expect(accounts.firstWhere((a) => a.name == 'Card').balance, 1500.0);
     });
   });
 }
