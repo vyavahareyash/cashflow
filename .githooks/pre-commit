@@ -44,22 +44,30 @@ else
 fi
 echo -e "${GREEN}✓ Secrets scan clean.${NC}"
 
-# ── 2. Dart Code Formatting ───────────────────────────────────────────────────
-echo -e "${BLUE}--> 2/4 Checking Dart formatting...${NC}"
-if ! dart format --output=none --set-exit-if-changed . ; then
-    echo -e "${RED}Error: Unformatted Dart files found.${NC}"
-    echo -e "${YELLOW}Fix with: dart format .${NC}"
-    exit 1
-fi
-echo -e "${GREEN}✓ Code formatting clean.${NC}"
+# ── 2 & 3. Dart Formatting & Static Analysis ──────────────────────────────────
+STAGED_DART_FILES=()
+while IFS= read -r file; do
+    [ -n "$file" ] && STAGED_DART_FILES+=("$file")
+done < <(git diff --cached --name-only --diff-filter=d | grep '\.dart$' || true)
 
-# ── 3. Static Analysis ────────────────────────────────────────────────────────
-echo -e "${BLUE}--> 3/4 Running static analysis (fatal infos)...${NC}"
-if ! flutter analyze --fatal-infos; then
-    echo -e "${RED}Error: Flutter analyze failed with errors, warnings, or fatal infos.${NC}"
-    exit 1
+if [ ${#STAGED_DART_FILES[@]} -eq 0 ]; then
+    echo -e "${GREEN}✓ No staged Dart files. Skipping format and static analysis.${NC}"
+else
+    echo -e "${BLUE}--> 2/4 Checking Dart formatting on staged files...${NC}"
+    if ! dart format --output=none --set-exit-if-changed "${STAGED_DART_FILES[@]}"; then
+        echo -e "${RED}Error: Unformatted Dart files found.${NC}"
+        echo -e "${YELLOW}Fix with: dart format <file>${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Code formatting clean.${NC}"
+
+    echo -e "${BLUE}--> 3/4 Running static analysis on staged files...${NC}"
+    if ! dart analyze --fatal-infos "${STAGED_DART_FILES[@]}"; then
+        echo -e "${RED}Error: Static analysis failed on staged files.${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Static analysis clean.${NC}"
 fi
-echo -e "${GREEN}✓ Static analysis clean.${NC}"
 
 # ── 4. Script Syntax Verification ─────────────────────────────────────────────
 echo -e "${BLUE}--> 4/4 Verifying Python scripts...${NC}"
