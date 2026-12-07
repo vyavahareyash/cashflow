@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cashflow/components/voice_transaction_staging_sheet.dart';
 import 'package:cashflow/models/account_model.dart';
 import 'package:cashflow/models/category_model.dart';
+import 'package:cashflow/models/credit_card_model.dart';
 import 'package:cashflow/models/draft_transaction.dart';
 import 'package:cashflow/screens/dashboard_screen.dart';
 import 'package:cashflow/screens/history_screen.dart';
@@ -624,6 +625,104 @@ void main() {
           ]),
           throwsArgumentError,
         );
+      },
+    );
+  });
+
+  group('Voice commit shares manual transaction effects (Issue #174)', () {
+    Future<(int, int, int)> createAutoLockCard(double bankBalance) async {
+      final db = DatabaseHelper.instance;
+      final bankId = await db.createAccount(
+        Account(name: 'Salary Checking', balance: bankBalance, type: 'Bank'),
+      );
+      final ccAccountId = await db.createAccount(
+        Account(name: 'Infinia CC', balance: 0.0, type: 'Credit Card'),
+      );
+      final ccId = await db.createCreditCard(
+        CreditCard(
+          accountId: ccAccountId,
+          creditLimit: 100000.0,
+          statementDay: 1,
+          dueDay: 20,
+          defaultLockAccountId: bankId,
+          autoLock: true,
+        ),
+      );
+      return (bankId, ccAccountId, ccId);
+    }
+
+    test('card expense reserves default-account funds and deleting it releases only its own reserve', () async {
+      final db = DatabaseHelper.instance;
+      final (bankId, ccAccountId, ccId) = await createAutoLockCard(10000.0);
+      final catId = await db.createCategory(
+        Category(name: 'Dining', type: 'expense'),
+      );
+
+      // Manual card reserve that must survive the voice expense deletion.
+      await db.createCreditCardLockTransaction(
+        creditCardId: ccId,
+        bankAccountId: bankId,
+        amount: 1000.0,
+        date: '2026-09-20T10:00:00',
+      );
+
+      final ids = await db.commitDraftTransactions([
+        DraftTransaction(
+          id: 'voice-cc',
+          amount: 2500.0,
+          type: 'expense',
+          accountId: ccAccountId,
+          categoryId: catId,
+          date: '2026-09-22',
+          note: 'Dinner',
+        ),
+      ]);
+
+      final accounts = await db.readAllAccounts();
+      expect(accounts.firstWhere((a) => a.id == ccAccountId).balance, 2500.0);
+      expect(accounts.firstWhere((a) => a.id == bankId).balance, 10000.0);
+      expect(await db.getLockedAmountForCreditCard(ccId), 3500.0);
+      expect(await db.calculateUsableBalance(), 6500.0);
+
+      await db.deleteTransaction(ids.single);
+
+      expect(await db.getLockedAmountForCreditCard(ccId), 1000.0);
+      expect(await db.calculateUsableBalance(), 9000.0);
+    });
+
+    test(
+      'card expense exceeding usable funds rolls back the whole batch',
+      () async {
+        final db = DatabaseHelper.instance;
+        final (bankId, ccAccountId, _) = await createAutoLockCard(1000.0);
+
+        await expectLater(
+          db.commitDraftTransactions([
+            DraftTransaction(
+              id: 'ok',
+              amount: 100.0,
+              type: 'expense',
+              accountId: bankId,
+              date: '2026-09-22',
+              note: 'Groceries',
+            ),
+            DraftTransaction(
+              id: 'too-big',
+              amount: 5000.0,
+              type: 'expense',
+              accountId: ccAccountId,
+              date: '2026-09-22',
+              note: 'Laptop',
+            ),
+          ]),
+          throwsA(anything),
+        );
+
+        final accounts = await db.readAllAccounts();
+        expect(accounts.firstWhere((a) => a.id == bankId).balance, 1000.0);
+        expect(accounts.firstWhere((a) => a.id == ccAccountId).balance, 0.0);
+        expect(await db.getTotalLockedAmount(), 0.0);
+        expect(await db.getTransactionHistory(), isEmpty);
       },
     );
   });
