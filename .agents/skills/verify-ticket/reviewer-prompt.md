@@ -41,9 +41,11 @@ Separately from the checks, list any problems on these screens that a careful us
 
 For each issue, give the file and the location on screen. These are notes for the owner, not failures.
 
+If you were given `NAVIGATION.md`, check its "Known visual issues" list. Mark any issue already on that list as `(known)`, so new problems stand out. If a known issue is no longer visible on a screen where it used to appear, say `(known, now fixed?)`.
+
 ## Output
 
-Write `REPORT.md` into the evidence folder in exactly this form, then reply with only its verdict line:
+Do not write any files. Reply with only the report, in exactly this form. The caller saves it as `REPORT.md`.
 
 ```markdown
 **Verdict: PASS | FAIL** (<n> pass, <n> fail, <n> not-visual)

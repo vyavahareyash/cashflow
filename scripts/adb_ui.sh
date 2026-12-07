@@ -5,6 +5,8 @@
 #   adb_ui.sh tap "<label>"           dump, resolve label, tap its centre
 #   adb_ui.sh shot <dir> <name>       write <dir>/<name>.png and <dir>/<name>.xml
 #   adb_ui.sh type "<text>"           type into the focused field
+#   adb_ui.sh wait "<label>" [secs]   poll until the label is on screen, exit 1 on timeout
+#   adb_ui.sh scrollto "<label>" [down|up]  swipe until the label is on screen, exit 1 after 10 swipes
 # A label matches an element's content-desc or text exactly, or one line of a multi-line label.
 # When several elements match, the last one (topmost in draw order) wins.
 set -euo pipefail
@@ -58,6 +60,24 @@ tap() {
   sleep "${ADB_UI_SETTLE:-1.5}"
 }
 
+# Poll the screen until the label shows, optionally swiping between polls (up = reveal content above).
+find_() {
+  local label="$1" swipe="$2" tries="${3:-10}" tmp i
+  tmp=$(mktemp)
+  for ((i = 0; i < tries; i++)); do
+    dump "$tmp"
+    if center "$label" "$tmp" >/dev/null 2>&1; then rm -f "$tmp"; return 0; fi
+    case "$swipe" in
+      down) adb_ shell input swipe 540 1800 540 800 400 ;;
+      up) adb_ shell input swipe 540 800 540 1800 400 ;;
+    esac
+    sleep 1
+  done
+  rm -f "$tmp"
+  echo "label not found after $tries tries: $label" >&2
+  return 1
+}
+
 shot() {
   mkdir -p "$1"
   adb_ exec-out screencap -p > "$1/$2.png"
@@ -76,5 +96,7 @@ case "$cmd" in
   shot) shot "$1" "$2" ;;
   type) type_ "$1" ;;
   esc) esc "$1" ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  wait) find_ "$1" none "${2:-15}" ;;
+  scrollto) find_ "$1" "${2:-down}" ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

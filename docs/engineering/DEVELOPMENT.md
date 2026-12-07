@@ -189,7 +189,7 @@ Requirements:
 
 `evidence/` is gitignored and never leaves the machine. Running it resets the app data on the emulator.
 
-Self-check for the helper (no device needed): `./scripts/test_adb_ui.sh`.
+Reset the emulator to demo data with `./scripts/verify_reset.sh`. Self-check for the helper (no device needed): `./scripts/test_adb_ui.sh`. Navigation notes that agents learn as they go are kept in `.agents/skills/verify-ticket/NAVIGATION.md`.
 
 ---
 
