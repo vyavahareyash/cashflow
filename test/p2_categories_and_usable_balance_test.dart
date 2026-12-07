@@ -103,7 +103,7 @@ void main() {
       );
 
       // Initially no locks
-      final initialUsable = await db.getUsableBalanceForAccount(bankId);
+      final initialUsable = await db.getAccountAvailableToLock(bankId);
       expect(initialUsable, 50000.0);
 
       // Lock ₹10,000 for goal
@@ -125,7 +125,7 @@ void main() {
       );
 
       // Usable balance = 50,000 - 10,000 (goal lock) - 5,000 (cc lock) = 35,000
-      final usableAfterLocks = await db.getUsableBalanceForAccount(bankId);
+      final usableAfterLocks = await db.getAccountAvailableToLock(bankId);
       expect(usableAfterLocks, 35000.0);
     });
   });
@@ -138,7 +138,7 @@ void main() {
         await db.seedDatabase();
         final allCats = await db.readAllCategories();
         final expenseCats = await db.readAllCategories(type: 'expense');
-        final incomeCats = await db.readCategoriesByType('income');
+        final incomeCats = await db.readAllCategories(type: 'income');
 
         expect(incomeCats.isNotEmpty, isTrue);
         expect(expenseCats.isNotEmpty, isTrue);
@@ -156,7 +156,7 @@ void main() {
       final bankId = await db.createAccount(
         Account(name: 'Savings', balance: 10000.0, type: 'Bank'),
       );
-      final incomeCats = await db.readCategoriesByType('income');
+      final incomeCats = await db.readAllCategories(type: 'income');
       final salaryCat = incomeCats.firstWhere((c) => c.name == 'Salary');
 
       final now = DateTime.now();

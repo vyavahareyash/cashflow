@@ -74,7 +74,7 @@ void main() {
       final currentDateStr =
           cycle.startDateString; // Guaranteed inside active cycle
 
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: bankId,
           categoryId: groceriesCatId,
@@ -84,7 +84,7 @@ void main() {
           type: 'expense',
         ),
       );
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: cashId,
           categoryId: diningCatId,
@@ -94,7 +94,7 @@ void main() {
           type: 'expense',
         ),
       );
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: bankId,
           categoryId: miscCatId,
@@ -126,12 +126,12 @@ void main() {
         (sum, val) => sum + val,
       );
 
-      // Physical sum: 75,000 + 5,000 = 80,000
-      expect(totalPhysical, 80000.0);
+      // Physical sum: 75,000 + 5,000 - 7,000 expenses = 73,000
+      expect(totalPhysical, 73000.0);
       // Locked amount for goals: 15,000
       expect(locked, 15000.0);
-      // Usable cash = 80,000 - 15,000 = 65,000
-      expect(usable, 65000.0);
+      // Usable cash = 73,000 - 15,000 = 58,000
+      expect(usable, 58000.0);
       // Budget limit: 12,000 + 8,000 + 5,000 = 25,000
       expect(totalBudgetLimit, 25000.0);
       // Total spent: 4,500 (groceries) + 1,500 (dining) + 1,000 (misc) = 7,000
@@ -145,10 +145,10 @@ void main() {
       expect(remainingBudget, 18000.0);
 
       // Verify UI string representations
-      expect(AppFormatters.currency(usable, isPrivate: false), '₹65,000');
+      expect(AppFormatters.currency(usable, isPrivate: false), '₹58,000');
       expect(
         AppFormatters.compactCurrency(totalPhysical, isPrivate: false),
-        '₹80.0k',
+        '₹73.0k',
       );
       expect(AppFormatters.compactCurrency(locked, isPrivate: false), '₹15.0k');
       expect(
@@ -362,7 +362,7 @@ void main() {
         expect(revisions, 2);
 
         // 3. Insert transaction
-        final txId = await db.insertTransaction(
+        final txId = await db.createTransaction(
           TransactionModel(
             accountId: accId,
             categoryId: catId,
@@ -468,7 +468,7 @@ void main() {
       expect(cycle.endDateString, '2026-10-14');
 
       // Expense on 2026-09-10 (BEFORE cycle start)
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accId,
           categoryId: catId,
@@ -480,7 +480,7 @@ void main() {
       );
 
       // Expense on 2026-09-18 (INSIDE active cycle)
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accId,
           categoryId: catId,
@@ -492,7 +492,7 @@ void main() {
       );
 
       // Expense on 2026-10-20 (AFTER active cycle)
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accId,
           categoryId: catId,

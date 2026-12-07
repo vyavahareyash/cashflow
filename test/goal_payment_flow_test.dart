@@ -311,52 +311,6 @@ void main() {
         throwsArgumentError,
       );
     });
-
-    test(
-      'payBill convenience helper delegates to createGoalPaymentTransaction',
-      () async {
-        final db = DatabaseHelper.instance;
-        final accountId = await db.createAccount(
-          Account(name: 'Checking', balance: 5000.0, type: 'Bank'),
-        );
-        final categoryId = await db.createCategory(
-          Category(name: 'Utilities', monthlyBudget: 4000.0),
-        );
-        final goalId = await db.createGoal(
-          Goal(
-            name: 'Electricity Deposit',
-            totalTarget: 3000.0,
-            targetDate: '2026-10-15',
-            currentSaved: 0.0,
-          ),
-        );
-
-        await db.createGoalLockTransaction(
-          goalId: goalId,
-          accountId: accountId,
-          amount: 2000.0,
-          date: '2026-09-01',
-        );
-
-        final txId = await db.payBill(
-          goalId,
-          accountId,
-          1500.0,
-          categoryId: categoryId,
-          note: 'Power bill settled',
-        );
-
-        expect(txId, isPositive);
-
-        final history = await db.getGoalTransactions(goalId);
-        expect(history, hasLength(2));
-        final payTx = history.firstWhere((t) => t['type'] == 'goal_payment');
-        expect(payTx['amount'], 1500.0);
-        expect(payTx['category_id'], categoryId);
-        expect(payTx['note'], 'Power bill settled');
-        expect(payTx['goal_name'], 'Electricity Deposit');
-      },
-    );
   });
 
   group('Goal payment UI component tests', () {
