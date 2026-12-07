@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../services/database_helper.dart';
 import '../models/account_model.dart';
@@ -1955,7 +1956,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         builder: (dialogCtx) => AlertDialog(
           title: const Text('Delete Account?'),
           content: Text(
-            'Are you sure you want to delete "${widget.account.name}"? Any past transactions referencing this account will remain in ledger.',
+            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or reserved funds can\'t be deleted.',
           ),
           actions: [
             TextButton(
@@ -1964,7 +1965,23 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
             ),
             TextButton(
               onPressed: () async {
-                await DatabaseHelper.instance.deleteAccount(widget.account.id!);
+                try {
+                  await DatabaseHelper.instance.deleteAccount(
+                    widget.account.id!,
+                  );
+                } on DatabaseException {
+                  // Foreign keys refuse the delete while transactions or locks reference the account.
+                  if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                  if (context.mounted) {
+                    await AppDialogs.showWarning(
+                      context,
+                      title: "Can't Delete Account",
+                      message:
+                          '"${widget.account.name}" has transactions or reserved funds, so it can\'t be deleted.',
+                    );
+                  }
+                  return;
+                }
                 if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                 if (context.mounted) Navigator.pop(context);
                 widget.onAccountDeleted?.call();

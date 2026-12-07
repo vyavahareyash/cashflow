@@ -3745,6 +3745,8 @@ class DatabaseHelper {
       final existingAccounts = await txn.query('accounts');
       final accountIdMap = <int, int>{};
       final localAccountNames = <String, int>{};
+      // Copied balances already include their transactions; never re-apply them.
+      final newAccountIds = <int>{};
       for (final a in existingAccounts) {
         localAccountNames[(a['name'] as String).toLowerCase().trim()] =
             a['id'] as int;
@@ -3762,6 +3764,7 @@ class DatabaseHelper {
           final newId = await txn.insert('accounts', insertMap);
           accountIdMap[remoteId] = newId;
           localAccountNames[lowerName] = newId;
+          newAccountIds.add(newId);
           addedAccounts++;
         }
       }
@@ -3834,6 +3837,25 @@ class DatabaseHelper {
         }
       }
 
+      // Positive delta = money in (lowers a credit card's outstanding).
+      // Unlike _adjustAccountBalance, never throws: synced history is already settled.
+      Future<void> applyMergedDelta(int? accountId, double delta) async {
+        if (accountId == null || newAccountIds.contains(accountId)) return;
+        final acc = await txn.query(
+          'accounts',
+          columns: ['type'],
+          where: 'id = ?',
+          whereArgs: [accountId],
+        );
+        final isCc = acc.isNotEmpty && acc.first['type'] == 'Credit Card';
+        await txn.rawUpdate(
+          isCc
+              ? 'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?'
+              : 'UPDATE accounts SET balance = balance + ? WHERE id = ?',
+          [delta, accountId],
+        );
+      }
+
       // 4. TRANSACTIONS (Match by date, amount, type, and note)
       final existingTransactions = await txn.query('transactions');
       final localTxKeys = <String>{};
@@ -3875,78 +3897,18 @@ class DatabaseHelper {
           addedTransactions++;
 
           final amount = (insertMap['amount'] as num).toDouble();
-          final type = insertMap['type'] as String? ?? 'expense';
           final accId = insertMap['account_id'] as int?;
           final destId = insertMap['destination_account_id'] as int?;
-
-          if (accId != null) {
-            final acc = await txn.query(
-              'accounts',
-              columns: ['type'],
-              where: 'id = ?',
-              whereArgs: [accId],
-            );
-            final isCc = acc.isNotEmpty && acc.first['type'] == 'Credit Card';
-
-            if (type == 'expense' || type == 'goal_payment') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance - ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-            } else if (type == 'income') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-            } else if (type == 'transfer') {
-              if (isCc) {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                  [amount, accId],
-                );
-              } else {
-                await txn.rawUpdate(
-                  'UPDATE accounts SET balance = balance - ? WHERE id = ?',
-                  [amount, accId],
-                );
-              }
-              if (destId != null) {
-                final destAcc = await txn.query(
-                  'accounts',
-                  columns: ['type'],
-                  where: 'id = ?',
-                  whereArgs: [destId],
-                );
-                final isDestCc =
-                    destAcc.isNotEmpty &&
-                    destAcc.first['type'] == 'Credit Card';
-                if (isDestCc) {
-                  await txn.rawUpdate(
-                    'UPDATE accounts SET balance = MAX(0.0, balance - ?) WHERE id = ?',
-                    [amount, destId],
-                  );
-                } else {
-                  await txn.rawUpdate(
-                    'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-                    [amount, destId],
-                  );
-                }
-              }
-            }
+          switch (insertMap['type'] as String? ?? 'expense') {
+            case 'expense':
+            case 'goal_payment':
+              await applyMergedDelta(accId, -amount);
+            case 'income':
+              await applyMergedDelta(accId, amount);
+            case 'transfer':
+            case 'cc_payment':
+              await applyMergedDelta(accId, -amount);
+              await applyMergedDelta(destId, amount);
           }
         }
       }
