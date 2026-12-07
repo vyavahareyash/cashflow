@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:pointycastle/export.dart' hide Digest;
 
 class SyncCrypto {
@@ -41,7 +42,12 @@ class SyncCrypto {
   /// secret itself never goes over the network.
   // shortcut: a 6-digit PIN key can still be brute-forced offline from
   // captured traffic (1M guesses x 100k rounds); move to a PAKE if that matters.
-  static Uint8List deriveKey(String secret, Uint8List salt) {
+  // 100k PBKDF2 rounds would freeze frames on the UI isolate, so run elsewhere.
+  static Future<Uint8List> deriveKey(String secret, Uint8List salt) =>
+      compute(_pbkdf2, (secret, salt));
+
+  static Uint8List _pbkdf2((String, Uint8List) args) {
+    final (secret, salt) = args;
     final kdf = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
       ..init(Pbkdf2Parameters(salt, 100000, 32));
     return kdf.process(Uint8List.fromList(utf8.encode(secret)));
