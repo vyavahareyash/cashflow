@@ -63,6 +63,8 @@ class DatabaseIoHelper {
   static void writeWalkthroughSnapshot(String dbPath, String json) {
     try {
       final file = File(p.join(dbPath, 'walkthrough_snapshot.json'));
+      // The databases folder may not exist yet (fresh install, in-memory DB); without it the snapshot is silently lost.
+      file.parent.createSync(recursive: true);
       file.writeAsStringSync(json, flush: true);
     } catch (_) {}
   }
