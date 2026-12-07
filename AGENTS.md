@@ -20,4 +20,5 @@ Consult detailed references on demand when handling specific feature areas:
 - **Product Specification**: See [SPECIFICATION.md](docs/product/SPECIFICATION.md) when verifying user-facing feature requirements and transaction lifecycle rules.
 - **User Experience & Walkthrough**: See [FEATURE_GUIDE.md](docs/user/FEATURE_GUIDE.md) when modifying UI flows, privacy mode, or settings.
 - **Analytics & Metrics**: See [METRICS_METHODOLOGY.md](docs/engineering/METRICS_METHODOLOGY.md) when updating project telemetry, estimation formulas, or portfolio reports.
+- **Ticket Verification**: See [verify-ticket](.agents/skills/verify-ticket/SKILL.md) before committing any user-visible change; it captures emulator evidence per acceptance criterion and gets an independent visual review.
 - **Release Preparation**: See [prepare-release](.agents/skills/prepare-release/SKILL.md) when cutting, versioning, or publishing app releases.

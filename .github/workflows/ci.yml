@@ -33,10 +33,42 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Flutter jobs skip when only docs, agent skills or tooling scripts change.
+  # Job-level `if` (not workflow `paths-ignore`) so required checks report "skipped" instead of hanging.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'lib/**'
+              - 'test/**'
+              - 'integration_test/**'
+              - 'test_driver/**'
+              - 'web/**'
+              - 'assets/**'
+              - 'tests-e2e/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'analysis_options.yaml'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'playwright.config.mjs'
+              - 'scripts/serve_web.mjs'
+              - '.github/workflows/ci.yml'
+
   # ── 2. Code quality ─────────────────────────────────────────────────────────
   quality:
     name: Format & Analyze
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -44,6 +76,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies
@@ -68,6 +101,8 @@ jobs:
   test:
     name: Unit Tests & Coverage
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +110,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies
@@ -121,6 +157,8 @@ jobs:
   web-test:
     name: Headless Chrome & Playwright E2E Tests
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -128,6 +166,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Set up Node.js

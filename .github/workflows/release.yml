@@ -38,7 +38,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies
@@ -141,7 +142,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
       - name: Install dependencies
         run: flutter pub get
@@ -173,7 +175,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies
@@ -222,7 +225,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies
@@ -279,7 +283,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Install dependencies
@@ -337,7 +342,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          flutter-version: 3.47.5 # pinned: stable 3.50 deprecates package:flutter/material.dart, failing --fatal-infos
           cache: true
 
       - name: Cache pub dependencies

@@ -174,6 +174,25 @@ Screenshots are saved directly to `screenshots/`.
 
 ---
 
+## Agent Evidence Loop
+
+Agents prove each ticket on the emulator with the [verify-ticket](../../.agents/skills/verify-ticket/SKILL.md) skill. The skill:
+
+1. Drives the app by accessibility label using `scripts/adb_ui.sh`.
+2. Takes a screenshot for each acceptance criterion.
+3. Has a separate reviewer agent judge the screenshots and write `evidence/<ticket>/REPORT.md`, which goes in the PR.
+
+Requirements:
+
+- `emulator-5554` must be running (`emulator -avd Pixel_10a`).
+- `adb` and `emulator` must be allowed in your shell allowlist.
+
+`evidence/` is gitignored and never leaves the machine. Running it resets the app data on the emulator.
+
+Reset the emulator to demo data with `./scripts/verify_reset.sh`. Self-check for the helper (no device needed): `./scripts/test_adb_ui.sh`. Navigation notes that agents learn as they go are kept in `.agents/skills/verify-ticket/NAVIGATION.md`.
+
+---
+
 ## Testing Guidelines & Pitfall Prevention
 
 Follow these rules to prevent test deadlocks or flaky failures:
