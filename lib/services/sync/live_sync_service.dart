@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:developer' as developer;
 
@@ -42,6 +43,7 @@ class LiveSyncService {
 
   String? _sessionToken;
   String? _sessionPin;
+  Uint8List? _sessionKey;
   bool _isApplyingRemoteSnapshot = false;
   int _failedAuthAttempts = 0;
 
@@ -125,27 +127,12 @@ class LiveSyncService {
       final socket = await WebSocketTransformer.upgrade(request);
 
       if (_failedAuthAttempts >= 3) {
-        socket.add(
-          SyncMessage(
-            type: 'auth_fail',
-            payload: 'Too many failed attempts.',
-          ).toJson(),
-        );
         await socket.close(WebSocketStatus.policyViolation, 'Rate limited');
         return;
       }
 
-      // Check query param authentication
-      final queryToken = request.uri.queryParameters['token'];
-      if (queryToken != null &&
-          _sessionToken != null &&
-          SyncCrypto.constantTimeEquals(queryToken, _sessionToken!)) {
-        if (await _refuseIfBusy(socket)) return;
-        _attachSocket(socket, peerName: 'Paired Device', role: SyncRole.host);
-        return;
-      }
-
-      // Otherwise, wait for first auth message
+      // The first frame is {salt, box}: an auth message sealed with a key
+      // derived from the QR token or the PIN. Opening it proves the secret.
       StreamSubscription? authSub;
       final authTimeout = Timer(const Duration(seconds: 10), () {
         unawaited(authSub?.cancel());
@@ -158,47 +145,46 @@ class LiveSyncService {
         authTimeout.cancel();
         var handedOff = false;
         try {
-          final msg = SyncMessage.fromJson(data.toString());
-          if (msg.type == 'auth') {
-            final providedToken = msg.token ?? '';
-            final isTokenValid =
-                _sessionToken != null &&
-                SyncCrypto.constantTimeEquals(providedToken, _sessionToken!);
-            final isPinValid =
-                _sessionPin != null &&
-                SyncCrypto.constantTimeEquals(providedToken, _sessionPin!);
-
-            if (isTokenValid || isPinValid) {
-              if (_socket != null) {
-                unawaited(_refuseIfBusy(socket));
-                return;
-              }
-              socket.add(
-                SyncMessage(
-                  type: 'auth_ok',
-                  deviceName: SyncNetworkHelper.getDeviceName(),
-                ).toJson(),
-              );
-              handedOff = true;
-              _attachSocket(
-                socket,
-                peerName: msg.deviceName ?? 'Mobile Device',
-                role: SyncRole.host,
-                subscription: authSub,
-              );
-            } else {
-              _failedAuthAttempts++;
-              socket.add(
-                SyncMessage(
-                  type: 'auth_fail',
-                  payload: 'Invalid token or PIN',
-                ).toJson(),
-              );
-              unawaited(
-                socket.close(WebSocketStatus.policyViolation, 'Unauthorized'),
-              );
-            }
+          final hello = jsonDecode(data.toString()) as Map<String, dynamic>;
+          final salt = base64Decode(hello['salt'] as String);
+          final box = hello['box'] as String;
+          Uint8List? key;
+          SyncMessage? msg;
+          for (final secret in [_sessionToken, _sessionPin].nonNulls) {
+            final candidate = SyncCrypto.deriveKey(secret, salt);
+            try {
+              msg = SyncMessage.fromJson(SyncCrypto.decrypt(candidate, box));
+              key = candidate;
+              break;
+            } catch (_) {}
           }
+
+          if (key == null || msg?.type != 'auth') {
+            _failedAuthAttempts++;
+            unawaited(
+              socket.close(WebSocketStatus.policyViolation, 'Unauthorized'),
+            );
+            return;
+          }
+          if (_socket != null) {
+            unawaited(_refuseBusy(socket, key));
+            return;
+          }
+          _sessionKey = key;
+          _send(
+            SyncMessage(
+              type: 'auth_ok',
+              deviceName: SyncNetworkHelper.getDeviceName(),
+            ),
+            socket,
+          );
+          handedOff = true;
+          _attachSocket(
+            socket,
+            peerName: msg!.deviceName ?? 'Mobile Device',
+            role: SyncRole.host,
+            subscription: authSub,
+          );
         } catch (_) {
           unawaited(socket.close(WebSocketStatus.protocolError));
         } finally {
@@ -211,18 +197,26 @@ class LiveSyncService {
   }
 
   /// The host serves one device at a time; a newcomer is told why and closed.
-  Future<bool> _refuseIfBusy(WebSocket socket) async {
-    if (_socket == null) return false;
+  Future<void> _refuseBusy(WebSocket socket, Uint8List key) async {
     socket.add(
-      SyncMessage(
-        type: 'host_busy',
-        payload:
-            'Another device is already connected to this host. '
-            'Disconnect it first, then try again.',
-      ).toJson(),
+      SyncCrypto.encrypt(
+        key,
+        SyncMessage(
+          type: 'host_busy',
+          payload:
+              'Another device is already connected to this host. '
+              'Disconnect it first, then try again.',
+        ).toJson(),
+      ),
     );
     await socket.close(WebSocketStatus.policyViolation, 'Host busy');
-    return true;
+  }
+
+  /// Every frame after the hello is AES-GCM sealed with the session key.
+  void _send(SyncMessage message, [WebSocket? socket]) {
+    final key = _sessionKey;
+    if (key == null) return;
+    (socket ?? _socket)?.add(SyncCrypto.encrypt(key, message.toJson()));
   }
 
   /// Connects to a Host using scanned QR payload
@@ -270,23 +264,30 @@ class LiveSyncService {
     statusMessageNotifier.value = 'Connecting to $host:$port...';
 
     try {
-      final uri = Uri.parse('ws://$host:$port?token=$token');
-      final socket = await WebSocket.connect(uri.toString())
+      final socket = await WebSocket.connect('ws://$host:$port')
           .timeout(const Duration(seconds: 8));
+
+      // The token/PIN never leaves this device: only a salt and an auth
+      // message sealed with the key derived from it.
+      final salt = SyncCrypto.generateSalt();
+      _sessionKey = SyncCrypto.deriveKey(token, salt);
+      socket.add(
+        jsonEncode({
+          'salt': base64Encode(salt),
+          'box': SyncCrypto.encrypt(
+            _sessionKey!,
+            SyncMessage(
+              type: 'auth',
+              deviceName: SyncNetworkHelper.getDeviceName(),
+            ).toJson(),
+          ),
+        }),
+      );
 
       _attachSocket(
         socket,
         peerName: expectedPeerName ?? 'Desktop Host',
         role: SyncRole.client,
-      );
-
-      // Send client auth message for double verification
-      socket.add(
-        SyncMessage(
-          type: 'auth',
-          token: token,
-          deviceName: SyncNetworkHelper.getDeviceName(),
-        ).toJson(),
       );
 
       return true;
@@ -318,7 +319,19 @@ class LiveSyncService {
         _handleDisconnectNotice('Connection error: $e');
       })
       ..onDone(() {
-        _handleDisconnectNotice('Peer disconnected');
+        // A host can't seal a rejection for a peer with the wrong key, so a
+        // refused client only learns why from the close reason.
+        if (role == SyncRole.client &&
+            socket.closeCode == WebSocketStatus.policyViolation) {
+          unawaited(
+            _fail(
+              'Authentication failed (${socket.closeReason}). '
+              'Check the PIN or scan the QR code again.',
+            ),
+          );
+        } else {
+          _handleDisconnectNotice('Peer disconnected');
+        }
       });
 
     _startHeartbeat();
@@ -331,12 +344,32 @@ class LiveSyncService {
     });
   }
 
+  /// Disconnects first so its 'Disconnected' message doesn't hide the reason.
+  Future<void> _fail(String reason) async {
+    await disconnect();
+    statusNotifier.value = SyncStatus.error;
+    statusMessageNotifier.value = reason;
+  }
+
   void _handleSocketMessage(dynamic raw) async {
+    final SyncMessage msg;
     try {
-      final msg = SyncMessage.fromJson(raw.toString());
+      msg = SyncMessage.fromJson(
+        SyncCrypto.decrypt(_sessionKey!, raw.toString()),
+      );
+    } catch (_) {
+      // Not sealed with our session key: a wrong-key peer or an injected frame.
+      if (roleNotifier.value == SyncRole.host) {
+        unawaited(_socket?.close(WebSocketStatus.policyViolation, 'Bad key'));
+      } else {
+        await _fail('Peer sent a message this device could not verify.');
+      }
+      return;
+    }
+    try {
       switch (msg.type) {
         case 'ping':
-          _socket?.add(SyncMessage(type: 'pong').toJson());
+          _send(SyncMessage(type: 'pong'));
           break;
         case 'pong':
           break;
@@ -346,16 +379,8 @@ class LiveSyncService {
           }
           unawaited(triggerSafeMerge());
           break;
-        case 'auth_fail':
-          statusNotifier.value = SyncStatus.error;
-          statusMessageNotifier.value = 'Authentication failed: ${msg.payload}';
-          await disconnect();
-          break;
         case 'host_busy':
-          // Disconnect first so its 'Disconnected' message doesn't hide the reason.
-          await disconnect();
-          statusNotifier.value = SyncStatus.error;
-          statusMessageNotifier.value = '${msg.payload}';
+          await _fail('${msg.payload}');
           break;
         case 'request_snapshot':
           // Peer requested our snapshot with requested mode
@@ -442,7 +467,7 @@ class LiveSyncService {
         deviceName: SyncNetworkHelper.getDeviceName(),
         payload: jsonSnapshot,
       );
-      _socket?.add(message.toJson());
+      _send(message);
     } catch (e) {
       developer.log(
         'Failed to broadcast snapshot: $e',
@@ -458,12 +483,12 @@ class LiveSyncService {
     // 1. Send our snapshot to peer with safe_merge
     await _broadcastCurrentSnapshot(mode: 'safe_merge');
     // 2. Request peer's snapshot with safe_merge
-    _socket?.add(
+    _send(
       SyncMessage(
         type: 'request_snapshot',
         syncMode: 'safe_merge',
         deviceName: SyncNetworkHelper.getDeviceName(),
-      ).toJson(),
+      ),
     );
   }
 
@@ -479,12 +504,12 @@ class LiveSyncService {
     if (!isConnected || _socket == null) return;
     statusMessageNotifier.value =
         'Requesting peer database to restore local copy...';
-    _socket?.add(
+    _send(
       SyncMessage(
         type: 'request_snapshot',
         syncMode: 'force_replace',
         deviceName: SyncNetworkHelper.getDeviceName(),
-      ).toJson(),
+      ),
     );
   }
 
@@ -504,7 +529,7 @@ class LiveSyncService {
     _heartbeatTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (isConnected && _socket != null) {
         try {
-          _socket?.add(SyncMessage(type: 'ping').toJson());
+          _send(SyncMessage(type: 'ping'));
         } catch (_) {
           _handleDisconnectNotice('Heartbeat failed');
         }
@@ -537,6 +562,7 @@ class LiveSyncService {
       await _socket?.close();
     } catch (_) {}
     _socket = null;
+    _sessionKey = null;
 
     try {
       await _server?.close(force: true);
