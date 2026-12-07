@@ -25,6 +25,20 @@ void main() {
     await deleteDatabase(join(dbPath, databaseFileName));
   });
 
+  // Each settings section loads its own state from SQLite when opened, and the
+  // hub reloads its badges on return; let that real I/O finish. Each
+  // sequential query needs a real-async gap and a pump to resume.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+
   group('BackupRestoreScreen Settings Hub Redesign Tests', () {
     testWidgets(
       'renders 4 category cards and hero banner with support & about on main screen',
@@ -93,7 +107,7 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const Key('settings_category_privacy')));
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         // Now inside Privacy & Security sub-screen
         expect(
@@ -104,12 +118,47 @@ void main() {
 
         // Pop back
         await tester.pageBack();
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         expect(
           find.byKey(const Key('settings_category_privacy')),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'toggling privacy mode inside the Privacy sub-screen updates the switch and the hub badge',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        await tester.pumpWidget(const MaterialApp(home: BackupRestoreScreen()));
+        await tester.runAsync(() async {
+          await Future.delayed(const Duration(milliseconds: 300));
+        });
+        await tester.pumpAndSettle();
+        expect(find.text('Masked'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('settings_category_privacy')));
+        await settle(tester);
+
+        final switchFinder = find.byKey(
+          const Key('start_in_privacy_mode_switch'),
+        );
+        expect(tester.widget<Switch>(switchFinder).value, isFalse);
+
+        await tester.runAsync(() async {
+          await tester.tap(switchFinder);
+          await Future.delayed(const Duration(milliseconds: 300));
+        });
+        await settle(tester);
+        expect(tester.widget<Switch>(switchFinder).value, isTrue);
+
+        await tester.pageBack();
+        await settle(tester);
+        expect(find.text('Masked'), findsOneWidget);
       },
     );
 
@@ -129,7 +178,7 @@ void main() {
         await tester.tap(
           find.byKey(const Key('settings_category_data_backup')),
         );
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         // Now inside Data, Sync & Backups sub-screen
         expect(find.text('Export Data & Backups'), findsOneWidget);
@@ -138,7 +187,7 @@ void main() {
 
         // Pop back
         await tester.pageBack();
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         expect(
           find.byKey(const Key('settings_category_data_backup')),
