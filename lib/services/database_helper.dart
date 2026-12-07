@@ -103,7 +103,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -132,6 +132,9 @@ class DatabaseHelper {
         }
         if (oldVersion < 6) {
           await _migrateV5toV6(db);
+        }
+        if (oldVersion < 7) {
+          await _migrateV6toV7(db);
         }
       },
     );
@@ -445,6 +448,56 @@ class DatabaseHelper {
     }
   }
 
+  /// Gives every transaction a stable `sync_id` so sync can tell genuine
+  /// same-day duplicates apart (#177). Idempotent; also runs on fresh install.
+  Future<void> _migrateV6toV7(Database db) async {
+    final cols = await db.rawQuery("PRAGMA table_info('transactions')");
+    if (cols.isEmpty) return;
+    if (!cols.any((c) => c['name'] == 'sync_id')) {
+      await db.execute('ALTER TABLE transactions ADD COLUMN sync_id TEXT');
+    }
+    final rows = (await db.query(
+      'transactions',
+      where: 'sync_id IS NULL',
+      orderBy: 'id',
+    )).map(Map<String, dynamic>.from).toList();
+    fillLegacySyncIds(rows);
+    for (final row in rows) {
+      await db.update(
+        'transactions',
+        {'sync_id': row['sync_id']},
+        where: 'id = ?',
+        whereArgs: [row['id']],
+      );
+    }
+    await db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_sync_id ON transactions (sync_id)',
+    );
+    // Every insert path gets an identity without each call site knowing.
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS transactions_assign_sync_id
+      AFTER INSERT ON transactions WHEN NEW.sync_id IS NULL
+      BEGIN
+        UPDATE transactions SET sync_id = lower(hex(randomblob(16)))
+        WHERE id = NEW.id;
+      END
+    ''');
+  }
+
+  /// Assigns a deterministic `sync_id` to rows that lack one (pre-#177 data),
+  /// so the same legacy history gets the same identity on every device.
+  /// Identical rows are told apart by their order in [rows].
+  static void fillLegacySyncIds(List<Map<String, dynamic>> rows) {
+    final seen = <String, int>{};
+    for (final row in rows) {
+      if (row['sync_id'] != null) continue;
+      final key =
+          '${row['date']}|${(row['amount'] as num).toDouble()}|${row['type'] ?? 'expense'}|${row['note'] ?? ''}';
+      final n = seen[key] = (seen[key] ?? -1) + 1;
+      row['sync_id'] = 'legacy:$key#$n';
+    }
+  }
+
   // --- CREATE TABLES ---
   Future _createDB(Database db, int version) async {
     // 1. Accounts Table
@@ -481,12 +534,14 @@ class DatabaseHelper {
         note TEXT,
         type TEXT NOT NULL DEFAULT 'expense'
           CHECK (type IN ('expense', 'income', 'transfer', 'goal_lock', 'goal_unlock', 'goal_payment', 'cc_payment', 'cc_lock', 'cc_unlock')),
+        sync_id TEXT,
         FOREIGN KEY (account_id) REFERENCES accounts (id),
         FOREIGN KEY (destination_account_id) REFERENCES accounts (id),
         FOREIGN KEY (category_id) REFERENCES categories (id),
         FOREIGN KEY (goal_id) REFERENCES goals (id)
       )
     ''');
+    await _migrateV6toV7(db);
 
     // 4. Goals Table
     await db.execute('''
@@ -3654,8 +3709,9 @@ class DatabaseHelper {
         for (final goal in data['goals'] as List<Map<String, dynamic>>) {
           await txn.insert('goals', goal);
         }
-        for (final transaction
-            in data['transactions'] as List<Map<String, dynamic>>) {
+        final transactions = data['transactions'] as List<Map<String, dynamic>>;
+        fillLegacySyncIds(transactions);
+        for (final transaction in transactions) {
           await txn.insert('transactions', transaction);
         }
         for (final lock
@@ -3835,19 +3891,17 @@ class DatabaseHelper {
         );
       }
 
-      // 4. TRANSACTIONS (Match by date, amount, type, and note)
-      final existingTransactions = await txn.query('transactions');
-      final localTxKeys = <String>{};
-      for (final t in existingTransactions) {
-        final key =
-            '${t['date']}|${t['amount']}|${t['type']}|${t['note'] ?? ''}';
-        localTxKeys.add(key);
-      }
+      // 4. TRANSACTIONS (Match by sync_id)
+      final localTxKeys = (await txn.query(
+        'transactions',
+        columns: ['sync_id'],
+      )).map((t) => t['sync_id']).toSet();
+      final remoteTransactions =
+          data['transactions'] as List<Map<String, dynamic>>;
+      fillLegacySyncIds(remoteTransactions);
 
-      for (final rawTx
-          in (data['transactions'] as List<Map<String, dynamic>>)) {
-        final key =
-            '${rawTx['date']}|${rawTx['amount']}|${rawTx['type']}|${rawTx['note'] ?? ''}';
+      for (final rawTx in remoteTransactions) {
+        final key = rawTx['sync_id'];
         if (!localTxKeys.contains(key)) {
           final insertMap = Map<String, dynamic>.from(rawTx)..remove('id');
 

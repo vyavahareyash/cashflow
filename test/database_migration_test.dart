@@ -350,4 +350,59 @@ void main() {
     expect(locks.first['amount'], 2500.0);
     expect(locks.first['transaction_id'], isNull);
   });
+
+  test('v6 database upgrades to v7 and gives every existing transaction an identity (#177)', () async {
+    final dbPath = await getDatabasesPath();
+    final filePath = join(dbPath, databaseFileName);
+
+    final v6Db = await openDatabase(
+      filePath,
+      version: 6,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account_id INTEGER NOT NULL,
+            destination_account_id INTEGER DEFAULT NULL,
+            category_id INTEGER DEFAULT NULL,
+            goal_id INTEGER DEFAULT NULL,
+            amount REAL NOT NULL,
+            date TEXT NOT NULL,
+            note TEXT,
+            type TEXT NOT NULL DEFAULT 'expense'
+          )
+        ''');
+      },
+    );
+    for (var i = 0; i < 2; i++) {
+      await v6Db.insert('transactions', {
+        'account_id': 1,
+        'amount': 40.0,
+        'date': '2026-10-03',
+        'note': 'Metro',
+      });
+    }
+    await v6Db.close();
+
+    final upgradedDb = await DatabaseHelper.instance.database;
+
+    final rows = await upgradedDb.query('transactions');
+    expect(rows, hasLength(2));
+    final ids = rows.map((r) => r['sync_id']).toSet();
+    expect(ids, hasLength(2));
+    expect(ids, everyElement(isNotNull));
+
+    await upgradedDb.insert('transactions', {
+      'account_id': 1,
+      'amount': 40.0,
+      'date': '2026-10-04',
+      'note': 'Metro',
+    });
+    final fresh = await upgradedDb.query(
+      'transactions',
+      where: 'date = ?',
+      whereArgs: ['2026-10-04'],
+    );
+    expect(fresh.single['sync_id'], isNotNull);
+  });
 }
