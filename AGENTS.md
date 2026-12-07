@@ -7,6 +7,7 @@ Guidance for autonomous agents working in this repository. Keep modifications ti
 - **Offline-only**: Cashflow has zero cloud backends and zero network dependencies. Never add remote telemetry, analytics, or network-dependent packages. The sole permitted network interaction is user-initiated downloading of static, verified open-source AI model weights (Whisper / SLM) with SHA-256 checks.
 - **SQLite Concurrency**: Tests run using an in-memory database configuration allowing them to run in parallel safely without file lock collisions.
 - **State Flow**: State mutations must increment `DatabaseHelper.dataRevision`. UI screens listen via `ListenableBuilder` or `AnimatedBuilder`.
+- **Branch first**: `main` is protected and takes changes only through a pull request. Commit on a feature branch, push that branch, and open a PR against `main`.
 - **Domain Terms**: Consult [CONTEXT.md](./CONTEXT.md) before naming new concepts, models, or UI copy.
 
 ## Context Pointers

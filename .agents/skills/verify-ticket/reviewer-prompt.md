@@ -41,6 +41,11 @@ Separately from the checks, list any problems on these screens that a careful us
 
 For each issue, give the file and the location on screen. These are notes for the owner, not failures.
 
+Report only what the evidence shows is wrong, not what merely looks odd:
+- Content covered by the floating bottom nav is an issue only if the screenshot is scrolled to the end of the list. In the middle of a scroll this is expected.
+- Before calling a label or a number wrong, read its exact text in the `.xml`. If its meaning is unclear, report it as "unclear wording" rather than "wrong value".
+- Check `NAVIGATION.md` gotchas for things that look wrong but are intended (for example, which bottom-nav tab is highlighted).
+
 If you were given `NAVIGATION.md`, check its "Known visual issues" list. Mark any issue already on that list as `(known)`, so new problems stand out. If a known issue is no longer visible on a screen where it used to appear, say `(known, now fixed?)`.
 
 ## Output
