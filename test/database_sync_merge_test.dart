@@ -12,6 +12,8 @@ void main() {
 
   setUp(() async {
     await DatabaseHelper.instance.resetDatabase();
+    // resetDatabase does not drop the shared in-memory database.
+    await DatabaseHelper.instance.clearAllTables();
   });
 
   tearDown(() async {
@@ -166,6 +168,94 @@ void main() {
       final accounts = await db.readAllAccounts();
       expect(accounts.firstWhere((a) => a.name == 'Bank').balance, 4500.0);
       expect(accounts.firstWhere((a) => a.name == 'Card').balance, 1500.0);
+    });
+
+    test('two identical same-day transactions both reach this device, and re-sync adds none (#177)', () async {
+      final db = DatabaseHelper.instance;
+      await db.createAccount(
+        Account(name: 'Wallet', balance: 1000.0, type: 'Cash'),
+      );
+      Map<String, dynamic> metro(String syncId) => {
+        'sync_id': syncId,
+        'account_id': 1,
+        'amount': 40.0,
+        'date': '2026-10-03',
+        'type': 'expense',
+        'note': 'Metro',
+      };
+      final remoteJson = BackupCodec.encode(
+        accounts: [
+          {'id': 1, 'name': 'Wallet', 'type': 'Cash', 'balance': 920.0},
+        ],
+        categories: [],
+        goals: [],
+        transactions: [metro('ride-a'), metro('ride-b')],
+        lockedAllocations: [],
+      );
+
+      final first = await db.mergeDatabaseFromJSON(remoteJson);
+      expect(first['transactions'], 2);
+      expect(await db.getTransactionHistory(), hasLength(2));
+
+      final second = await db.mergeDatabaseFromJSON(remoteJson);
+      expect(second['transactions'], 0);
+      expect(await db.getTransactionHistory(), hasLength(2));
+      final wallet = (await db.readAllAccounts()).single;
+      expect(wallet.balance, 920.0);
+    });
+
+    test('merging this device\'s own export adds nothing, even with same-day duplicates (#177)', () async {
+      final db = DatabaseHelper.instance;
+      final accId = await db.createAccount(
+        Account(name: 'Wallet', balance: 1000.0, type: 'Cash'),
+      );
+      final catId = await db.createCategory(Category(name: 'Travel'));
+      for (var i = 0; i < 2; i++) {
+        await db.createExpenseTransaction(
+          accountId: accId,
+          categoryId: catId,
+          amount: 40.0,
+          date: '2026-10-03',
+          note: 'Metro',
+        );
+      }
+      final export = await db.exportDatabaseToJSONString();
+
+      final result = await db.mergeDatabaseFromJSON(export);
+
+      expect(result['transactions'], 0);
+      expect(await db.getTransactionHistory(), hasLength(2));
+      expect((await db.readAllAccounts()).single.balance, 920.0);
+    });
+
+    test('a backup made before transaction identities still imports and re-syncs cleanly (#177)', () async {
+      final db = DatabaseHelper.instance;
+      Map<String, dynamic> metro() => {
+        'account_id': 1,
+        'amount': 40.0,
+        'date': '2026-10-03',
+        'type': 'expense',
+        'note': 'Metro',
+      };
+      final legacyJson = BackupCodec.encode(
+        accounts: [
+          {'id': 1, 'name': 'Wallet', 'type': 'Cash', 'balance': 920.0},
+        ],
+        categories: [],
+        goals: [],
+        transactions: [metro(), metro()],
+        lockedAllocations: [],
+      );
+
+      expect(
+        await db.importDatabaseFromJSON(jsonContentForTesting: legacyJson),
+        isTrue,
+      );
+      expect(await db.getTransactionHistory(), hasLength(2));
+
+      final result = await db.mergeDatabaseFromJSON(legacyJson);
+      expect(result['transactions'], 0);
+      expect(await db.getTransactionHistory(), hasLength(2));
     });
   });
 }
