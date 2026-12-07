@@ -50,27 +50,26 @@ class SyncCrypto {
   /// AES-256-GCM: returns base64(nonce || ciphertext || tag).
   static String encrypt(Uint8List key, String plaintext) {
     final nonce = _randomBytes(12);
-    final cipher = GCMBlockCipher(AESEngine())
-      ..init(true, AEADParameters(KeyParameter(key), 128, nonce, Uint8List(0)));
-    final sealed = cipher.process(Uint8List.fromList(utf8.encode(plaintext)));
+    final sealed = _gcm(
+      true,
+      key,
+      nonce,
+    ).process(Uint8List.fromList(utf8.encode(plaintext)));
     return base64Encode([...nonce, ...sealed]);
   }
 
   /// Throws if the key is wrong or the message was altered.
   static String decrypt(Uint8List key, String box) {
     final bytes = base64Decode(box);
-    final cipher = GCMBlockCipher(AESEngine())
-      ..init(
-        false,
-        AEADParameters(
-          KeyParameter(key),
-          128,
-          bytes.sublist(0, 12),
-          Uint8List(0),
-        ),
-      );
+    final cipher = _gcm(false, key, bytes.sublist(0, 12));
     return utf8.decode(cipher.process(bytes.sublist(12)));
   }
+
+  static GCMBlockCipher _gcm(bool forEncryption, Uint8List key, Uint8List iv) =>
+      GCMBlockCipher(AESEngine())..init(
+        forEncryption,
+        AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)),
+      );
 
   /// Validates constant-time string equality to prevent timing attacks
   static bool constantTimeEquals(String a, String b) {
