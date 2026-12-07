@@ -821,9 +821,8 @@ class DatabaseHelper {
   // --- TRANSACTION OPERATIONS ---
   /// Commits a batch of reviewed [DraftTransaction] items atomically in a single SQLite transaction.
   ///
-  /// For each valid draft:
-  /// - Adjusts account balance(s) based on transaction type (expense, income, or transfer).
-  /// - Inserts a record into the `transactions` table.
+  /// Each valid draft is inserted and then goes through the same
+  /// [_applyTransactionEffects] path as manual entry (including credit card reserves).
   ///
   /// If any write fails or any draft is invalid, the entire SQLite transaction rolls back.
   /// Broadcasts a single [notifyDataChanged] revision increment upon successful batch completion.
@@ -872,78 +871,40 @@ class DatabaseHelper {
           }
         }
 
-        if (draft.isTransfer) {
-          if (draft.categoryId != null) {
+        final type = draft.isTransfer
+            ? 'transfer'
+            : draft.isIncome
+            ? 'income'
+            : 'expense';
+        if (draft.isTransfer && draft.categoryId != null) {
+          throw ArgumentError(
+            'Transfer drafts cannot have a category assigned',
+          );
+        }
+        if (!draft.isTransfer && draft.categoryId != null) {
+          final cat = await _requireCategory(txn, draft.categoryId!);
+          final catType = (cat['type'] as String?) ?? 'expense';
+          if (catType != type) {
             throw ArgumentError(
-              'Transfer drafts cannot have a category assigned',
+              'Cannot commit $type transaction with non-$type category: ${cat['name']}',
             );
           }
-          final destAccountId = draft.destinationAccountId!;
-          if (accountId == destAccountId) {
-            throw ArgumentError('Transfer accounts must be different');
-          }
-          await _requireAccount(txn, destAccountId);
-          await _adjustAccountBalance(txn, accountId, -draft.amount);
-          await _adjustAccountBalance(txn, destAccountId, draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': destAccountId,
-            'category_id': null,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'transfer',
-          });
-          insertedIds.add(id);
-        } else if (draft.isIncome) {
-          if (draft.categoryId != null) {
-            final cat = await _requireCategory(txn, draft.categoryId!);
-            final catType = (cat['type'] as String?) ?? 'expense';
-            if (catType != 'income') {
-              throw ArgumentError(
-                'Cannot commit income transaction with non-income category: ${cat['name']}',
-              );
-            }
-          }
-          await _adjustAccountBalance(txn, accountId, draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': null,
-            'category_id': draft.categoryId,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'income',
-          });
-          insertedIds.add(id);
-        } else {
-          if (draft.categoryId != null) {
-            final cat = await _requireCategory(txn, draft.categoryId!);
-            final catType = (cat['type'] as String?) ?? 'expense';
-            if (catType != 'expense') {
-              throw ArgumentError(
-                'Cannot commit expense transaction with non-expense category: ${cat['name']}',
-              );
-            }
-          }
-          await _adjustAccountBalance(txn, accountId, -draft.amount);
-
-          final id = await txn.insert('transactions', {
-            'account_id': accountId,
-            'destination_account_id': null,
-            'category_id': draft.categoryId,
-            'goal_id': null,
-            'amount': draft.amount,
-            'date': resolvedDate,
-            'note': draft.note,
-            'type': 'expense',
-          });
-          insertedIds.add(id);
         }
+
+        final txModel = TransactionModel(
+          accountId: accountId,
+          destinationAccountId: draft.isTransfer
+              ? draft.destinationAccountId
+              : null,
+          categoryId: draft.categoryId,
+          amount: draft.amount,
+          date: resolvedDate,
+          note: draft.note,
+          type: type,
+        );
+        final id = await txn.insert('transactions', txModel.toMap());
+        await _applyTransactionEffects(txn, txModel.copyWith(id: id));
+        insertedIds.add(id);
       }
     });
 
