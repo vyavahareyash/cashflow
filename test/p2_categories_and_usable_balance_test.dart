@@ -70,7 +70,7 @@ void main() {
   });
 
   group('P2 Issue #66: Usable Balance calculation in DatabaseHelper', () {
-    test('getUsableBalanceForAccount deducts goal locks and CC locks correctly', () async {
+    test('getAccountAvailableToLock deducts goal locks and CC locks correctly', () async {
       final db = DatabaseHelper.instance;
 
       final bankId = await db.createAccount(
