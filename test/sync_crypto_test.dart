@@ -37,40 +37,42 @@ void main() {
       expect(SyncCrypto.constantTimeEquals('short', 'longer_string'), isFalse);
     });
 
-    test('encrypt/decrypt round trip with a key derived from the PIN', () {
-      final salt = SyncCrypto.generateSalt();
-      final key = SyncCrypto.deriveKey('482913', salt);
-      final box = SyncCrypto.encrypt(key, '{"account":"HDFC Savings"}');
+    test(
+      'encrypt/decrypt round trip with a key derived from the PIN',
+      () async {
+        final salt = SyncCrypto.generateSalt();
+        final key = await SyncCrypto.deriveKey('482913', salt);
+        final box = SyncCrypto.encrypt(key, '{"account":"HDFC Savings"}');
 
-      expect(box, isNot(contains('HDFC')));
-      expect(
-        SyncCrypto.decrypt(SyncCrypto.deriveKey('482913', salt), box),
-        equals('{"account":"HDFC Savings"}'),
-      );
-    });
+        expect(box, isNot(contains('HDFC')));
+        expect(
+          SyncCrypto.decrypt(await SyncCrypto.deriveKey('482913', salt), box),
+          equals('{"account":"HDFC Savings"}'),
+        );
+      },
+    );
 
-    test('decrypt rejects a wrong key, a different salt and tampering', () {
-      final salt = SyncCrypto.generateSalt();
-      final key = SyncCrypto.deriveKey('482913', salt);
-      final box = SyncCrypto.encrypt(key, 'hi');
+    test(
+      'decrypt rejects a wrong key, a different salt and tampering',
+      () async {
+        final salt = SyncCrypto.generateSalt();
+        final key = await SyncCrypto.deriveKey('482913', salt);
+        final box = SyncCrypto.encrypt(key, 'hi');
 
-      expect(
-        () => SyncCrypto.decrypt(SyncCrypto.deriveKey('482914', salt), box),
-        throwsA(anything),
-      );
-      expect(
-        () => SyncCrypto.decrypt(
-          SyncCrypto.deriveKey('482913', SyncCrypto.generateSalt()),
-          box,
-        ),
-        throwsA(anything),
-      );
-      final bytes = base64Decode(box);
-      bytes[bytes.length - 1] ^= 1;
-      expect(
-        () => SyncCrypto.decrypt(key, base64Encode(bytes)),
-        throwsA(anything),
-      );
-    });
+        final wrongPin = await SyncCrypto.deriveKey('482914', salt);
+        expect(() => SyncCrypto.decrypt(wrongPin, box), throwsA(anything));
+        final otherSalt = await SyncCrypto.deriveKey(
+          '482913',
+          SyncCrypto.generateSalt(),
+        );
+        expect(() => SyncCrypto.decrypt(otherSalt, box), throwsA(anything));
+        final bytes = base64Decode(box);
+        bytes[bytes.length - 1] ^= 1;
+        expect(
+          () => SyncCrypto.decrypt(key, base64Encode(bytes)),
+          throwsA(anything),
+        );
+      },
+    );
   });
 }

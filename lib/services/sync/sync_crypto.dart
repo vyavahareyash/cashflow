@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:pointycastle/export.dart' hide Digest;
 
 class SyncCrypto {
@@ -41,7 +42,12 @@ class SyncCrypto {
   /// secret itself never goes over the network.
   // shortcut: a 6-digit PIN key can still be brute-forced offline from
   // captured traffic (1M guesses x 100k rounds); move to a PAKE if that matters.
-  static Uint8List deriveKey(String secret, Uint8List salt) {
+  // 100k PBKDF2 rounds would freeze frames on the UI isolate, so run elsewhere.
+  static Future<Uint8List> deriveKey(String secret, Uint8List salt) =>
+      compute(_pbkdf2, (secret, salt));
+
+  static Uint8List _pbkdf2((String, Uint8List) args) {
+    final (secret, salt) = args;
     final kdf = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
       ..init(Pbkdf2Parameters(salt, 100000, 32));
     return kdf.process(Uint8List.fromList(utf8.encode(secret)));
@@ -50,27 +56,26 @@ class SyncCrypto {
   /// AES-256-GCM: returns base64(nonce || ciphertext || tag).
   static String encrypt(Uint8List key, String plaintext) {
     final nonce = _randomBytes(12);
-    final cipher = GCMBlockCipher(AESEngine())
-      ..init(true, AEADParameters(KeyParameter(key), 128, nonce, Uint8List(0)));
-    final sealed = cipher.process(Uint8List.fromList(utf8.encode(plaintext)));
+    final sealed = _gcm(
+      true,
+      key,
+      nonce,
+    ).process(Uint8List.fromList(utf8.encode(plaintext)));
     return base64Encode([...nonce, ...sealed]);
   }
 
   /// Throws if the key is wrong or the message was altered.
   static String decrypt(Uint8List key, String box) {
     final bytes = base64Decode(box);
-    final cipher = GCMBlockCipher(AESEngine())
-      ..init(
-        false,
-        AEADParameters(
-          KeyParameter(key),
-          128,
-          bytes.sublist(0, 12),
-          Uint8List(0),
-        ),
-      );
+    final cipher = _gcm(false, key, bytes.sublist(0, 12));
     return utf8.decode(cipher.process(bytes.sublist(12)));
   }
+
+  static GCMBlockCipher _gcm(bool forEncryption, Uint8List key, Uint8List iv) =>
+      GCMBlockCipher(AESEngine())..init(
+        forEncryption,
+        AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)),
+      );
 
   /// Validates constant-time string equality to prevent timing attacks
   static bool constantTimeEquals(String a, String b) {

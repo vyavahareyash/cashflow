@@ -1390,8 +1390,9 @@ class DatabaseHelper {
   Future<void> _adjustAccountBalance(
     Transaction txn,
     int accountId,
-    double adjustment,
-  ) async {
+    double adjustment, {
+    bool allowOverdraft = false,
+  }) async {
     final acc = await txn.query(
       'accounts',
       columns: ['type', 'balance', 'name'],
@@ -1411,7 +1412,9 @@ class DatabaseHelper {
         [adjustment, accountId],
       );
     } else {
-      if (adjustment < 0 && (currentBalance + adjustment) < -0.0001) {
+      if (!allowOverdraft &&
+          adjustment < 0 &&
+          (currentBalance + adjustment) < -0.0001) {
         throw StateError(
           'Transaction amount exceeds account balance for $name (current balance: ₹${currentBalance.toStringAsFixed(2)}, requested: ₹${(-adjustment).toStringAsFixed(2)}).',
         );
@@ -3736,21 +3739,14 @@ class DatabaseHelper {
       }
 
       // Positive delta = money in (lowers a credit card's outstanding).
-      // Unlike _adjustAccountBalance, never throws: synced history is already settled.
+      // Never refuses an overdraft: synced history is already settled.
       Future<void> applyMergedDelta(int? accountId, double delta) async {
         if (accountId == null || newAccountIds.contains(accountId)) return;
-        final acc = await txn.query(
-          'accounts',
-          columns: ['type'],
-          where: 'id = ?',
-          whereArgs: [accountId],
-        );
-        final isCc = acc.isNotEmpty && acc.first['type'] == 'Credit Card';
-        await txn.rawUpdate(
-          isCc
-              ? 'UPDATE accounts SET balance = balance - ? WHERE id = ?'
-              : 'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-          [delta, accountId],
+        await _adjustAccountBalance(
+          txn,
+          accountId,
+          delta,
+          allowOverdraft: true,
         );
       }
 

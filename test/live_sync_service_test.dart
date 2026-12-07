@@ -25,7 +25,7 @@ class _Peer {
     // ignore: close_sinks, the _Peer owns it and tests close it.
     final ws = await WebSocket.connect('ws://127.0.0.1:$port');
     final salt = SyncCrypto.generateSalt();
-    final key = SyncCrypto.deriveKey(secret, salt);
+    final key = await SyncCrypto.deriveKey(secret, salt);
     final hello = jsonEncode({
       'salt': base64Encode(salt),
       'box': SyncCrypto.encrypt(
@@ -153,7 +153,7 @@ void main() {
         expect((await peer.next())!.type, equals('auth_ok'));
         expect(service.isConnected, isTrue);
 
-        final forgedKey = SyncCrypto.deriveKey(
+        final forgedKey = await SyncCrypto.deriveKey(
           '000000',
           SyncCrypto.generateSalt(),
         );
@@ -183,7 +183,7 @@ void main() {
         final ws = await WebSocketTransformer.upgrade(request);
         final hello = (await ws.first).toString();
         final map = jsonDecode(hello) as Map<String, dynamic>;
-        final key = SyncCrypto.deriveKey(pin, base64Decode(map['salt']));
+        final key = await SyncCrypto.deriveKey(pin, base64Decode(map['salt']));
         hostSaw.complete((
           '${request.uri}$hello',
           SyncCrypto.decrypt(key, map['box'] as String),
@@ -207,13 +207,13 @@ void main() {
     test('client disconnects when the host replies with another key', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
-        // ignore: close_sinks, server.close(force: true) closes it.
-        final ws = await WebSocketTransformer.upgrade(request);
-        await ws.first;
-        final impostorKey = SyncCrypto.deriveKey(
+        final impostorKey = await SyncCrypto.deriveKey(
           '999999',
           SyncCrypto.generateSalt(),
         );
+        // ignore: close_sinks, server.close(force: true) closes it.
+        final ws = await WebSocketTransformer.upgrade(request);
+        await ws.first;
         ws.add(
           SyncCrypto.encrypt(
             impostorKey,
@@ -227,8 +227,28 @@ void main() {
         port: server.port,
         pin: '482913',
       );
-      await _waitFor(() => !service.isConnected);
-      expect(service.statusNotifier.value, equals(SyncStatus.error));
+      await _waitFor(() => service.statusNotifier.value == SyncStatus.error);
+      expect(service.isConnected, isFalse);
+      await server.close(force: true);
+    });
+
+    test('a rate-limited client is told it made too many attempts', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        final ws = await WebSocketTransformer.upgrade(request);
+        await ws.close(WebSocketStatus.policyViolation, 'Rate limited');
+      });
+
+      await service.connectWithPin(
+        host: '127.0.0.1',
+        port: server.port,
+        pin: '482913',
+      );
+      await _waitFor(() => service.statusNotifier.value == SyncStatus.error);
+      expect(
+        service.statusMessageNotifier.value,
+        contains('Too many failed attempts'),
+      );
       await server.close(force: true);
     });
 

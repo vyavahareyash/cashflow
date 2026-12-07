@@ -75,6 +75,15 @@ void main() {
           amount: 2500.0,
           date: todayStr,
         );
+        final fuelId = await db.createCategory(
+          Category(name: 'Fuel', monthlyBudget: 2000.0),
+        );
+        await db.createExpenseTransaction(
+          accountId: accId,
+          categoryId: fuelId,
+          amount: 1234.5,
+          date: todayStr,
+        );
       });
 
       await tester.pumpWidget(const MaterialApp(home: BudgetScreen()));
@@ -88,6 +97,9 @@ void main() {
       expect(find.text('+₹1,500 over limit'), findsOneWidget);
       expect(find.text('₹2,500'), findsOneWidget);
       expect(find.text('of ₹1,000'), findsOneWidget);
+      // Paise show as on the summary card, not rounded away.
+      expect(find.text('₹765.50 left of ₹2,000'), findsOneWidget);
+      expect(find.text('₹1,234.50'), findsOneWidget);
     },
   );
 

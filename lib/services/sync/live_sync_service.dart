@@ -46,6 +46,7 @@ class LiveSyncService {
   Uint8List? _sessionKey;
   bool _isApplyingRemoteSnapshot = false;
   int _failedAuthAttempts = 0;
+  static const _rateLimitedReason = 'Rate limited';
 
   bool get isConnected => statusNotifier.value == SyncStatus.connected;
 
@@ -127,7 +128,7 @@ class LiveSyncService {
       final socket = await WebSocketTransformer.upgrade(request);
 
       if (_failedAuthAttempts >= 3) {
-        await socket.close(WebSocketStatus.policyViolation, 'Rate limited');
+        await socket.close(WebSocketStatus.policyViolation, _rateLimitedReason);
         return;
       }
 
@@ -141,8 +142,10 @@ class LiveSyncService {
         );
       });
 
-      authSub = socket.listen((data) {
+      authSub = socket.listen((data) async {
         authTimeout.cancel();
+        // Hold later frames until key derivation finishes and handlers swap.
+        authSub?.pause();
         var handedOff = false;
         try {
           final hello = jsonDecode(data.toString()) as Map<String, dynamic>;
@@ -151,7 +154,7 @@ class LiveSyncService {
           Uint8List? key;
           SyncMessage? msg;
           for (final secret in [_sessionToken, _sessionPin].nonNulls) {
-            final candidate = SyncCrypto.deriveKey(secret, salt);
+            final candidate = await SyncCrypto.deriveKey(secret, salt);
             try {
               msg = SyncMessage.fromJson(SyncCrypto.decrypt(candidate, box));
               key = candidate;
@@ -185,6 +188,7 @@ class LiveSyncService {
             role: SyncRole.host,
             subscription: authSub,
           );
+          authSub?.resume();
         } catch (_) {
           unawaited(socket.close(WebSocketStatus.protocolError));
         } finally {
@@ -270,7 +274,7 @@ class LiveSyncService {
       // The token/PIN never leaves this device: only a salt and an auth
       // message sealed with the key derived from it.
       final salt = SyncCrypto.generateSalt();
-      _sessionKey = SyncCrypto.deriveKey(token, salt);
+      _sessionKey = await SyncCrypto.deriveKey(token, salt);
       socket.add(
         jsonEncode({
           'salt': base64Encode(salt),
@@ -325,8 +329,11 @@ class LiveSyncService {
             socket.closeCode == WebSocketStatus.policyViolation) {
           unawaited(
             _fail(
-              'Authentication failed (${socket.closeReason}). '
-              'Check the PIN or scan the QR code again.',
+              socket.closeReason == _rateLimitedReason
+                  ? 'Too many failed attempts. '
+                        'Restart sync on the host, then try again.'
+                  : 'Authentication failed (${socket.closeReason}). '
+                        'Check the PIN or scan the QR code again.',
             ),
           );
         } else {

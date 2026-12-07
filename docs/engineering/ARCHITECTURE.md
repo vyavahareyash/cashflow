@@ -121,6 +121,7 @@ erDiagram
         TEXT date
         TEXT note
         TEXT created_at
+        TEXT sync_id UK "stable cross-device identity (v7)"
     }
 
     GOALS {
@@ -146,6 +147,8 @@ erDiagram
     }
 ```
 
+Schema v7 adds `transactions.sync_id` so sync can tell a genuine new transaction from one it already has (#177). The unique index `idx_transactions_sync_id` keeps it one row per identity, and the `transactions_assign_sync_id` trigger fills a random id (`lower(hex(randomblob(16)))`) after any insert that leaves it `NULL`, so no insert path has to set it. Rows from before v7 get a deterministic `legacy:` id during migration.
+
 ### Table Definitions & Foreign Key Rules
 
 | Table | Primary Key | Foreign Keys | On Delete Behavior |
@@ -168,7 +171,8 @@ $$\text{Usable Balance} = \max\left(\sum \text{Physical Accounts Balance} - \sum
 
 ### 2. Atomic Balance Updates
 Transaction mutations must be executed inside database transactions:
-- **Expense**: Deducts `amount` from `accounts.balance` where `id = account_id`. If spending on a credit card with auto-lock enabled, creates a linked locked allocation on the designated bank account tagged with `transaction_id`.
+- **Expense**: Deducts `amount` from `accounts.balance` where `id = account_id`. If spending on a credit card with auto-lock enabled, creates a linked locked allocation on the designated bank account tagged with `transaction_id`. That allocation reserves only the card debt not already backed by the card's existing locked allocations, capped at `amount`, so spending on a paid-off card or one holding a credit locks nothing new (#184).
+- **Credit card balances**: A card's `balance` is what is owed. It may go negative, meaning the card holds a credit (for example after overpaying the bill); it is not floored at 0 (#184). Bank and cash accounts still refuse a debit that would take them below 0.
 - **Income**: Adds `amount` to `accounts.balance` where `id = account_id`.
 - **Account Transfer**: Simultaneously deducts from source account and credits destination account within the same SQLite transaction.
 - **Transaction Deletion**: Performs exact mathematical reversal on affected accounts and removes linked allocations before deleting the row.

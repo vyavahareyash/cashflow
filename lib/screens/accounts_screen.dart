@@ -1956,7 +1956,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         builder: (dialogCtx) => AlertDialog(
           title: const Text('Delete Account?'),
           content: Text(
-            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or reserved funds can\'t be deleted.',
+            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or Locked Funds can\'t be deleted.',
           ),
           actions: [
             TextButton(
@@ -1970,14 +1970,24 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                     widget.account.id!,
                   );
                 } on DatabaseException {
-                  // Foreign keys refuse the delete while transactions or locks reference the account.
+                  // Foreign keys refuse the delete while transactions, locks or cards reference the account.
+                  final db = DatabaseHelper.instance;
+                  final card = (await db.readAllCreditCards())
+                      .where((c) => c.defaultLockAccountId == widget.account.id)
+                      .firstOrNull;
+                  final cardName = card == null
+                      ? null
+                      : (await db.readAllAccounts())
+                            .firstWhere((a) => a.id == card.accountId)
+                            .name;
                   if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                   if (context.mounted) {
                     await AppDialogs.showWarning(
                       context,
                       title: "Can't Delete Account",
-                      message:
-                          '"${widget.account.name}" has transactions or reserved funds, so it can\'t be deleted.',
+                      message: cardName != null
+                          ? '"${widget.account.name}" is the default account to lock funds for "$cardName", so it can\'t be deleted. Pick another account on that card first.'
+                          : '"${widget.account.name}" has transactions or Locked Funds, so it can\'t be deleted.',
                     );
                   }
                   return;
