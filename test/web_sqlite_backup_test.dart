@@ -52,7 +52,7 @@ void main() {
         final categoryId = await db.createCategory(
           Category(name: 'Utilities', monthlyBudget: 4000.0),
         );
-        await db.insertTransaction(
+        await db.createTransaction(
           TransactionModel(
             accountId: accountId,
             categoryId: categoryId,
@@ -127,7 +127,7 @@ void main() {
         date: '2026-10-01',
         note: 'Deposit for flights',
       );
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accountId,
           categoryId: categoryId,
@@ -264,7 +264,7 @@ void main() {
       expect(newAccId, greaterThan(0));
 
       // 2. Add new transaction
-      final txId = await db.insertTransaction(
+      final txId = await db.createTransaction(
         TransactionModel(
           accountId: accountId,
           categoryId: categoryId,

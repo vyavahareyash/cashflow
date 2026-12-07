@@ -631,18 +631,6 @@ class DatabaseHelper {
     return null;
   }
 
-  Future<int> updateAccountBalance(int id, double newBalance) async {
-    final db = await instance.database;
-    final res = await db.update(
-      'accounts',
-      {'balance': newBalance},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-    notifyDataChanged();
-    return res;
-  }
-
   Future<int> updateAccount(Account account) async {
     final db = await instance.database;
     final res = await db.update(
@@ -875,10 +863,6 @@ class DatabaseHelper {
     return result.map(Category.fromMap).toList();
   }
 
-  Future<List<Category>> readCategoriesByType(String type) async {
-    return readAllCategories(type: type);
-  }
-
   // --- TRANSACTION OPERATIONS ---
   /// Commits a batch of reviewed [DraftTransaction] items atomically in a single SQLite transaction.
   ///
@@ -971,13 +955,6 @@ class DatabaseHelper {
 
     notifyDataChanged();
     return insertedIds;
-  }
-
-  Future<int> insertTransaction(TransactionModel transaction) async {
-    final db = await instance.database;
-    final id = await db.insert('transactions', transaction.toMap());
-    notifyDataChanged();
-    return id;
   }
 
   /// Atomically creates a transaction from a [TransactionModel], applying all balance and allocation effects.
@@ -1614,41 +1591,6 @@ class DatabaseHelper {
   /// Fetches transactions associated with a specific goal, ordered newest first.
   Future<List<Map<String, dynamic>>> getGoalTransactions(int goalId) async {
     return getTransactionHistory(goalId: goalId);
-  }
-
-  // Helper method to subtract money from an account
-  Future<void> subtractFromAccount(int accountId, double amount) async {
-    final db = await instance.database;
-
-    // 1. Get current balance and type
-    final List<Map> result = await db.query(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [accountId],
-    );
-    if (result.isEmpty) return;
-    final double currentBalance = (result.first['balance'] as num).toDouble();
-    final String type = result.first['type'] as String? ?? 'Bank';
-    final String name = result.first['name'] as String? ?? 'Account';
-
-    if (type != 'Credit Card' && (currentBalance - amount) < -0.0001) {
-      throw StateError(
-        'Expense amount exceeds account balance for $name (current balance: ₹${currentBalance.toStringAsFixed(2)}, requested: ₹${amount.toStringAsFixed(2)}).',
-      );
-    }
-
-    final newBalance = type == 'Credit Card'
-        ? currentBalance + amount
-        : currentBalance - amount;
-
-    // 2. Update with new balance
-    await db.update(
-      'accounts',
-      {'balance': newBalance},
-      where: 'id = ?',
-      whereArgs: [accountId],
-    );
-    notifyDataChanged();
   }
 
   Future<void> _restoreLockedAllocation(
@@ -2888,49 +2830,6 @@ class DatabaseHelper {
     return result.map(Goal.fromMap).toList();
   }
 
-  // Lock funds: This does TWO things:
-  // 1. Adds a record to locked_allocations
-  // 2. Updates the current_saved amount in goals
-  Future<void> lockFunds(int goalId, int accountId, double amount) async {
-    final db = await instance.database;
-
-    // 1. Insert or update the allocation
-    final existingLock = await db.query(
-      'locked_allocations',
-      where: 'goal_id = ? AND account_id = ?',
-      whereArgs: [goalId, accountId],
-      limit: 1,
-    );
-    if (existingLock.isNotEmpty) {
-      await db.rawUpdate(
-        'UPDATE locked_allocations SET amount = amount + ? WHERE id = ?',
-        [amount, existingLock.first['id']],
-      );
-    } else {
-      await db.insert('locked_allocations', {
-        'goal_id': goalId,
-        'account_id': accountId,
-        'amount': amount,
-      });
-    }
-
-    // 2. Update the goal's total saved amount
-    final List<Map> goalResult = await db.query(
-      'goals',
-      where: 'id = ?',
-      whereArgs: [goalId],
-    );
-    final double currentSaved = goalResult.first['current_saved'];
-
-    await db.update(
-      'goals',
-      {'current_saved': currentSaved + amount},
-      where: 'id = ?',
-      whereArgs: [goalId],
-    );
-    notifyDataChanged();
-  }
-
   // Get total locked amount across all accounts (for Dashboard usable balance)
   Future<double> getTotalLockedAmount() async {
     final db = await instance.database;
@@ -2965,11 +2864,6 @@ class DatabaseHelper {
     final locks = await getLocksForAccount(accountId);
     final totalLocked = locks.fold<double>(0.0, (sum, l) => sum + l.amount);
     return (account.balance - totalLocked).clamp(0.0, double.infinity);
-  }
-
-  /// Gets the usable balance for an account (balance - total locked allocations).
-  Future<double> getUsableBalanceForAccount(int accountId) async {
-    return getAccountAvailableToLock(accountId);
   }
 
   // Get locked breakdown for a specific account (for Accounts screen)
@@ -3028,17 +2922,6 @@ class DatabaseHelper {
       card.toMap(),
       where: 'id = ?',
       whereArgs: [card.id],
-    );
-    notifyDataChanged();
-    return res;
-  }
-
-  Future<int> deleteCreditCard(int id) async {
-    final db = await instance.database;
-    final res = await db.delete(
-      'credit_cards',
-      where: 'id = ?',
-      whereArgs: [id],
     );
     notifyDataChanged();
     return res;
@@ -3394,26 +3277,6 @@ class DatabaseHelper {
       ORDER BY a.name ASC
       ''',
       [goalId],
-    );
-  }
-
-  /// Processes a payment for a goal.
-  /// Moves money from "Locked" to "Spent" atomically and logs a typed goal_payment transaction.
-  Future<int> payBill(
-    int goalId,
-    int accountId,
-    double amount, {
-    int? categoryId,
-    String? date,
-    String note = '',
-  }) async {
-    return createGoalPaymentTransaction(
-      goalId: goalId,
-      accountId: accountId,
-      amount: amount,
-      date: date ?? DateTime.now().toIso8601String(),
-      categoryId: categoryId,
-      note: note.isNotEmpty ? note : 'Payment for goal',
     );
   }
 

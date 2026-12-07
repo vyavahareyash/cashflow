@@ -115,7 +115,7 @@ void main() {
         final catId = await db.createCategory(
           Category(name: 'Snacks', monthlyBudget: 2000.0),
         );
-        await db.insertTransaction(
+        await db.createTransaction(
           TransactionModel(
             accountId: accId,
             categoryId: catId,
@@ -154,7 +154,7 @@ void main() {
       final catId = await db.createCategory(
         Category(name: 'Transit', monthlyBudget: 3000.0),
       );
-      await db.insertTransaction(
+      await db.createTransaction(
         TransactionModel(
           accountId: accId,
           categoryId: catId,
