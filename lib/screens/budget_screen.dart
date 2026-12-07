@@ -1040,8 +1040,8 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                     Text(
                       isOver
-                          ? 'Over budget by ₹${(spent - budget).toStringAsFixed(0)}'
-                          : '₹${remaining.toStringAsFixed(0)} left of ₹${budget.toStringAsFixed(0)}',
+                          ? 'Over budget by ${AppFormatters.currency(spent - budget, hideDecimals: true)}'
+                          : '${AppFormatters.currency(remaining, hideDecimals: true)} left of ${AppFormatters.currency(budget, hideDecimals: true)}',
                       style: AppTypography.labelSmall.copyWith(
                         color: isOver
                             ? AppColors.danger
@@ -1058,7 +1058,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '₹${spent.toStringAsFixed(0)}',
+                    AppFormatters.currency(spent, hideDecimals: true),
                     style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isOver
@@ -1067,7 +1067,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                   ),
                   Text(
-                    'of ₹${budget.toStringAsFixed(0)}',
+                    'of ${AppFormatters.currency(budget, hideDecimals: true)}',
                     style: AppTypography.labelSmall.copyWith(
                       color: isDark ? AppColors.gray400 : AppColors.gray600,
                     ),
@@ -1141,7 +1141,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 borderRadius: AppBorderRadius.smallBorder,
               ),
               child: Text(
-                '+₹${(spent - budget).toStringAsFixed(0)} over limit',
+                '+${AppFormatters.currency(spent - budget, hideDecimals: true)} over limit',
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.danger,
                   fontWeight: FontWeight.bold,
