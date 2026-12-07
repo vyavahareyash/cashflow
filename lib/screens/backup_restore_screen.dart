@@ -26,8 +26,6 @@ import '../components/voice_model_download_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 export '../components/export_backup_dialog.dart' show ExportFormat;
-export 'settings/settings_privacy_screen.dart';
-export 'settings/settings_cycle_screen.dart';
 
 enum SettingsSection { privacy, cycle, dataBackup, voiceAi, about }
 
