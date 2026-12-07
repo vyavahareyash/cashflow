@@ -53,8 +53,14 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null && _database!.isOpen) return _database!;
-    _databaseFuture ??= _initDB(_dbName);
-    _database = await _databaseFuture;
+    final future = _databaseFuture ??= _initDB(_dbName);
+    try {
+      _database = await future;
+    } catch (_) {
+      // Drop the failed attempt so the next access tries to open again.
+      if (identical(_databaseFuture, future)) _databaseFuture = null;
+      rethrow;
+    }
     return _database!;
   }
 
