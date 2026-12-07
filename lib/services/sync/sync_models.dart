@@ -19,7 +19,6 @@ enum SyncStrategy {
 
 class SyncMessage {
   final String type; // 'auth', 'auth_ok', 'snapshot', 'ping', 'pong', 'request_snapshot', 'host_busy'
-  final String? token;
   final String? deviceName;
   final String syncMode; // 'safe_merge' | 'force_replace'
   final dynamic payload;
@@ -27,7 +26,6 @@ class SyncMessage {
 
   SyncMessage({
     required this.type,
-    this.token,
     this.deviceName,
     this.syncMode = 'safe_merge',
     this.payload,
@@ -36,7 +34,6 @@ class SyncMessage {
 
   Map<String, dynamic> toMap() => {
     'type': type,
-    if (token != null) 'token': token,
     if (deviceName != null) 'deviceName': deviceName,
     'syncMode': syncMode,
     if (payload != null) 'payload': payload,
@@ -48,7 +45,6 @@ class SyncMessage {
   factory SyncMessage.fromMap(Map<String, dynamic> map) {
     return SyncMessage(
       type: map['type'] as String? ?? 'unknown',
-      token: map['token'] as String?,
       deviceName: map['deviceName'] as String?,
       syncMode: map['syncMode'] as String? ?? 'safe_merge',
       payload: map['payload'],
