@@ -117,10 +117,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
     for (var acc in data) {
       if (acc.isCreditCard) {
-        ccTotal += acc.balance;
+        // A card holding a credit owes nothing; it must not offset other cards' debt (#184).
+        final owed = math.max(0.0, acc.balance);
+        ccTotal += owed;
         final cc = ccMap[acc.id];
         final cardLocked = cc?.id != null ? (ccLocks[cc!.id!] ?? 0.0) : 0.0;
-        ccBackedTotal += math.min(acc.balance, cardLocked);
+        ccBackedTotal += math.min(owed, cardLocked);
       } else {
         physicalTotal += acc.balance;
       }
