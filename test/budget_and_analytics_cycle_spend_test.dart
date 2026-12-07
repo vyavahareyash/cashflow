@@ -41,6 +41,57 @@ void main() {
   }
 
   testWidgets(
+    'BudgetScreen category cards format amounts with thousands separators',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final db = DatabaseHelper.instance;
+      await tester.runAsync(() async {
+        final accId = await db.createAccount(
+          Account(name: 'Checking', balance: 50000.0, type: 'Bank'),
+        );
+        final groceriesId = await db.createCategory(
+          Category(name: 'Groceries', monthlyBudget: 15000.0),
+        );
+        final diningId = await db.createCategory(
+          Category(name: 'Dining', monthlyBudget: 1000.0),
+        );
+
+        final now = DateTime.now();
+        final todayStr =
+            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}T12:00:00.000';
+
+        await db.createExpenseTransaction(
+          accountId: accId,
+          categoryId: groceriesId,
+          amount: 7850.0,
+          date: todayStr,
+        );
+        await db.createExpenseTransaction(
+          accountId: accId,
+          categoryId: diningId,
+          amount: 2500.0,
+          date: todayStr,
+        );
+      });
+
+      await tester.pumpWidget(const MaterialApp(home: BudgetScreen()));
+      await pumpUntilLoaded(tester);
+
+      // Literal strings pin the format: the cards once read "₹7150 left of ₹15000"
+      expect(find.text('₹7,150 left of ₹15,000'), findsOneWidget);
+      expect(find.text('₹7,850'), findsOneWidget);
+      expect(find.text('of ₹15,000'), findsOneWidget);
+      expect(find.text('Over budget by ₹1,500'), findsOneWidget);
+      expect(find.text('+₹1,500 over limit'), findsOneWidget);
+      expect(find.text('₹2,500'), findsOneWidget);
+      expect(find.text('of ₹1,000'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'BudgetScreen chips show spend in and outside budgets and total cycle outflow',
     (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
