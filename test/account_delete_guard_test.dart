@@ -78,9 +78,9 @@ void main() {
 
     final deleted = await openAndDelete(tester, account);
 
-    expect(find.text("Can't Delete Account"), findsOneWidget);
+    expect(find.text("Can't delete account"), findsOneWidget);
     expect(find.textContaining('has transactions'), findsOneWidget);
-    expect(find.text('Delete Account?'), findsNothing);
+    expect(find.text('Delete account?'), findsNothing);
     expect(deleted, isFalse);
     await tester.runAsync(() async {
       final accounts = await DatabaseHelper.instance.readAllAccounts();
@@ -114,7 +114,7 @@ void main() {
 
     final deleted = await openAndDelete(tester, account);
 
-    expect(find.text("Can't Delete Account"), findsOneWidget);
+    expect(find.text("Can't delete account"), findsOneWidget);
     expect(
       find.textContaining('default account to lock funds for "HDFC Card"'),
       findsOneWidget,
@@ -135,7 +135,7 @@ void main() {
 
     final deleted = await openAndDelete(tester, account);
 
-    expect(find.text("Can't Delete Account"), findsNothing);
+    expect(find.text("Can't delete account"), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
     expect(deleted, isTrue);
     await tester.runAsync(() async {

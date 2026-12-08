@@ -33,34 +33,34 @@ class CustomButton extends StatelessWidget {
     Color textColor;
     Color borderColor;
 
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+
     switch (variant) {
       case ButtonVariant.primary:
-        backgroundColor = isEnabled
-            ? AppColors.emerald700
-            : (isDark ? AppColors.gray700 : AppColors.gray300);
-        textColor = Colors.white;
+        backgroundColor = isDark ? AppColors.emerald400 : AppColors.emerald700;
+        textColor = isDark ? AppColors.emerald900 : AppColors.white;
         borderColor = Colors.transparent;
         break;
       case ButtonVariant.secondary:
         backgroundColor = isDark
-            ? AppColors.emerald900.withValues(alpha: 0.6)
-            : AppColors.emerald50;
-        textColor = isDark ? AppColors.emerald300 : AppColors.emerald800;
-        borderColor = isDark ? AppColors.emerald700 : AppColors.emerald200;
+            ? AppColors.darkSurfaceElevated
+            : AppColors.gray100;
+        textColor = text;
+        borderColor = Colors.transparent;
         break;
       case ButtonVariant.outlined:
         backgroundColor = Colors.transparent;
-        textColor = isDark ? AppColors.emerald400 : AppColors.emerald700;
-        borderColor = isDark ? AppColors.darkBorder : AppColors.gray300;
+        textColor = text;
+        borderColor = isDark ? AppColors.gray700 : AppColors.gray300;
         break;
       case ButtonVariant.danger:
         backgroundColor = AppColors.danger;
-        textColor = Colors.white;
-        borderColor = AppColors.danger;
+        textColor = AppColors.white;
+        borderColor = Colors.transparent;
         break;
       case ButtonVariant.text:
         backgroundColor = Colors.transparent;
-        textColor = isDark ? AppColors.emerald400 : AppColors.emerald700;
+        textColor = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
         borderColor = Colors.transparent;
         break;
     }
@@ -82,19 +82,13 @@ class CustomButton extends StatelessWidget {
           Icon(icon, size: 18, color: textColor),
           const SizedBox(width: AppSpacing.sm),
         ],
-        Text(
-          label,
-          style: AppTypography.labelLarge.copyWith(
-            color: textColor,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text(label, style: AppTypography.labelLarge.copyWith(color: textColor)),
       ],
     );
 
     return SizedBox(
       width: width ?? double.infinity,
-      height: height ?? AppComponentSizes.buttonHeightMedium,
+      height: height ?? 44,
       child: ElevatedButton(
         onPressed: isEnabled && !isLoading ? onPressed : null,
         style: ElevatedButton.styleFrom(
@@ -103,14 +97,14 @@ class CustomButton extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           shadowColor: Colors.transparent,
           disabledBackgroundColor: isDark
-              ? AppColors.gray800
-              : AppColors.gray300,
+              ? AppColors.darkSurfaceElevated
+              : AppColors.gray100,
           disabledForegroundColor: isDark
-              ? AppColors.gray600
-              : AppColors.gray500,
+              ? AppColors.darkTextSecondary
+              : AppColors.gray400,
           shape: RoundedRectangleBorder(
-            borderRadius: AppBorderRadius.mediumBorder,
-            side: BorderSide(color: borderColor, width: 1.5),
+            borderRadius: AppBorderRadius.smallBorder,
+            side: BorderSide(color: borderColor),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,

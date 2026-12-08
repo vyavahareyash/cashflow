@@ -44,12 +44,8 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildPrivacyHeroCard(isDark),
-        const SizedBox(height: AppSpacing.md),
-        _buildPrivacyPreferencesCard(isDark),
-        if (_canUseBiometric) ...[
-          const SizedBox(height: AppSpacing.md),
-          _buildAppLockCard(isDark),
-        ],
+        const SizedBox(height: AppSpacing.xxl),
+        _buildPrivacyRows(isDark),
       ],
     );
   }
@@ -73,7 +69,7 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection>
     final authenticated = await PlatformSecurityService.instance.authenticate();
     if (!authenticated) {
       _showFeedback(
-        'Authentication required to change App Lock setting',
+        'Authentication required to change app lock setting',
         isError: true,
       );
       return;
@@ -88,111 +84,41 @@ class _PrivacySettingsSectionState extends State<PrivacySettingsSection>
       });
       _showFeedback(
         value
-            ? 'App Lock enabled with biometric / device PIN'
-            : 'App Lock disabled',
+            ? 'App lock enabled with biometric / device PIN'
+            : 'App lock disabled',
         isSuccess: true,
       );
     }
   }
 
-  // --- 1b. PRIVACY PREFERENCES CARD ---
-  Widget _buildPrivacyPreferencesCard(bool isDark) {
-    return CustomCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
-                child: const Icon(
-                  Icons.visibility_off_outlined,
-                  color: AppColors.emerald600,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Start in Privacy Mode',
-                      style: AppTypography.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Mask balances and financial figures whenever the app launches',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Switch.adaptive(
-                key: const Key('start_in_privacy_mode_switch'),
-                value: _startInPrivacyMode,
-                activeTrackColor: AppColors.emerald600,
-                onChanged: _updateStartInPrivacyMode,
-              ),
-            ],
-          ),
-        ],
+  Widget _buildPrivacyRows(bool isDark) {
+    return _settingsGroup(isDark, [
+      _settingsRow(
+        icon: Icons.visibility_off_outlined,
+        title: 'Start in Privacy Mode',
+        subtitle:
+            'Mask balances and financial figures whenever the app launches',
+        trailing: Switch.adaptive(
+          key: const Key('start_in_privacy_mode_switch'),
+          value: _startInPrivacyMode,
+          activeTrackColor: _accent(isDark),
+          onChanged: _updateStartInPrivacyMode,
+        ),
+        isDark: isDark,
       ),
-    );
-  }
-
-  // --- 1c. APP LOCK PREFERENCES CARD ---
-  Widget _buildAppLockCard(bool isDark) {
-    return CustomCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
-                child: const Icon(
-                  Icons.fingerprint_rounded,
-                  color: AppColors.emerald600,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('App Lock', style: AppTypography.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Require Biometric or Device PIN when opening or resuming Cashflow',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Switch.adaptive(
-                key: const Key('app_lock_switch'),
-                value: _appLockEnabled,
-                activeTrackColor: AppColors.emerald600,
-                onChanged: _updateAppLock,
-              ),
-            ],
+      if (_canUseBiometric)
+        _settingsRow(
+          icon: Icons.fingerprint_rounded,
+          title: 'App lock',
+          subtitle: 'Require biometric or device PIN when opening or resuming Cashflow',
+          trailing: Switch.adaptive(
+            key: const Key('app_lock_switch'),
+            value: _appLockEnabled,
+            activeTrackColor: _accent(isDark),
+            onChanged: _updateAppLock,
           ),
-        ],
-      ),
-    );
+          isDark: isDark,
+        ),
+    ]);
   }
 }

@@ -8,7 +8,7 @@ class AppDialogs {
   /// rendering prominently above bottom sheets and soft keyboards.
   static Future<void> showWarning(
     BuildContext context, {
-    String title = 'Validation Error',
+    String title = 'Validation error',
     required String message,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -23,49 +23,52 @@ class AppDialogs {
           child: AlertDialog(
             backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
             shape: const RoundedRectangleBorder(
-              borderRadius: AppBorderRadius.largeBorder,
+              borderRadius: AppBorderRadius.xlargeBorder,
             ),
             titlePadding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xs,
+              AppSpacing.xxl,
+              AppSpacing.xxl,
+              AppSpacing.xxl,
+              AppSpacing.sm,
             ),
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.xxl,
             ),
             actionsPadding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.xxl,
+              AppSpacing.xxl,
+              AppSpacing.xxl,
+              AppSpacing.xxl,
             ),
-            icon: const Icon(
-              Icons.warning_amber_rounded,
-              color: AppColors.warning,
-              size: 38,
-            ),
-            title: Text(
-              title,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.darkText : AppColors.gray900,
-              ),
-              textAlign: TextAlign.center,
+            title: Row(
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.warning,
+                  size: 20,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.titleMedium.copyWith(
+                      color: isDark ? AppColors.darkText : AppColors.gray900,
+                    ),
+                  ),
+                ),
+              ],
             ),
             content: Text(
               message,
               style: AppTypography.bodyMedium.copyWith(
-                color: isDark ? AppColors.gray300 : AppColors.gray700,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
-              textAlign: TextAlign.center,
             ),
-            actionsAlignment: MainAxisAlignment.center,
+            actionsAlignment: MainAxisAlignment.end,
             actions: [
               CustomButton(
                 label: 'OK',
-                width: 110,
+                width: 96,
                 onPressed: () => Navigator.pop(dialogCtx),
               ),
             ],

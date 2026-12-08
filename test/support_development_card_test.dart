@@ -164,7 +164,7 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: BackupRestoreScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('Support & Open Source'), findsNothing);
+        expect(find.text('Support & open source'), findsNothing);
         expect(find.byKey(const Key('buy_me_a_coffee_button')), findsNothing);
       },
     );
@@ -178,8 +178,8 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: BackupRestoreScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('Support & Open Source'), findsOneWidget);
-        expect(find.text('Support Development'), findsOneWidget);
+        expect(find.text('Support & open source'), findsOneWidget);
+        expect(find.text('Support development'), findsOneWidget);
         expect(find.byKey(const Key('buy_me_a_coffee_button')), findsOneWidget);
         expect(find.byType(Image), findsWidgets);
       },
@@ -196,8 +196,8 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: BackupRestoreScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('Support & Open Source'), findsOneWidget);
-        expect(find.text('Support Development'), findsOneWidget);
+        expect(find.text('Support & open source'), findsOneWidget);
+        expect(find.text('Support development'), findsOneWidget);
         expect(find.byKey(const Key('buy_me_a_coffee_button')), findsNothing);
         expect(find.byKey(const Key('retry_billing_button')), findsOneWidget);
       },
@@ -232,7 +232,7 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: BackupRestoreScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('Support & Open Source'), findsOneWidget);
+        expect(find.text('Support & open source'), findsOneWidget);
         expect(
           find.byKey(const Key('play_store_buy_coffee_button')),
           findsOneWidget,
@@ -283,7 +283,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Created by Yash Vyavahare'), findsOneWidget);
-        expect(find.text('Open Source & Offline-First'), findsOneWidget);
+        expect(find.text('Open source & offline-first'), findsOneWidget);
         expect(
           find.byKey(const Key('developer_github_button')),
           findsOneWidget,
@@ -309,7 +309,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Support & Open Source'), findsOneWidget);
+          expect(find.text('Support & open source'), findsOneWidget);
           expect(
             find.byKey(const Key('buy_me_a_coffee_button')),
             findsOneWidget,

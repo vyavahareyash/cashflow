@@ -102,21 +102,22 @@ void main() {
       }
       await tester.pump();
 
-      // Verify Outflow shows -₹200 (both in header metric card and in the transaction tile)
-      expect(find.text('-₹200'), findsNWidgets(2));
+      // Outflow shows −₹200 in the summary, the row and its day total
+      expect(find.text('−₹200'), findsWidgets);
+      expect(find.text('-₹200'), findsNothing);
       // Verify Inflow shows +₹1.0k in header metric card (compact currency) and +₹1,000 in transaction tile
       expect(find.text('+₹1.0k'), findsOneWidget);
-      expect(find.text('+₹1,000'), findsOneWidget);
+      expect(find.text('+₹1,000'), findsWidgets);
       // Verify Net Cashflow in header card shows +₹800 (1000 - 200)
-      expect(find.text('+₹800'), findsOneWidget);
+      expect(find.text('+₹800'), findsWidgets);
 
       // Ensure internal earmarks (lock & unlock) show without '-' or '+' signs in the list
       expect(find.text('₹400'), findsOneWidget);
-      expect(find.text('-₹400'), findsNothing);
+      expect(find.text('−₹400'), findsNothing);
       expect(find.text('+₹400'), findsNothing);
 
       expect(find.text('₹150'), findsOneWidget);
-      expect(find.text('-₹150'), findsNothing);
+      expect(find.text('−₹150'), findsNothing);
       expect(find.text('+₹150'), findsNothing);
 
       // Ensure transactions render in the list

@@ -314,8 +314,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('SQLite Database (.db)'), findsOneWidget);
-      expect(find.text('JSON Backup (.json)'), findsOneWidget);
+      expect(find.text('SQLite database (.db)'), findsOneWidget);
+      expect(find.text('JSON backup (.json)'), findsOneWidget);
       expect(find.text('Transactions CSV (.csv)'), findsOneWidget);
     });
 

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Color Palette for Cashflow (Modern Emerald Fintech Theme)
+/// Color palette for Cashflow.
+///
+/// Neutrals are a warm graphite ramp (passbook paper and ink), kept grey enough
+/// that surfaces never read as a colour. Emerald is the brand and the only
+/// accent: primary action, selection and the one figure that matters.
 class AppColors {
-  // Primary Emerald Greens
+  // Brand emerald
   static const Color emerald900 = Color(0xFF064E3B);
   static const Color emerald800 = Color(0xFF065F46);
   static const Color emerald700 = Color(0xFF047857);
@@ -22,41 +26,42 @@ class AppColors {
   static const Color green100 = emerald100;
   static const Color green50 = emerald50;
 
-  // Accent & Brand Colors
   static const Color primary = emerald700;
   static const Color primaryDark = emerald900;
   static const Color primaryLight = emerald500;
-  static const Color accent = Color(0xFF0EA5E9); // Ocean Blue
+  static const Color accent = emerald700;
 
-  // Semantic Colors
-  static const Color success = Color(0xFF10B981);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color danger = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
-  static const Color purple = Color(0xFF8B5CF6);
-  static const Color pink = Color(0xFFEC4899);
-  static const Color orange = Color(0xFFF97316);
+  // Semantic and category hues, toned down to sit inside the warm ramp.
+  // In chrome use them only for meaning (gain, loss, warning) or to tell
+  // categories apart in charts.
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFB7791F);
+  static const Color danger = Color(0xFFD64545);
+  static const Color info = Color(0xFF3F6E9E);
+  static const Color purple = Color(0xFF7D6AAE);
+  static const Color pink = Color(0xFFB15A7E);
+  static const Color orange = Color(0xFFC0672E);
 
-  // Light Mode Neutrals
-  static const Color gray900 = Color(0xFF0F172A); // Slate 900
-  static const Color gray800 = Color(0xFF1E293B); // Slate 800
-  static const Color gray700 = Color(0xFF334155); // Slate 700
-  static const Color gray600 = Color(0xFF475569); // Slate 600
-  static const Color gray500 = Color(0xFF64748B); // Slate 500
-  static const Color gray400 = Color(0xFF94A3B8); // Slate 400
-  static const Color gray300 = Color(0xFFCBD5E1); // Slate 300
-  static const Color gray200 = Color(0xFFE2E8F0); // Slate 200
-  static const Color gray100 = Color(0xFFF1F5F9); // Slate 100
-  static const Color gray50 = Color(0xFFF8FAFC); // Slate 50
+  // Light neutrals (warm graphite)
+  static const Color gray900 = Color(0xFF1C1A17); // primary text
+  static const Color gray800 = Color(0xFF2A2723);
+  static const Color gray700 = Color(0xFF3D3933);
+  static const Color gray600 = Color(0xFF57524A); // secondary text
+  static const Color gray500 = Color(0xFF6E6960); // muted text and icons
+  static const Color gray400 = Color(0xFF9F998F);
+  static const Color gray300 = Color(0xFFCFCAC1);
+  static const Color gray200 = Color(0xFFE5E1DA); // hairlines, tracks
+  static const Color gray100 = Color(0xFFEFECE6); // raised
+  static const Color gray50 = Color(0xFFF7F5F1); // page
   static const Color white = Color(0xFFFFFFFF);
 
-  // Dark Mode Surfaces
-  static const Color darkBg = Color(0xFF0B0F19);
-  static const Color darkSurface = Color(0xFF131C2E);
-  static const Color darkSurfaceElevated = Color(0xFF1A263D);
-  static const Color darkBorder = Color(0xFF24324D);
-  static const Color darkText = Color(0xFFF8FAFC);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
+  // Dark neutrals (warm graphite)
+  static const Color darkBg = Color(0xFF141312);
+  static const Color darkSurface = Color(0xFF1C1B19);
+  static const Color darkSurfaceElevated = Color(0xFF262422);
+  static const Color darkBorder = Color(0xFF34312D);
+  static const Color darkText = Color(0xFFEEEAE3);
+  static const Color darkTextSecondary = Color(0xFFA9A398);
 }
 
 /// Responsive Layout Breakpoint Constants
@@ -95,78 +100,87 @@ class AppSpacing {
   static const double huge = 48.0;
 }
 
-/// Typography Scale
+/// Typography scale. IBM Plex Sans (set as the theme font family), whose
+/// digits are tabular by default. Hierarchy comes from size and colour:
+/// 400 for reading, 500 for titles and figures, 600 only for rare emphasis.
 class AppTypography {
+  static const String _family = 'IBMPlexSans';
+
   static const TextStyle displayLarge = TextStyle(
+    fontFamily: _family,
     fontSize: 32,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
-    height: 1.2,
+    fontWeight: FontWeight.w500,
+    height: 1.15,
   );
 
   static const TextStyle headlineLarge = TextStyle(
+    fontFamily: _family,
     fontSize: 26,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.3,
-    height: 1.25,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
   );
 
   static const TextStyle headlineMedium = TextStyle(
+    fontFamily: _family,
     fontSize: 22,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
+    fontWeight: FontWeight.w500,
     height: 1.3,
   );
 
   static const TextStyle titleLarge = TextStyle(
+    fontFamily: _family,
     fontSize: 18,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.1,
+    fontWeight: FontWeight.w500,
     height: 1.35,
   );
 
   static const TextStyle titleMedium = TextStyle(
+    fontFamily: _family,
     fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
     height: 1.4,
   );
 
   static const TextStyle bodyLarge = TextStyle(
+    fontFamily: _family,
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: 1.45,
   );
 
   static const TextStyle bodyMedium = TextStyle(
+    fontFamily: _family,
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.4,
   );
 
   static const TextStyle bodySmall = TextStyle(
+    fontFamily: _family,
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.35,
   );
 
   static const TextStyle labelLarge = TextStyle(
+    fontFamily: _family,
     fontSize: 14,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.1,
+    fontWeight: FontWeight.w500,
     height: 1.3,
   );
 
   static const TextStyle labelMedium = TextStyle(
+    fontFamily: _family,
     fontSize: 12,
     fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
     height: 1.3,
   );
 
   static const TextStyle labelSmall = TextStyle(
+    fontFamily: _family,
     fontSize: 11,
     fontWeight: FontWeight.w500,
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
     height: 1.2,
   );
 }
@@ -186,34 +200,25 @@ class AppBorderRadius {
   static const BorderRadius pillBorder = BorderRadius.all(pill);
 }
 
-/// Shadows (Subtle, modern ambient blur)
+/// Shadows: neutral, soft and small, light theme only. Dark surfaces get
+/// depth from surface steps and hairlines instead.
 class AppShadows {
   static const BoxShadow subtle = BoxShadow(
-    offset: Offset(0, 2),
-    blurRadius: 8,
-    spreadRadius: 0,
-    color: Color.fromRGBO(15, 23, 42, 0.04),
+    offset: Offset(0, 1),
+    blurRadius: 2,
+    color: Color.fromRGBO(28, 26, 23, 0.05),
   );
 
   static const BoxShadow level1 = BoxShadow(
-    offset: Offset(0, 4),
-    blurRadius: 12,
-    spreadRadius: 0,
-    color: Color.fromRGBO(15, 23, 42, 0.06),
+    offset: Offset(0, 2),
+    blurRadius: 8,
+    color: Color.fromRGBO(28, 26, 23, 0.05),
   );
 
   static const BoxShadow level2 = BoxShadow(
     offset: Offset(0, 8),
-    blurRadius: 20,
-    spreadRadius: -2,
-    color: Color.fromRGBO(15, 23, 42, 0.08),
-  );
-
-  static const BoxShadow cardGlow = BoxShadow(
-    offset: Offset(0, 8),
     blurRadius: 24,
-    spreadRadius: -4,
-    color: Color.fromRGBO(16, 185, 129, 0.25),
+    color: Color.fromRGBO(28, 26, 23, 0.06),
   );
 }
 
@@ -381,6 +386,197 @@ class CategoryStyle {
     return const CategoryStyle(
       icon: Icons.category_rounded,
       color: AppColors.emerald700,
+    );
+  }
+}
+
+/// The app theme: warm graphite surfaces, emerald as the only accent,
+/// IBM Plex Sans, flat controls with hairlines instead of elevation.
+class AppTheme {
+  static ThemeData build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final bg = isDark ? AppColors.darkBg : AppColors.gray50;
+    final surface = isDark ? AppColors.darkSurface : AppColors.white;
+    final raised = isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.gray600;
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
+    final primary = isDark ? AppColors.emerald400 : AppColors.emerald700;
+    final onPrimary = isDark ? AppColors.emerald900 : AppColors.white;
+    const controlShape = RoundedRectangleBorder(
+      borderRadius: AppBorderRadius.smallBorder,
+    );
+    const buttonText = TextStyle(
+      fontFamily: 'IBMPlexSans',
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    );
+    const buttonSize = Size(64, 44);
+
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.emerald700,
+          brightness: brightness,
+        ).copyWith(
+          primary: primary,
+          onPrimary: onPrimary,
+          secondary: primary,
+          onSecondary: onPrimary,
+          surface: surface,
+          onSurface: text,
+          onSurfaceVariant: textSecondary,
+          surfaceTint: Colors.transparent,
+          surfaceContainerLowest: surface,
+          surfaceContainerLow: surface,
+          surfaceContainer: surface,
+          surfaceContainerHigh: raised,
+          surfaceContainerHighest: raised,
+          outline: isDark ? AppColors.gray600 : AppColors.gray300,
+          outlineVariant: hairline,
+          error: AppColors.danger,
+        );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      fontFamily: 'IBMPlexSans',
+      colorScheme: scheme,
+      scaffoldBackgroundColor: bg,
+      appBarTheme: AppBarTheme(
+        backgroundColor: bg,
+        foregroundColor: text,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTypography.titleLarge.copyWith(
+          color: text,
+          fontFamily: 'IBMPlexSans',
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppBorderRadius.largeBorder,
+          side: BorderSide(color: hairline),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppBorderRadius.xlargeBorder,
+        ),
+        constraints: const BoxConstraints(
+          maxWidth: AppBreakpoints.maxDialogWidth,
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: hairline, thickness: 1),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        constraints: const BoxConstraints(
+          maxWidth: AppBreakpoints.maxModalSheetWidth,
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: buttonSize,
+          shape: controlShape,
+          textStyle: buttonText,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: controlShape,
+          textStyle: buttonText,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: text,
+          minimumSize: buttonSize,
+          shape: controlShape,
+          side: BorderSide(
+            color: isDark ? AppColors.gray700 : AppColors.gray300,
+          ),
+          textStyle: buttonText,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(shape: controlShape, textStyle: buttonText),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: raised,
+        border: OutlineInputBorder(
+          borderRadius: AppBorderRadius.smallBorder,
+          borderSide: BorderSide(color: hairline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppBorderRadius.smallBorder,
+          borderSide: BorderSide(color: hairline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppBorderRadius.smallBorder,
+          borderSide: BorderSide(color: primary, width: 1.5),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? (isDark ? AppColors.darkSurfaceElevated : AppColors.emerald50)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? primary : text,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: hairline)),
+          textStyle: const WidgetStatePropertyAll(buttonText),
+        ),
+        selectedIcon: const SizedBox.shrink(),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: raised,
+        side: BorderSide(color: hairline),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppBorderRadius.smallBorder,
+        ),
+        labelStyle: AppTypography.labelMedium.copyWith(color: text),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark
+            ? AppColors.darkSurfaceElevated
+            : AppColors.gray900,
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: isDark ? AppColors.darkText : AppColors.white,
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppBorderRadius.smallBorder,
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurfaceElevated : AppColors.gray900,
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
+        ),
+        textStyle: AppTypography.bodySmall.copyWith(
+          color: isDark ? AppColors.darkText : AppColors.white,
+        ),
+      ),
     );
   }
 }

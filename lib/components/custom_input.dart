@@ -37,10 +37,14 @@ class CustomInputField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.gray300;
-    final fillColor = isDark ? AppColors.darkSurface : AppColors.gray50;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.gray200;
+    final fillColor = isDark
+        ? AppColors.darkSurfaceElevated
+        : AppColors.gray100;
     final textColor = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     final hintColor = isDark ? AppColors.gray500 : AppColors.gray400;
+    final focus = isDark ? AppColors.emerald400 : AppColors.emerald700;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,12 +52,9 @@ class CustomInputField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTypography.labelMedium.copyWith(
-            color: isDark ? AppColors.gray300 : AppColors.gray700,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.labelMedium.copyWith(color: secondary),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -69,34 +70,44 @@ class CustomInputField extends StatelessWidget {
             fillColor: fillColor,
             hintText: hint,
             hintStyle: AppTypography.bodyMedium.copyWith(color: hintColor),
-            prefixText: prefixText,
-            prefixStyle: AppTypography.bodyLarge.copyWith(
-              color: AppColors.emerald600,
-              fontWeight: FontWeight.bold,
-            ),
+            // prefixText only shows while focused; a prefix widget is always visible.
             prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, color: AppColors.emerald700, size: 20)
+                ? Icon(prefixIcon, color: secondary, size: 18)
+                : prefixText != null
+                ? Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.md,
+                      right: AppSpacing.xs,
+                    ),
+                    child: Text(
+                      prefixText!,
+                      style: AppTypography.bodyLarge.copyWith(color: secondary),
+                    ),
+                  )
+                : null,
+            prefixIconConstraints: prefixIcon == null && prefixText != null
+                ? const BoxConstraints(minWidth: 0, minHeight: 0)
                 : null,
             suffixIcon: suffixIcon,
             border: OutlineInputBorder(
-              borderRadius: AppBorderRadius.mediumBorder,
-              borderSide: BorderSide(color: borderColor, width: 1),
+              borderRadius: AppBorderRadius.smallBorder,
+              borderSide: BorderSide(color: borderColor),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: AppBorderRadius.mediumBorder,
-              borderSide: BorderSide(color: borderColor, width: 1),
+              borderRadius: AppBorderRadius.smallBorder,
+              borderSide: BorderSide(color: borderColor),
             ),
-            focusedBorder: const OutlineInputBorder(
-              borderRadius: AppBorderRadius.mediumBorder,
-              borderSide: BorderSide(color: AppColors.emerald500, width: 2),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppBorderRadius.smallBorder,
+              borderSide: BorderSide(color: focus, width: 1.5),
             ),
             errorBorder: const OutlineInputBorder(
-              borderRadius: AppBorderRadius.mediumBorder,
-              borderSide: BorderSide(color: AppColors.danger, width: 1),
+              borderRadius: AppBorderRadius.smallBorder,
+              borderSide: BorderSide(color: AppColors.danger),
             ),
             focusedErrorBorder: const OutlineInputBorder(
-              borderRadius: AppBorderRadius.mediumBorder,
-              borderSide: BorderSide(color: AppColors.danger, width: 2),
+              borderRadius: AppBorderRadius.smallBorder,
+              borderSide: BorderSide(color: AppColors.danger, width: 1.5),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,

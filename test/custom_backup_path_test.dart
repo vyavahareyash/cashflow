@@ -203,9 +203,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Export Data & Backups'), findsOneWidget);
-        expect(find.text('Import & Restore Data'), findsOneWidget);
-        expect(find.text('Backup Status'), findsOneWidget);
+        expect(find.text('Export data & backups'), findsOneWidget);
+        expect(find.text('Import & restore data'), findsOneWidget);
+        expect(find.text('Backup status'), findsOneWidget);
       });
 
       testWidgets(
@@ -228,7 +228,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Tap Export Data & Backups tile
-          final exportTile = find.text('Export Data & Backups');
+          final exportTile = find.text('Export data & backups');
           await tester.ensureVisible(exportTile);
           await tester.tap(exportTile);
           await tester.runAsync(() async {
@@ -237,11 +237,11 @@ void main() {
           await tester.pumpAndSettle();
 
           // Verify export dialog is shown with format options and destination controls
-          expect(find.text('Choose File Format'), findsOneWidget);
-          expect(find.text('SQLite Database (.db)'), findsOneWidget);
-          expect(find.text('JSON Backup (.json)'), findsOneWidget);
+          expect(find.text('Choose file format'), findsOneWidget);
+          expect(find.text('SQLite database (.db)'), findsOneWidget);
+          expect(find.text('JSON backup (.json)'), findsOneWidget);
           expect(find.text('Transactions CSV (.csv)'), findsOneWidget);
-          expect(find.text('Destination Directory'), findsOneWidget);
+          expect(find.text('Destination directory'), findsOneWidget);
           expect(
             find.byKey(const Key('export_destination_directory_text')),
             findsOneWidget,
@@ -301,7 +301,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Tap Export Data & Backups
-          final exportTile = find.text('Export Data & Backups');
+          final exportTile = find.text('Export data & backups');
           await tester.ensureVisible(exportTile);
           await tester.tap(exportTile);
           await tester.runAsync(() async {
@@ -310,7 +310,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Switch format to JSON
-          final jsonOption = find.text('JSON Backup (.json)');
+          final jsonOption = find.text('JSON backup (.json)');
           await tester.tap(jsonOption);
           await tester.pumpAndSettle();
 
@@ -378,7 +378,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Tap Import & Restore Data
-          final importTile = find.text('Import & Restore Data');
+          final importTile = find.text('Import & restore data');
           await tester.ensureVisible(importTile);
           await tester.tap(importTile);
           await tester.pumpAndSettle();
@@ -388,8 +388,8 @@ void main() {
             find.text('Select the backup file format you want to restore:'),
             findsOneWidget,
           );
-          expect(find.text('SQLite Database (.db)'), findsOneWidget);
-          expect(find.text('JSON Backup (.json)'), findsOneWidget);
+          expect(find.text('SQLite database (.db)'), findsOneWidget);
+          expect(find.text('JSON backup (.json)'), findsOneWidget);
 
           // Tap Cancel
           await tester.tap(find.text('Cancel'));
@@ -462,7 +462,7 @@ void main() {
 
           // Verify dialog appears
           expect(
-            find.text('Default Export Directory'),
+            find.text('Default export directory'),
             findsAtLeastNWidgets(1),
           );
           expect(

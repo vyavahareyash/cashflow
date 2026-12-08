@@ -56,7 +56,7 @@ class VoiceTransactionStagingSheet extends StatefulWidget {
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (ctx) => VoiceTransactionStagingSheet(
           drafts: drafts,
@@ -148,7 +148,7 @@ class _VoiceTransactionStagingSheetState
         final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
         return AlertDialog(
           backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-          title: const Text('Edit Amount', style: AppTypography.titleLarge),
+          title: const Text('Edit amount', style: AppTypography.titleLarge),
           content: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -168,8 +168,8 @@ class _VoiceTransactionStagingSheetState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emerald700,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: () {
                 final parsed = double.tryParse(controller.text.trim());
@@ -202,7 +202,7 @@ class _VoiceTransactionStagingSheetState
           ? AppColors.darkSurface
           : AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
       ),
       builder: (sheetCtx) {
         return SafeArea(
@@ -214,8 +214,8 @@ class _VoiceTransactionStagingSheetState
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(
                   isDestination
-                      ? 'Select Destination Account'
-                      : 'Select Account',
+                      ? 'Select destination account'
+                      : 'Select account',
                   style: AppTypography.titleLarge,
                 ),
               ),
@@ -231,7 +231,8 @@ class _VoiceTransactionStagingSheetState
                         acc.isCreditCard
                             ? Icons.credit_card_rounded
                             : Icons.account_balance_rounded,
-                        color: AppColors.emerald700,
+                        size: 20,
+                        color: _secondaryText(sheetCtx),
                       ),
                       title: Text(acc.name, style: AppTypography.bodyMedium),
                       subtitle: Text(
@@ -277,7 +278,7 @@ class _VoiceTransactionStagingSheetState
           ? AppColors.darkSurface
           : AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
       ),
       builder: (sheetCtx) {
         return SafeArea(
@@ -287,7 +288,7 @@ class _VoiceTransactionStagingSheetState
             children: [
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
-                child: Text('Select Category', style: AppTypography.titleLarge),
+                child: Text('Select category', style: AppTypography.titleLarge),
               ),
               const Divider(height: 1),
               Flexible(
@@ -296,41 +297,16 @@ class _VoiceTransactionStagingSheetState
                   itemCount: availableCats.length,
                   itemBuilder: (ctx, i) {
                     final cat = availableCats[i];
-                    final isInc = cat.isIncome;
                     return ListTile(
-                      leading: CircleAvatar(
-                        radius: 16,
-                        backgroundColor:
-                            (isInc ? AppColors.emerald700 : AppColors.danger)
-                                .withValues(alpha: 0.15),
-                        child: Icon(
-                          Icons.category_rounded,
-                          size: 16,
-                          color: isInc
-                              ? AppColors.emerald700
-                              : AppColors.danger,
-                        ),
+                      leading: _neutralAvatar(
+                        sheetCtx,
+                        Icons.category_outlined,
                       ),
                       title: Text(cat.name, style: AppTypography.bodyMedium),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              (isInc ? AppColors.emerald700 : AppColors.danger)
-                                  .withValues(alpha: 0.1),
-                          borderRadius: AppBorderRadius.smallBorder,
-                        ),
-                        child: Text(
-                          cat.type.toUpperCase(),
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isInc
-                                ? AppColors.emerald700
-                                : AppColors.danger,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      trailing: Text(
+                        _sentenceCase(cat.type),
+                        style: AppTypography.labelSmall.copyWith(
+                          color: _mutedText(sheetCtx),
                         ),
                       ),
                       onTap: () => Navigator.of(sheetCtx).pop(cat),
@@ -389,7 +365,7 @@ class _VoiceTransactionStagingSheetState
           ? AppColors.darkSurface
           : AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
       ),
       builder: (sheetCtx) {
         return SafeArea(
@@ -400,30 +376,30 @@ class _VoiceTransactionStagingSheetState
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
                 child: Text(
-                  'Select Transaction Type',
+                  'Select transaction type',
                   style: AppTypography.titleLarge,
                 ),
               ),
               const Divider(height: 1),
               ...types.map((t) {
                 final isSelected = draft.type.toLowerCase() == t;
-                final color = t == 'income'
-                    ? AppColors.emerald700
-                    : (t == 'transfer' ? AppColors.info : AppColors.danger);
                 final icon = t == 'income'
                     ? Icons.arrow_downward_rounded
                     : (t == 'transfer'
                           ? Icons.swap_horiz_rounded
                           : Icons.arrow_upward_rounded);
                 return ListTile(
-                  leading: CircleAvatar(
-                    radius: 16,
-                    backgroundColor: color.withValues(alpha: 0.15),
-                    child: Icon(icon, size: 16, color: color),
+                  leading: _neutralAvatar(sheetCtx, icon),
+                  title: Text(
+                    _sentenceCase(t),
+                    style: AppTypography.bodyMedium,
                   ),
-                  title: Text(t.toUpperCase(), style: AppTypography.bodyMedium),
                   trailing: isSelected
-                      ? const Icon(Icons.check, color: AppColors.emerald700)
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 20,
+                          color: _accent(sheetCtx),
+                        )
                       : null,
                   onTap: () => Navigator.of(sheetCtx).pop(t),
                 );
@@ -466,7 +442,7 @@ class _VoiceTransactionStagingSheetState
         final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
         return AlertDialog(
           backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-          title: const Text('Edit Note', style: AppTypography.titleLarge),
+          title: const Text('Edit note', style: AppTypography.titleLarge),
           content: TextField(
             controller: controller,
             autofocus: true,
@@ -484,8 +460,8 @@ class _VoiceTransactionStagingSheetState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emerald700,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: () =>
                   Navigator.of(dialogCtx).pop(controller.text.trim()),
@@ -539,6 +515,42 @@ class _VoiceTransactionStagingSheetState
     }
   }
 
+  bool _isDarkOf(BuildContext ctx) =>
+      Theme.of(ctx).brightness == Brightness.dark;
+
+  Color _primaryText(BuildContext ctx) =>
+      _isDarkOf(ctx) ? AppColors.darkText : AppColors.gray900;
+
+  Color _secondaryText(BuildContext ctx) =>
+      _isDarkOf(ctx) ? AppColors.darkTextSecondary : AppColors.gray600;
+
+  Color _mutedText(BuildContext ctx) =>
+      _isDarkOf(ctx) ? AppColors.darkTextSecondary : AppColors.gray500;
+
+  Color _hairline(BuildContext ctx) =>
+      _isDarkOf(ctx) ? AppColors.darkBorder : AppColors.gray200;
+
+  Color _accent(BuildContext ctx) =>
+      _isDarkOf(ctx) ? AppColors.emerald400 : AppColors.emerald700;
+
+  /// 36px raised-neutral circle holding a secondary-colored icon.
+  Widget _neutralAvatar(BuildContext ctx, IconData icon) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: _isDarkOf(ctx)
+            ? AppColors.darkSurfaceElevated
+            : AppColors.gray100,
+      ),
+      child: Icon(icon, size: 18, color: _secondaryText(ctx)),
+    );
+  }
+
+  static String _sentenceCase(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1).toLowerCase()}';
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -546,6 +558,19 @@ class _VoiceTransactionStagingSheetState
     final allValid = _drafts.isNotEmpty && _drafts.every((d) => d.isValid);
     final hasWarningItems = _drafts.any(
       (d) => d.hasUnassignedAccount || d.hasUnassignedCategory || !d.isValid,
+    );
+    final approveStyle = ElevatedButton.styleFrom(
+      backgroundColor: _accent(context),
+      foregroundColor: isDark ? AppColors.darkBg : AppColors.white,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+    );
+    final spinner = SizedBox(
+      width: 16,
+      height: 16,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: isDark ? AppColors.darkBg : AppColors.white,
+      ),
     );
 
     return Padding(
@@ -566,7 +591,7 @@ class _VoiceTransactionStagingSheetState
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.gray700 : AppColors.gray300,
+                  color: isDark ? AppColors.darkBorder : AppColors.gray300,
                   borderRadius: AppBorderRadius.pillBorder,
                 ),
               ),
@@ -575,117 +600,74 @@ class _VoiceTransactionStagingSheetState
 
             // Header Row
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: AppBorderRadius.smallBorder,
-                      child: Image.asset(
-                        'assets/icon/ai_voice_icon.jpg',
-                        width: 28,
-                        height: 28,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.emerald700.withValues(alpha: 0.15),
-                            borderRadius: AppBorderRadius.smallBorder,
-                          ),
-                          child: const Icon(
-                            Icons.mic_rounded,
-                            color: AppColors.emerald700,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Staged Transactions',
-                      style: AppTypography.headlineMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      '(${_drafts.length})',
-                      style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.gray500,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Staged transactions',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: _primaryText(context),
+                  ),
                 ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        _isPrivate
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        color: _isPrivate
-                            ? AppColors.warning
-                            : AppColors.gray500,
-                        size: 20,
-                      ),
-                      tooltip: _isPrivate ? 'Show Amounts' : 'Hide Amounts',
-                      onPressed: () {
-                        setState(() {
-                          _isPrivate = !_isPrivate;
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                      tooltip: 'Close and Discard Drafts',
-                      onPressed: () {
-                        widget.onDismiss?.call();
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                  ],
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  '· ${_drafts.length}',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: _mutedText(context),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: Icon(
+                    _isPrivate
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                    color: _secondaryText(context),
+                    size: 20,
+                  ),
+                  tooltip: _isPrivate ? 'Show amounts' : 'Hide amounts',
+                  onPressed: () {
+                    setState(() {
+                      _isPrivate = !_isPrivate;
+                    });
+                  },
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: _secondaryText(context),
+                  ),
+                  tooltip: 'Close and discard drafts',
+                  onPressed: () {
+                    widget.onDismiss?.call();
+                    Navigator.of(context).pop();
+                  },
                 ),
               ],
             ),
 
             if (hasWarningItems && _drafts.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.warning.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.smallBorder,
-                  border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.3),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: AppColors.warning,
+                    size: 16,
                   ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      color: AppColors.warning,
-                      size: 16,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        'Some entries have missing or inferred fields. Tap tiles to adjust.',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.warning : AppColors.gray800,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Some entries have missing or inferred fields. Tap tiles to adjust.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _secondaryText(context),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
 
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
 
             // Main List or Empty State
             if (_isLoading)
@@ -701,20 +683,24 @@ class _VoiceTransactionStagingSheetState
                   padding: const EdgeInsets.all(AppSpacing.xxl),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_outline_rounded,
-                        color: AppColors.emerald700,
-                        size: 48,
+                        color: _mutedText(context),
+                        size: 32,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      const Text(
+                      Text(
                         'No draft transactions remaining',
-                        style: AppTypography.titleLarge,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: _primaryText(context),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      const Text(
+                      Text(
                         'All drafts have been committed or dismissed cleanly.',
-                        style: AppTypography.bodySmall,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: _secondaryText(context),
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -732,39 +718,27 @@ class _VoiceTransactionStagingSheetState
                   shrinkWrap: true,
                   itemCount: _drafts.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
+                      Divider(height: 1, color: _hairline(context)),
                   itemBuilder: (ctx, i) {
                     final draft = _drafts[i];
+                    Widget swipeBackground(Alignment alignment) => Container(
+                      alignment: alignment,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      color: AppColors.danger,
+                      child: const Icon(
+                        Icons.delete_rounded,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                    );
                     return Dismissible(
                       key: ValueKey(draft.id),
                       direction: DismissDirection.horizontal,
-                      background: Container(
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: AppColors.danger,
-                          borderRadius: AppBorderRadius.largeBorder,
-                        ),
-                        child: const Icon(
-                          Icons.delete_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                      secondaryBackground: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: AppColors.danger,
-                          borderRadius: AppBorderRadius.largeBorder,
-                        ),
-                        child: const Icon(
-                          Icons.delete_rounded,
-                          color: Colors.white,
-                        ),
+                      background: swipeBackground(Alignment.centerLeft),
+                      secondaryBackground: swipeBackground(
+                        Alignment.centerRight,
                       ),
                       onDismissed: (_) => _dismissDraft(i),
                       child: _buildDraftCard(draft, i, isDark),
@@ -777,8 +751,8 @@ class _VoiceTransactionStagingSheetState
 
             // Batch Commit Action Footer
             if (_drafts.isNotEmpty) ...[
-              const Divider(height: 1),
-              const SizedBox(height: AppSpacing.sm),
+              Divider(height: 1, color: _hairline(context)),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -786,9 +760,8 @@ class _VoiceTransactionStagingSheetState
                       height: 44,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppBorderRadius.mediumBorder,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
                           ),
                         ),
                         onPressed: () async {
@@ -806,7 +779,7 @@ class _VoiceTransactionStagingSheetState
                         },
                         child: const FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('Discard All'),
+                          child: Text('Discard all'),
                         ),
                       ),
                     ),
@@ -817,33 +790,16 @@ class _VoiceTransactionStagingSheetState
                       child: SizedBox(
                         height: 44,
                         child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: AppBorderRadius.mediumBorder,
-                            ),
-                          ),
+                          style: approveStyle,
                           onPressed: _isCommitting
                               ? null
                               : () => _commitDrafts(validDrafts),
                           child: _isCommitting
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
+                              ? spinner
                               : FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    'Approve Valid (${validDrafts.length})',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    'Approve valid (${validDrafts.length})',
                                   ),
                                 ),
                         ),
@@ -855,36 +811,15 @@ class _VoiceTransactionStagingSheetState
                     child: SizedBox(
                       height: 44,
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: allValid
-                              ? AppColors.emerald700
-                              : AppColors.gray400,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppBorderRadius.mediumBorder,
-                          ),
-                        ),
+                        style: approveStyle,
                         onPressed: (allValid && !_isCommitting)
                             ? () => _commitDrafts(_drafts)
                             : null,
                         child: _isCommitting
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
+                            ? spinner
                             : FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  'Approve All (${_drafts.length})',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                child: Text('Approve all (${_drafts.length})'),
                               ),
                       ),
                     ),
@@ -923,39 +858,17 @@ class _VoiceTransactionStagingSheetState
             (draft.isExpense && category.isIncome) ||
             (draft.isTransfer));
 
-    final hasWarnings =
-        draft.hasUnassignedAccount ||
-        draft.hasUnassignedCategory ||
-        draft.hasCategoryMismatch ||
-        isCategoryTypeMismatch ||
-        !draft.isValid;
-
-    Color typeColor;
-    if (draft.isIncome) {
-      typeColor = AppColors.emerald700;
-    } else if (draft.isTransfer) {
-      typeColor = AppColors.info;
-    } else {
-      typeColor = AppColors.danger;
-    }
+    final primaryText = _primaryText(context);
+    final mutedText = _mutedText(context);
 
     return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceElevated : AppColors.white,
-        borderRadius: AppBorderRadius.largeBorder,
-        border: Border.all(
-          color: hasWarnings
-              ? AppColors.warning.withValues(alpha: 0.6)
-              : (isDark ? AppColors.darkBorder : AppColors.gray200),
-          width: hasWarnings ? 1.5 : 1.0,
-        ),
-        boxShadow: const [AppShadows.subtle],
-      ),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      // Opaque so the swipe-to-dismiss background doesn't show through.
+      color: isDark ? AppColors.darkSurface : AppColors.white,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row: Note & speech left-aligned, Prominent Amount + Delete right-aligned
+          // Header Row: note left, amount + dismiss right
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -970,66 +883,47 @@ class _VoiceTransactionStagingSheetState
                           draft.note.isNotEmpty
                               ? draft.note
                               : (draft.rawSpeech ?? 'Untitled draft'),
-                          style: AppTypography.titleMedium.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.bodyLarge.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: primaryText,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      const Icon(
-                        Icons.edit_outlined,
-                        size: 14,
-                        color: AppColors.gray400,
-                      ),
+                      Icon(Icons.edit_outlined, size: 16, color: mutedText),
                     ],
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
 
-              // Prominent Amount (tap to edit)
+              // Amount (tap to edit)
               GestureDetector(
                 onTap: () => _editAmount(index, draft),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: typeColor.withValues(alpha: 0.1),
-                    borderRadius: AppBorderRadius.smallBorder,
-                    border: Border.all(
-                      color: typeColor.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppFormatters.currency(
-                          draft.amount,
-                          isPrivate: _isPrivate,
-                        ),
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: typeColor,
-                        ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppFormatters.currency(
+                        draft.amount,
+                        isPrivate: _isPrivate,
                       ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.edit_outlined, size: 12, color: typeColor),
-                    ],
-                  ),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: draft.isIncome ? AppColors.success : primaryText,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(Icons.edit_outlined, size: 16, color: mutedText),
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
+              const SizedBox(width: AppSpacing.sm),
 
               IconButton(
                 icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                color: AppColors.danger,
+                color: mutedText,
                 tooltip: 'Dismiss',
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
@@ -1039,17 +933,17 @@ class _VoiceTransactionStagingSheetState
             ],
           ),
 
-          // Warning Badges (US 8)
+          // Warnings and validation errors (US 8)
           if (draft.hasUnassignedAccount) ...[
             const SizedBox(height: AppSpacing.xs),
             _buildWarningBadge(
-              'Default Account Inferred: Review Account',
+              'Default account inferred: review account',
               isDark,
             ),
           ],
           if (draft.hasUnassignedCategory) ...[
             const SizedBox(height: AppSpacing.xs),
-            _buildWarningBadge('Unassigned Category: Tap to Pick', isDark),
+            _buildWarningBadge('Unassigned category: tap to pick', isDark),
           ],
           if (draft.amount <= 0) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -1061,7 +955,7 @@ class _VoiceTransactionStagingSheetState
           ],
           if (draft.isTransfer && draft.destinationAccountId == null) ...[
             const SizedBox(height: AppSpacing.xs),
-            _buildWarningBadge('Select Destination Account', isDark),
+            _buildWarningBadge('Select destination account', isDark),
           ],
           if (isCategoryTypeMismatch || draft.hasCategoryMismatch) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -1076,13 +970,13 @@ class _VoiceTransactionStagingSheetState
 
           const SizedBox(height: AppSpacing.md),
 
-          // Structured 2x2 Grid Tiles (Receipt & Ledger Style - Option 1)
+          // 2x2 field tiles
           // Row 1: Account | Category / Destination
           Row(
             children: [
               _buildGridTile(
-                label: 'ACCOUNT',
-                value: account?.name ?? 'Select Account',
+                label: 'Account',
+                value: account?.name ?? 'Select account',
                 icon: account?.isCreditCard == true
                     ? Icons.credit_card_rounded
                     : Icons.account_balance_wallet_outlined,
@@ -1093,23 +987,22 @@ class _VoiceTransactionStagingSheetState
               const SizedBox(width: AppSpacing.sm),
               if (draft.isTransfer)
                 _buildGridTile(
-                  label: 'DESTINATION',
+                  label: 'Destination',
                   value: destinationAccount != null
                       ? destinationAccount.name
-                      : 'Select Destination',
+                      : 'Select destination',
                   icon: Icons.arrow_forward_rounded,
                   isWarning: destinationAccount == null,
-                  accentColor: AppColors.info,
                   isDark: isDark,
                   onTap: () =>
                       _selectAccount(index, draft, isDestination: true),
                 )
               else
                 _buildGridTile(
-                  label: 'CATEGORY',
+                  label: 'Category',
                   value: category != null
                       ? category.name
-                      : (draft.isIncome ? 'Income' : 'Select Category'),
+                      : (draft.isIncome ? 'Income' : 'Select category'),
                   icon: Icons.category_outlined,
                   isWarning: draft.hasUnassignedCategory,
                   isDark: isDark,
@@ -1124,22 +1017,21 @@ class _VoiceTransactionStagingSheetState
           Row(
             children: [
               _buildGridTile(
-                label: 'DATE',
-                value: draft.date.isNotEmpty ? draft.date : 'Select Date',
+                label: 'Date',
+                value: draft.date.isNotEmpty ? draft.date : 'Select date',
                 icon: Icons.calendar_today_outlined,
                 isDark: isDark,
                 onTap: () => _selectDate(index, draft),
               ),
               const SizedBox(width: AppSpacing.sm),
               _buildGridTile(
-                label: 'TYPE',
-                value: draft.type.toUpperCase(),
+                label: 'Type',
+                value: _sentenceCase(draft.type),
                 icon: draft.isIncome
                     ? Icons.arrow_downward_rounded
                     : (draft.isTransfer
                           ? Icons.swap_horiz_rounded
                           : Icons.arrow_upward_rounded),
-                accentColor: typeColor,
                 isDark: isDark,
                 onTap: () => _selectType(index, draft),
               ),
@@ -1156,40 +1048,25 @@ class _VoiceTransactionStagingSheetState
     bool isError = false,
   }) {
     final color = isError ? AppColors.danger : AppColors.warning;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs - 1,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: AppBorderRadius.smallBorder,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(
-              isError
-                  ? Icons.error_outline_rounded
-                  : Icons.warning_amber_rounded,
-              size: 14,
-              color: color,
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: Icon(
+            isError ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
+            size: 16,
+            color: color,
           ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTypography.labelSmall.copyWith(
-                color: color,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(color: color),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -1200,32 +1077,25 @@ class _VoiceTransactionStagingSheetState
     required VoidCallback onTap,
     required bool isDark,
     bool isWarning = false,
-    Color? accentColor,
   }) {
-    final borderColor = isWarning
-        ? AppColors.warning
-        : (isDark ? AppColors.darkBorder : AppColors.gray200);
-    final bgColor = isWarning
-        ? AppColors.warning.withValues(alpha: 0.08)
-        : (isDark ? AppColors.darkSurface : AppColors.gray50);
+    final mutedText = _mutedText(context);
 
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppBorderRadius.mediumBorder,
+          borderRadius: AppBorderRadius.smallBorder,
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm + 2,
+              horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
             decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: AppBorderRadius.mediumBorder,
+              color: isDark ? AppColors.darkSurfaceElevated : AppColors.gray50,
+              borderRadius: AppBorderRadius.smallBorder,
               border: Border.all(
-                color: borderColor,
-                width: isWarning ? 1.5 : 1.0,
+                color: isWarning ? AppColors.warning : _hairline(context),
               ),
             ),
             child: Column(
@@ -1234,29 +1104,13 @@ class _VoiceTransactionStagingSheetState
               children: [
                 Row(
                   children: [
-                    Icon(
-                      icon,
-                      size: 13,
-                      color: isWarning
-                          ? AppColors.warning
-                          : (accentColor ??
-                                (isDark
-                                    ? AppColors.gray400
-                                    : AppColors.gray500)),
-                    ),
-                    const SizedBox(width: 4),
+                    Icon(icon, size: 16, color: mutedText),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         label,
                         style: AppTypography.labelSmall.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: isWarning
-                              ? AppColors.warning
-                              : (isDark
-                                    ? AppColors.gray400
-                                    : AppColors.gray500),
-                          letterSpacing: 0.5,
+                          color: mutedText,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1264,15 +1118,12 @@ class _VoiceTransactionStagingSheetState
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   value,
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isWarning
-                        ? AppColors.warning
-                        : (isDark ? AppColors.darkText : AppColors.gray900),
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: _primaryText(context),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -619,7 +619,7 @@ void main() {
 
       expect(cardFinder, findsOneWidget);
       expect(find.byKey(const Key('voice_model_status_badge')), findsOneWidget);
-      expect(find.text('Not Installed'), findsOneWidget);
+      expect(find.text('Not installed'), findsOneWidget);
       expect(
         find.byKey(const Key('voice_model_download_button')),
         findsOneWidget,
@@ -662,7 +662,7 @@ void main() {
 
       // Verify Cellular Warning Dialog shows
       expect(find.byKey(const Key('cellular_warning_dialog')), findsOneWidget);
-      expect(find.text('Cellular Data Warning'), findsOneWidget);
+      expect(find.text('Cellular data warning'), findsOneWidget);
 
       // Cancel button dismisses
       await tester.tap(find.byKey(const Key('cellular_warning_cancel_button')));
@@ -684,7 +684,7 @@ void main() {
       expect(service.downloadCalled, isTrue);
       expect(service.lastAllowCellular, isTrue);
       expect(service.isInstalled, isTrue);
-      expect(find.text('Installed & Ready'), findsOneWidget);
+      expect(find.text('Installed & ready'), findsOneWidget);
       expect(
         find.byKey(const Key('voice_model_delete_button')),
         findsOneWidget,
@@ -719,7 +719,7 @@ void main() {
         final cardFinder = find.byKey(const Key('voice_model_card'));
         await tester.ensureVisible(cardFinder);
 
-        expect(find.text('Installed & Ready'), findsOneWidget);
+        expect(find.text('Installed & ready'), findsOneWidget);
         final deleteBtn = find.byKey(const Key('voice_model_delete_button'));
         expect(deleteBtn, findsOneWidget);
 
@@ -736,7 +736,7 @@ void main() {
         expect(find.byKey(const Key('delete_models_dialog')), findsNothing);
         expect(service.deleteCalled, isTrue);
         expect(service.isInstalled, isFalse);
-        expect(find.text('Not Installed'), findsOneWidget);
+        expect(find.text('Not installed'), findsOneWidget);
       },
     );
   });

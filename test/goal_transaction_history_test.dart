@@ -618,8 +618,8 @@ void main() {
           home: Scaffold(
             body: Column(
               children: [
-                Text('Locked Funds by Account'),
-                Text('Contribution & Activity History'),
+                Text('Locked funds by account'),
+                Text('Contribution & activity history'),
                 Text('Main Bank'),
                 Text('Locked Funds'),
                 Text('Savings batch 1'),
@@ -629,8 +629,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Locked Funds by Account'), findsOneWidget);
-      expect(find.text('Contribution & Activity History'), findsOneWidget);
+      expect(find.text('Locked funds by account'), findsOneWidget);
+      expect(find.text('Contribution & activity history'), findsOneWidget);
       expect(find.text('Main Bank'), findsOneWidget);
       expect(find.text('Locked Funds'), findsOneWidget);
       expect(find.text('Savings batch 1'), findsOneWidget);

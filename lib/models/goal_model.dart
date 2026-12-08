@@ -144,7 +144,7 @@ class Goal {
   }
 
   String deadlineStatusText({DateTime? today}) {
-    if (isCompleted) return 'Goal Reached';
+    if (isCompleted) return 'Goal reached';
     final days = daysRemaining(today: today);
     if (days == null) return 'No target date';
     if (days < 0) {

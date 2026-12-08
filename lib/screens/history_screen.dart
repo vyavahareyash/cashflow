@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../services/database_helper.dart';
 import '../theme/theme_constants.dart';
 import '../components/custom_card.dart';
-import '../components/category_badge.dart';
 import '../components/choice_picker_field.dart';
 import '../components/app_dialogs.dart';
 import '../components/export_backup_dialog.dart';
@@ -312,7 +311,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           initialDirectory: effectiveDir,
           initialFormat: ExportFormat.csv,
           fixedFormat: true,
-          title: 'Export Transactions CSV',
+          title: 'Export transactions CSV',
           initialFileName: 'cashflow_transactions.csv',
         ),
       );
@@ -342,12 +341,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       );
       if (!mounted) return;
       if (path != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('CSV exported successfully to:\n$path'),
-            backgroundColor: AppColors.emerald700,
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('CSV exported to:\n$path')));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -374,47 +369,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
     VoidCallback onTap,
     bool isDark,
   ) {
+    final accent = isDark ? AppColors.emerald400 : AppColors.emerald700;
     return FilterChip(
       label: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        style: AppTypography.labelMedium.copyWith(
           color: isSelected
-              ? (isDark ? AppColors.emerald400 : AppColors.emerald800)
-              : (isDark ? AppColors.gray400 : AppColors.gray700),
+              ? accent
+              : (isDark ? AppColors.darkTextSecondary : AppColors.gray600),
         ),
       ),
       selected: isSelected,
       onSelected: (_) => onTap(),
       mouseCursor: SystemMouseCursors.click,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.gray100,
+      showCheckmark: false,
       selectedColor: isDark
-          ? AppColors.emerald700.withValues(alpha: 0.25)
-          : AppColors.emerald100,
-      checkmarkColor: isDark ? AppColors.emerald400 : AppColors.emerald700,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppBorderRadius.pillBorder,
-        side: BorderSide(
-          color: isSelected
-              ? AppColors.emerald600
-              : (isDark ? AppColors.darkBorder : AppColors.gray300),
-          width: isSelected ? 1.5 : 1,
-        ),
-      ),
+          ? AppColors.darkSurfaceElevated
+          : AppColors.emerald50,
       visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 
   String _transactionLabel(String type) {
     switch (type) {
       case 'cc_payment':
-        return 'Card Bill Payment';
+        return 'Card bill payment';
       case 'cc_lock':
-        return 'Card Lock';
+        return 'Card lock';
       case 'cc_unlock':
-        return 'Card Unlock';
+        return 'Card unlock';
       default:
         return _transactionTypes[type] ?? 'Transaction';
     }
@@ -478,61 +461,61 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     switch (type) {
       case 'expense':
-        title = 'Delete Expense?';
+        title = 'Delete expense?';
         content =
             'This will delete the expense and refund ${AppFormatters.currency(amount)} back to $accountName.';
-        actionText = 'Delete & Refund';
+        actionText = 'Delete & refund';
         break;
       case 'income':
-        title = 'Delete Income?';
+        title = 'Delete income?';
         content =
             'This will delete the income and deduct ${AppFormatters.currency(amount)} from $accountName.';
-        actionText = 'Delete & Deduct';
+        actionText = 'Delete & deduct';
         break;
       case 'transfer':
-        title = 'Delete Transfer?';
+        title = 'Delete transfer?';
         content =
             'This will reverse the transfer by returning ${AppFormatters.currency(amount)} to $accountName and deducting it from $destName.';
-        actionText = 'Delete & Revert';
+        actionText = 'Delete & revert';
         break;
       case 'goal_lock':
-        title = 'Delete Goal Lock?';
+        title = 'Delete goal lock?';
         content =
             'This will delete the lock record and release ${AppFormatters.currency(amount)} back to spendable funds.';
-        actionText = 'Delete & Release';
+        actionText = 'Delete & release';
         break;
       case 'goal_unlock':
-        title = 'Delete Goal Unlock?';
+        title = 'Delete goal unlock?';
         content =
             'This will delete the unlock record and re-lock ${AppFormatters.currency(amount)} into the goal.';
-        actionText = 'Delete & Re-lock';
+        actionText = 'Delete & re-lock';
         break;
       case 'goal_payment':
-        title = 'Delete Goal Payment?';
+        title = 'Delete goal payment?';
         content =
             'This will refund ${AppFormatters.currency(amount)} to $accountName and restore the locked goal balance.';
-        actionText = 'Delete & Restore';
+        actionText = 'Delete & restore';
         break;
       case 'cc_payment':
-        title = 'Delete Card Bill Payment?';
+        title = 'Delete card bill payment?';
         content =
             'This will reverse the bill payment: refund ${AppFormatters.currency(amount)} to $destName and restore liability on $accountName.';
-        actionText = 'Delete & Reverse';
+        actionText = 'Delete & reverse';
         break;
       case 'cc_lock':
-        title = 'Delete Card Lock?';
+        title = 'Delete card lock?';
         content =
             'This will delete the card lock record and release ${AppFormatters.currency(amount)} back to spendable bank funds.';
-        actionText = 'Delete & Release';
+        actionText = 'Delete & release';
         break;
       case 'cc_unlock':
-        title = 'Delete Card Unlock?';
+        title = 'Delete card unlock?';
         content =
             'This will delete the card unlock record and re-lock ${AppFormatters.currency(amount)} for credit card bill payment.';
-        actionText = 'Delete & Re-lock';
+        actionText = 'Delete & re-lock';
         break;
       default:
-        title = 'Delete Transaction?';
+        title = 'Delete transaction?';
         content =
             'This will delete the transaction and update account balances.';
         actionText = 'Delete';
@@ -556,7 +539,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               actionText,
               style: const TextStyle(
                 color: AppColors.danger,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -572,7 +555,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Transaction deleted and balances updated.'),
-            backgroundColor: AppColors.emerald700,
           ),
         );
       } catch (e) {
@@ -693,26 +675,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           vertical: AppSpacing.sm,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.emerald500.withValues(alpha: 0.1),
+                          color: isDark
+                              ? AppColors.darkSurfaceElevated
+                              : AppColors.gray100,
                           borderRadius: AppBorderRadius.smallBorder,
-                          border: Border.all(
-                            color: AppColors.emerald500.withValues(alpha: 0.3),
-                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
-                              Icons.savings_rounded,
+                            Icon(
+                              Icons.savings_outlined,
                               size: 18,
-                              color: AppColors.emerald700,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.gray600,
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
                                 'Goal: ${tx['goal_name']}',
                                 style: AppTypography.bodyMedium.copyWith(
-                                  color: AppColors.emerald700,
-                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? AppColors.darkText
+                                      : AppColors.gray900,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -730,19 +715,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Amount',
                         prefixText: '₹ ',
-                        border: OutlineInputBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
-                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
-                        Icons.calendar_today_rounded,
-                        color: AppColors.emerald600,
+                      leading: Icon(
+                        Icons.calendar_today_outlined,
+                        size: 20,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600,
                       ),
-                      title: const Text('Transaction Date'),
+                      title: const Text('Transaction date'),
                       subtitle: Text(
                         DateFormat('yyyy-MM-dd').format(selectedDate),
                       ),
@@ -762,10 +747,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const Divider(),
                     AppChoicePickerField<int>(
                       key: const Key('edit_transaction_account_dropdown'),
-                      label: isTransfer ? 'Source Account' : 'Account',
+                      label: isTransfer ? 'Source account' : 'Account',
                       sheetTitle: isTransfer
-                          ? 'Select Source Account'
-                          : 'Select Account',
+                          ? 'Select source account'
+                          : 'Select account',
                       initialValue: selectedAccountId,
                       items: accounts.map((a) {
                         return AppChoiceItem<int>(
@@ -775,9 +760,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           icon: a.isCreditCard
                               ? Icons.credit_card_rounded
                               : Icons.account_balance_wallet_rounded,
-                          iconColor: a.isCreditCard
-                              ? AppColors.purple
-                              : AppColors.emerald600,
+                          iconColor: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.gray600,
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -792,8 +777,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         key: const Key(
                           'edit_transaction_dest_account_dropdown',
                         ),
-                        label: 'Destination Account',
-                        sheetTitle: 'Select Destination Account',
+                        label: 'Destination account',
+                        sheetTitle: 'Select destination account',
                         initialValue: selectedDestAccountId,
                         items: accounts
                             .where((a) => a.id != selectedAccountId)
@@ -807,9 +792,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 icon: a.isCreditCard
                                     ? Icons.credit_card_rounded
                                     : Icons.account_balance_wallet_rounded,
-                                iconColor: a.isCreditCard
-                                    ? AppColors.purple
-                                    : AppColors.emerald600,
+                                iconColor: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.gray600,
                               );
                             })
                             .toList(),
@@ -826,7 +811,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       AppChoicePickerField<int?>(
                         key: const Key('edit_transaction_category_dropdown'),
                         label: 'Category',
-                        sheetTitle: 'Select Category',
+                        sheetTitle: 'Select category',
                         initialValue:
                             filteredCategories.any(
                               (c) => c.id == selectedCategoryId,
@@ -834,11 +819,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ? selectedCategoryId
                             : null,
                         items: [
-                          const AppChoiceItem<int?>(
+                          AppChoiceItem<int?>(
                             value: null,
                             label: 'Uncategorized',
-                            icon: Icons.label_off_rounded,
-                            iconColor: AppColors.gray400,
+                            icon: Icons.label_off_outlined,
+                            iconColor: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.gray600,
                           ),
                           ...filteredCategories.map((c) {
                             final style = CategoryStyle.getStyle(c.name);
@@ -846,7 +833,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               value: c.id,
                               label: c.name,
                               icon: style.icon,
-                              iconColor: style.color,
+                              iconColor: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.gray600,
                             );
                           }),
                         ],
@@ -860,10 +849,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       key: const Key('edit_transaction_note_field'),
                       controller: noteController,
                       decoration: const InputDecoration(
-                        labelText: 'Note / Description',
-                        border: OutlineInputBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
-                        ),
+                        labelText: 'Note / description',
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -909,7 +895,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               content: Text(
                                 'Transaction updated successfully.',
                               ),
-                              backgroundColor: AppColors.emerald700,
                             ),
                           );
                         } catch (e) {
@@ -921,19 +906,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           }
                         }
                       },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.emerald700,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.md,
-                        ),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
-                        ),
-                      ),
-                      child: const Text(
-                        'Save Changes',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                      child: const Text('Save changes'),
                     ),
                   ],
                 ),
@@ -975,20 +948,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
     final netCashflow = totalInflow - totalOutflow;
 
-    // Group transactions by month
-    final Map<String, List<Map<String, dynamic>>> grouped = {};
+    // Group transactions by day, newest first
+    final Map<DateTime, List<Map<String, dynamic>>> grouped = {};
     for (var tx in filtered) {
       final date = DateTime.tryParse(tx['date']) ?? DateTime.now();
-      final monthKey = DateFormat('MMMM yyyy').format(date);
-      grouped.putIfAbsent(monthKey, () => []).add(tx);
+      final dayKey = DateTime(date.year, date.month, date.day);
+      grouped.putIfAbsent(dayKey, () => []).add(tx);
     }
 
-    final sortedMonths = grouped.keys.toList()
-      ..sort((a, b) {
-        final dateA = DateFormat('MMMM yyyy').parse(a);
-        final dateB = DateFormat('MMMM yyyy').parse(b);
-        return dateB.compareTo(dateA);
-      });
+    final sortedDays = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    final textPrimary = isDark ? AppColors.darkText : AppColors.gray900;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.gray600;
+    final textMuted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
+    final cardShadow = isDark ? null : AppShadows.subtle;
+    final hasAdvancedFilters =
+        _selectedCategories.isNotEmpty || _startDate != null;
+
+    Widget summaryFigure(String label, String value, Color color) {
+      return Expanded(
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: AppTypography.bodySmall.copyWith(color: textMuted),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: AppTypography.titleMedium.copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     final filterAndSummaryWidgets = <Widget>[
       // Search & Action Row
@@ -999,15 +999,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
               key: const Key('activity_ledger_search_field'),
               onChanged: (val) => setState(() => _searchQuery = val),
               decoration: InputDecoration(
-                hintText: 'Search ledger by note, category...',
-                prefixIcon: const Icon(Icons.search_rounded),
+                hintText: 'Search by note, category, account…',
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: textMuted,
+                ),
                 filled: true,
                 fillColor: isDark ? AppColors.darkSurface : AppColors.white,
                 border: OutlineInputBorder(
-                  borderRadius: AppBorderRadius.mediumBorder,
-                  borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                  ),
+                  borderRadius: AppBorderRadius.smallBorder,
+                  borderSide: BorderSide(color: hairline),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
@@ -1019,39 +1021,38 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(width: AppSpacing.sm),
           IconButton(
             key: const Key('activity_ledger_export_csv_btn'),
-            icon: const Icon(Icons.download_rounded),
+            icon: Icon(Icons.download_rounded, size: 20, color: textSecondary),
             tooltip: 'Export CSV',
             style: IconButton.styleFrom(
               backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: AppBorderRadius.mediumBorder,
-                side: BorderSide(
-                  color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                ),
+                borderRadius: AppBorderRadius.smallBorder,
+                side: BorderSide(color: hairline),
               ),
               minimumSize: const Size(48, 48),
             ),
             onPressed: _exportCSV,
           ),
-          const SizedBox(width: AppSpacing.xs),
+          const SizedBox(width: AppSpacing.sm),
           IconButton(
             key: const Key('activity_ledger_open_filters_btn'),
             icon: Icon(
               Icons.tune_rounded,
-              color: (_selectedCategories.isNotEmpty || _startDate != null)
-                  ? AppColors.emerald600
-                  : null,
+              size: 20,
+              color: hasAdvancedFilters
+                  ? (isDark ? AppColors.emerald400 : AppColors.emerald700)
+                  : textSecondary,
             ),
-            tooltip: 'Advanced Filters',
+            tooltip: 'More filters',
             style: IconButton.styleFrom(
-              backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
+              backgroundColor: hasAdvancedFilters
+                  ? (isDark
+                        ? AppColors.darkSurfaceElevated
+                        : AppColors.emerald50)
+                  : (isDark ? AppColors.darkSurface : AppColors.white),
               shape: RoundedRectangleBorder(
-                borderRadius: AppBorderRadius.mediumBorder,
-                side: BorderSide(
-                  color: (_selectedCategories.isNotEmpty || _startDate != null)
-                      ? AppColors.emerald600
-                      : (isDark ? AppColors.darkBorder : AppColors.gray200),
-                ),
+                borderRadius: AppBorderRadius.smallBorder,
+                side: BorderSide(color: hairline),
               ),
               minimumSize: const Size(48, 48),
             ),
@@ -1059,7 +1060,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ],
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.md),
 
       // Horizontal Quick Filter Chips Row
       SingleChildScrollView(
@@ -1070,7 +1071,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               setState(() => _selectedTypes.clear());
               unawaited(_loadTransactions());
             }, isDark),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.sm),
             _buildQuickFilterChip(
               'Expenses',
               _selectedTypes.length == 1 && _selectedTypes.contains('expense'),
@@ -1086,7 +1087,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               },
               isDark,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.sm),
             _buildQuickFilterChip(
               'Income',
               _selectedTypes.length == 1 && _selectedTypes.contains('income'),
@@ -1102,7 +1103,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               },
               isDark,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.sm),
             _buildQuickFilterChip(
               'Transfers',
               _selectedTypes.length == 1 && _selectedTypes.contains('transfer'),
@@ -1118,9 +1119,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
               },
               isDark,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: AppSpacing.sm),
             _buildQuickFilterChip(
-              'Goal Locks',
+              'Goal locks',
               _selectedTypes.contains('goal_lock') ||
                   _selectedTypes.contains('goal_unlock'),
               () {
@@ -1142,11 +1143,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ],
         ),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.lg),
 
       // Period Selector & Summary Card
       CustomCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        shadow: cardShadow,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1160,15 +1162,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   children: [
                     IconButton(
                       key: const Key('activity_ledger_prev_period_btn'),
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      tooltip: 'Previous Month',
+                      icon: Icon(
+                        Icons.chevron_left_rounded,
+                        size: 20,
+                        color: textSecondary,
+                      ),
+                      tooltip: 'Previous month',
                       onPressed: () => _stepPeriod(-1),
                       visualDensity: VisualDensity.compact,
                     ),
                     InkWell(
                       key: const Key('activity_ledger_pick_period_btn'),
                       mouseCursor: SystemMouseCursors.click,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppBorderRadius.smallBorder,
                       onTap: _pickPeriodMonthYear,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -1181,18 +1187,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             Icon(
                               _selectedPeriod == null
                                   ? Icons.all_inclusive_rounded
-                                  : Icons.calendar_month_rounded,
+                                  : Icons.calendar_month_outlined,
                               size: 18,
-                              color: AppColors.emerald600,
+                              color: textSecondary,
                             ),
-                            const SizedBox(width: AppSpacing.xs),
+                            const SizedBox(width: AppSpacing.sm),
                             Text(
                               _selectedPeriod == null
-                                  ? 'All Time'
+                                  ? 'All time'
                                   : DateFormat('MMMM yyyy')
                                         .format(_selectedPeriod!),
                               style: AppTypography.titleMedium.copyWith(
-                                fontWeight: FontWeight.bold,
+                                color: textPrimary,
                               ),
                             ),
                           ],
@@ -1201,8 +1207,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     IconButton(
                       key: const Key('activity_ledger_next_period_btn'),
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      tooltip: 'Next Month',
+                      icon: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: textSecondary,
+                      ),
+                      tooltip: 'Next month',
                       onPressed: () => _stepPeriod(1),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -1210,96 +1220,40 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 TextButton(
                   key: const Key('activity_ledger_toggle_all_time_btn'),
+                  style: TextButton.styleFrom(foregroundColor: textSecondary),
                   onPressed: () => _setPeriod(
                     _selectedPeriod == null
                         ? DateTime(DateTime.now().year, DateTime.now().month, 1)
                         : null,
                   ),
                   child: Text(
-                    _selectedPeriod == null ? 'Show Month' : 'All Time',
+                    _selectedPeriod == null ? 'Show month' : 'All time',
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            const Divider(height: 1),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
+            Divider(height: 1, color: hairline),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Column(
-                  children: [
-                    Text(
-                      'Outflow',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '-${AppFormatters.compactCurrency(totalOutflow)}',
-                      style: AppTypography.titleMedium.copyWith(
-                        color: AppColors.danger,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                summaryFigure(
+                  'Outflow',
+                  '−${AppFormatters.compactCurrency(totalOutflow)}',
+                  textPrimary,
                 ),
-                Column(
-                  children: [
-                    Text(
-                      'Inflow',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '+${AppFormatters.compactCurrency(totalInflow)}',
-                      style: AppTypography.titleMedium.copyWith(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                summaryFigure(
+                  'Inflow',
+                  '+${AppFormatters.compactCurrency(totalInflow)}',
+                  AppColors.success,
                 ),
-                Column(
-                  children: [
-                    Text(
-                      'Net',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${netCashflow >= 0 ? '+' : ''}${AppFormatters.compactCurrency(netCashflow)}',
-                      style: AppTypography.titleMedium.copyWith(
-                        color: netCashflow >= 0
-                            ? AppColors.emerald600
-                            : AppColors.danger,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                summaryFigure(
+                  'Net',
+                  '${netCashflow >= 0 ? '+' : '−'}${AppFormatters.compactCurrency(netCashflow.abs())}',
+                  textPrimary,
                 ),
-                Column(
-                  children: [
-                    Text(
-                      'Count',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${filtered.length}',
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+                summaryFigure('Count', '${filtered.length}', textPrimary),
               ],
             ),
           ],
@@ -1307,247 +1261,287 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
     ];
 
-    final transactionWidgets = <Widget>[
-      if (filtered.isEmpty)
-        CustomCard(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text(
-                'No transactions found',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
+    Widget buildRow(Map<String, dynamic> tx) {
+      final categoryName = tx['category_name'] ?? 'General';
+      final accountName = tx['account_name'] ?? 'Account';
+      final amount = (tx['amount'] as num?)?.toDouble() ?? 0.0;
+      final note = tx['note'] as String?;
+      final type = tx['type'] as String? ?? 'expense';
+      final goalName = tx['goal_name'] as String?;
+      final destinationName = tx['destination_account_name'] as String?;
+      final detail = destinationName == null
+          ? accountName
+          : '$accountName → $destinationName';
+      final label = _transactionLabel(type);
+
+      final isGoalTx =
+          type == 'goal_lock' ||
+          type == 'goal_unlock' ||
+          type == 'goal_payment';
+      String tileTitle;
+      String tileSubtitle;
+
+      if (isGoalTx) {
+        final planDisplay = goalName ?? label;
+        final catInfo =
+            (type == 'goal_payment' &&
+                categoryName != 'General' &&
+                categoryName.isNotEmpty)
+            ? ' · $categoryName'
+            : '';
+        if (note != null && note.isNotEmpty) {
+          tileTitle = note;
+          tileSubtitle = '$label · Goal: $planDisplay$catInfo · $detail';
+        } else {
+          tileTitle = planDisplay;
+          tileSubtitle = '$label$catInfo · $detail';
+        }
+      } else {
+        if (note != null && note.isNotEmpty) {
+          tileTitle = note;
+          tileSubtitle =
+              '${type == 'expense' ? categoryName : label} · $detail';
+        } else {
+          tileTitle = type == 'expense' ? categoryName : label;
+          tileSubtitle = detail;
+        }
+      }
+
+      final avatarLabel = type == 'expense' ? categoryName : label;
+
+      return SizedBox(
+        height: 64,
+        child: Padding(
+          padding: const EdgeInsets.only(left: AppSpacing.lg),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.darkSurfaceElevated
+                      : AppColors.gray100,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  CategoryStyle.getStyle(avatarLabel).icon,
+                  size: 18,
+                  color: textSecondary,
                 ),
               ),
-            ),
-          ),
-        )
-      else
-        ...sortedMonths.map((month) {
-          final txs = grouped[month]!;
-          double monthTotal = 0;
-          for (var t in txs) {
-            monthTotal += (t['amount'] as num?)?.toDouble() ?? 0.0;
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      month,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.emerald700,
+                      tileTitle,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: textPrimary,
+                        fontWeight: FontWeight.w500,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      'Total: ₹${monthTotal.toStringAsFixed(0)}',
-                      style: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
+                      tileSubtitle,
+                      style: AppTypography.bodySmall.copyWith(color: textMuted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              ...txs.map((tx) {
-                final date = DateTime.tryParse(tx['date']) ?? DateTime.now();
-                final categoryName = tx['category_name'] ?? 'General';
-                final accountName = tx['account_name'] ?? 'Account';
-                final amount = (tx['amount'] as num?)?.toDouble() ?? 0.0;
-                final note = tx['note'] as String?;
-                final type = tx['type'] as String? ?? 'expense';
-                final goalName = tx['goal_name'] as String?;
-                final destinationName =
-                    tx['destination_account_name'] as String?;
-                final detail = destinationName == null
-                    ? accountName
-                    : '$accountName → $destinationName';
-                final label = _transactionLabel(type);
-
-                final isGoalTx =
-                    type == 'goal_lock' ||
-                    type == 'goal_unlock' ||
-                    type == 'goal_payment';
-                final dateFormatted = DateFormat('MMM dd').format(date);
-                String tileTitle;
-                String tileSubtitle;
-
-                if (isGoalTx) {
-                  final planDisplay = goalName ?? label;
-                  final catInfo =
-                      (type == 'goal_payment' &&
-                          categoryName != 'General' &&
-                          categoryName.isNotEmpty)
-                      ? ' • $categoryName'
-                      : '';
-                  if (note != null && note.isNotEmpty) {
-                    tileTitle = note;
-                    tileSubtitle =
-                        '$label • Goal: $planDisplay$catInfo • $detail • $dateFormatted';
-                  } else {
-                    tileTitle = planDisplay;
-                    tileSubtitle = '$label$catInfo • $detail • $dateFormatted';
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '${_isCredit(type)
+                    ? '+'
+                    : _isEarmarkOrTransfer(type)
+                    ? ''
+                    : '−'}${AppFormatters.currency(amount)}',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: _isCredit(type)
+                      ? AppColors.success
+                      : _isEarmarkOrTransfer(type)
+                      ? textSecondary
+                      : textPrimary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              PopupMenuButton<String>(
+                key: Key('options_tx_${tx['id']}'),
+                icon: Icon(Icons.more_vert_rounded, size: 18, color: textMuted),
+                tooltip: 'Transaction options',
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                constraints: const BoxConstraints(),
+                splashRadius: 16,
+                color: isDark ? AppColors.darkSurface : AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppBorderRadius.smallBorder,
+                  side: BorderSide(color: hairline, width: 1),
+                ),
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    unawaited(_showEditTransactionDialog(tx));
+                  } else if (value == 'delete') {
+                    unawaited(_deleteTransaction(tx));
                   }
-                } else {
-                  if (note != null && note.isNotEmpty) {
-                    tileTitle = note;
-                    tileSubtitle =
-                        '${type == 'expense' ? categoryName : label} • $detail • $dateFormatted';
-                  } else {
-                    tileTitle = type == 'expense' ? categoryName : label;
-                    tileSubtitle = '$detail • $dateFormatted';
-                  }
-                }
-
-                return CustomCard(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    children: [
-                      CategoryBadge(
-                        label: type == 'expense' ? categoryName : label,
-                        iconOnly: true,
-                      ),
-                      const SizedBox(width: AppSpacing.sm + 2),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tileTitle,
-                              style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              tileSubtitle,
-                              style: AppTypography.labelSmall.copyWith(
-                                color: isDark
-                                    ? AppColors.gray400
-                                    : AppColors.gray600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${_isCredit(type)
-                            ? '+'
-                            : _isEarmarkOrTransfer(type)
-                            ? ''
-                            : '-'}${AppFormatters.currency(amount)}',
-                        style: AppTypography.titleMedium.copyWith(
-                          color: _isCredit(type)
-                              ? AppColors.success
-                              : _isEarmarkOrTransfer(type)
-                              ? AppColors.info
-                              : AppColors.danger,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      PopupMenuButton<String>(
-                        key: Key('options_tx_${tx['id']}'),
-                        icon: Icon(
-                          Icons.more_vert_rounded,
-                          size: 18,
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                        ),
-                        tooltip: 'Transaction options',
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        splashRadius: 16,
-                        color: isDark ? AppColors.darkSurface : AppColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
-                          side: BorderSide(
-                            color: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.gray200,
-                            width: 1,
+                },
+                itemBuilder: (context) => [
+                  if (tx['type'] != 'cc_payment' &&
+                      tx['type'] != 'cc_lock' &&
+                      tx['type'] != 'cc_unlock')
+                    PopupMenuItem(
+                      value: 'edit',
+                      height: 36,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 16,
+                            color: textSecondary,
                           ),
-                        ),
-                        onSelected: (value) {
-                          if (value == 'edit') {
-                            unawaited(_showEditTransactionDialog(tx));
-                          } else if (value == 'delete') {
-                            unawaited(_deleteTransaction(tx));
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          if (tx['type'] != 'cc_payment' &&
-                              tx['type'] != 'cc_lock' &&
-                              tx['type'] != 'cc_unlock')
-                            PopupMenuItem(
-                              value: 'edit',
-                              height: 36,
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.edit_outlined,
-                                    size: 16,
-                                    color: isDark
-                                        ? AppColors.gray300
-                                        : AppColors.gray700,
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(
-                                    'Edit',
-                                    style: AppTypography.labelMedium.copyWith(
-                                      color: isDark
-                                          ? AppColors.darkText
-                                          : AppColors.gray900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            height: 36,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 16,
-                                  color: AppColors.danger,
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  'Delete',
-                                  style: AppTypography.labelMedium.copyWith(
-                                    color: AppColors.danger,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'Edit',
+                            style: AppTypography.labelMedium.copyWith(
+                              color: textPrimary,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    height: 36,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                          color: AppColors.danger,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Delete',
+                          style: AppTypography.labelMedium.copyWith(
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final transactionWidgets = <Widget>[
+      if (filtered.isEmpty)
+        CustomCard(
+          shadow: cardShadow,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Column(
+              children: [
+                Icon(Icons.receipt_long_outlined, size: 32, color: textMuted),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'No transactions found',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        )
+      else
+        ...sortedDays.map((day) {
+          final txs = grouped[day]!;
+          // Day total = money in minus money out; transfers and locks only move funds.
+          double dayNet = 0;
+          for (final t in txs) {
+            final amt = (t['amount'] as num?)?.toDouble() ?? 0.0;
+            final type = t['type'] as String? ?? 'expense';
+            if (type == 'income') {
+              dayNet += amt;
+            } else if (type == 'expense' ||
+                type == 'goal_payment' ||
+                type == 'cc_payment') {
+              dayNet -= amt;
+            }
+          }
+          final sameYear = day.year == DateTime.now().year;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xs,
+                    0,
+                    AppSpacing.xs,
+                    AppSpacing.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          DateFormat(
+                            sameYear ? 'EEE, d MMM' : 'EEE, d MMM yyyy',
+                          ).format(day),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: textMuted,
+                          ),
+                        ),
+                      ),
+                      if (dayNet != 0)
+                        Text(
+                          '${dayNet > 0 ? '+' : '−'}${AppFormatters.currency(dayNet.abs())}',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: textMuted,
+                          ),
+                        ),
                     ],
                   ),
-                );
-              }),
-            ],
+                ),
+                CustomCard(
+                  padding: EdgeInsets.zero,
+                  shadow: cardShadow,
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < txs.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            indent: AppSpacing.lg + 36 + AppSpacing.md,
+                            color: hairline,
+                          ),
+                        buildRow(txs[i]),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           );
         }),
     ];
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: const Text(
-                'Activity Ledger',
+                'Activity ledger',
                 style: AppTypography.titleLarge,
               ),
             )
@@ -1583,7 +1577,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       isWide ? AppSpacing.xl : AppSpacing.lg,
                       isWide ? AppSpacing.lg : AppSpacing.lg,
                       isWide ? AppSpacing.xl : AppSpacing.lg,
-                      isWide ? AppSpacing.xxl : 100,
+                      AppSpacing.xxxl,
                     ),
                     children: isWide
                         ? [
@@ -1598,7 +1592,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     children: filterAndSummaryWidgets,
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.xl),
+                                const SizedBox(width: AppSpacing.xxl),
                                 Expanded(
                                   flex: 7,
                                   child: Column(
@@ -1612,9 +1606,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ]
                         : [
                             ...filterAndSummaryWidgets,
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.xxl),
                             ...transactionWidgets,
-                            const SizedBox(height: AppSpacing.huge),
                           ],
                   ),
                 );

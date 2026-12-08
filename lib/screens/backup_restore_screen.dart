@@ -11,7 +11,6 @@ import 'package:cashflow/services/platform_security_service.dart';
 import '../components/export_backup_dialog.dart';
 import '../models/salary_cycle.dart';
 import '../theme/theme_constants.dart';
-import '../components/custom_card.dart';
 import '../components/walkthrough/walkthrough_controller.dart';
 import '../config/app_config.dart';
 import '../services/billing_service.dart';
@@ -53,7 +52,7 @@ class BackupRestoreScreen extends StatefulWidget {
 class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   final ScrollController _scrollController = ScrollController();
 
-  // Only what the hub's category badges show.
+  // Only what the hub's category rows show.
   int _salaryDay = 1;
   bool _startInPrivacyMode = false;
   String? _lastBackupTimestamp;
@@ -91,6 +90,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     } catch (_) {}
   }
 
+  static const EdgeInsets _pagePadding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.md,
+    AppSpacing.lg,
+    AppSpacing.xxxl,
+  );
+
   @override
   Widget build(BuildContext context) {
     final effectiveSection = _effectiveSection;
@@ -104,10 +110,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         ),
         body: SingleChildScrollView(
           controller: _scrollController,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
+          padding: _pagePadding,
           child: _buildSection(effectiveSection),
         ),
       );
@@ -116,7 +119,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings & Data', style: AppTypography.titleLarge),
+        title: const Text('Settings & data', style: AppTypography.titleLarge),
       ),
       body: _buildRootSettings(context, isDark),
     );
@@ -143,15 +146,15 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   String _sectionTitle(SettingsSection section) {
     switch (section) {
       case SettingsSection.privacy:
-        return 'Privacy & Security';
+        return 'Privacy & security';
       case SettingsSection.cycle:
-        return 'Financial Cycle & Storage';
+        return 'Financial cycle & storage';
       case SettingsSection.dataBackup:
-        return 'Data, Sync & Backups';
+        return 'Data, sync & backups';
       case SettingsSection.voiceAi:
-        return 'Voice AI & Offline Models';
+        return 'Voice AI & offline models';
       case SettingsSection.about:
-        return 'About & Support';
+        return 'About & support';
     }
   }
 
@@ -169,171 +172,77 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     ),
                   ),
                   body: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
+                    padding: _pagePadding,
                     child: _buildSection(section),
                   ),
                 );
               },
             ),
           )
-          // Badges reflect changes made inside the section.
+          // Row values reflect changes made inside the section.
           .then((_) => _loadStats()),
     );
   }
 
   Widget _buildRootSettings(BuildContext context, bool isDark) {
-    final freshnessText = _formatBackupFreshness(_lastBackupTimestamp);
     final hasBackup =
         _lastBackupTimestamp != null && _lastBackupTimestamp!.isNotEmpty;
 
     return SingleChildScrollView(
       controller: _scrollController,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
+      padding: _pagePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildPrivacyHeroCard(isDark),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.xxl),
 
           _buildSectionHeader('Preferences', isDark),
           const SizedBox(height: AppSpacing.xs),
-          _buildRootCategoryCard(
-            context: context,
-            key: const Key('settings_category_privacy'),
-            title: 'Privacy & Security',
-            subtitle: 'Start in privacy mode, app lock & biometrics',
-            icon: Icons.shield_outlined,
-            section: SettingsSection.privacy,
-            isDark: isDark,
-            badge: _startInPrivacyMode ? 'Masked' : null,
-          ),
-          _buildRootCategoryCard(
-            context: context,
-            key: const Key('settings_category_cycle'),
-            title: 'Financial Cycle & Storage',
-            subtitle:
-                'Monthly payday (Day $_salaryDay) & stored records snapshot',
-            icon: Icons.calendar_month_outlined,
-            section: SettingsSection.cycle,
-            isDark: isDark,
-            badge: 'Day $_salaryDay',
-          ),
-          const SizedBox(height: AppSpacing.md),
+          _settingsGroup(isDark, [
+            _settingsRow(
+              key: const Key('settings_category_privacy'),
+              icon: Icons.shield_outlined,
+              title: 'Privacy & security',
+              value: _startInPrivacyMode ? 'Masked' : null,
+              onTap: () => _openSection(context, SettingsSection.privacy),
+              isDark: isDark,
+            ),
+            _settingsRow(
+              key: const Key('settings_category_cycle'),
+              icon: Icons.calendar_month_outlined,
+              title: 'Financial cycle & storage',
+              value: 'Day $_salaryDay',
+              onTap: () => _openSection(context, SettingsSection.cycle),
+              isDark: isDark,
+            ),
+          ]),
+          const SizedBox(height: AppSpacing.xxxl),
 
-          _buildSectionHeader('Data & Automation', isDark),
+          _buildSectionHeader('Data & automation', isDark),
           const SizedBox(height: AppSpacing.xs),
-          _buildRootCategoryCard(
-            context: context,
-            key: const Key('settings_category_data_backup'),
-            title: 'Data, Sync & Backups',
-            subtitle: 'Export (JSON/CSV/DB), import, live sync & danger zone',
-            icon: Icons.backup_outlined,
-            section: SettingsSection.dataBackup,
-            isDark: isDark,
-            badge: hasBackup ? freshnessText : 'Unsaved',
-            badgeColor: hasBackup ? AppColors.emerald600 : AppColors.gray500,
-          ),
-          _buildRootCategoryCard(
-            context: context,
-            key: const Key('settings_category_voice_ai'),
-            title: 'Voice AI & Offline Models',
-            subtitle: 'Offline Whisper STT, SLM parsing & SMS tracking',
-            icon: Icons.psychology_outlined,
-            section: SettingsSection.voiceAi,
-            isDark: isDark,
-          ),
-          const SizedBox(height: AppSpacing.xl),
+          _settingsGroup(isDark, [
+            _settingsRow(
+              key: const Key('settings_category_data_backup'),
+              icon: Icons.backup_outlined,
+              title: 'Data, sync & backups',
+              value: hasBackup
+                  ? _formatBackupFreshness(_lastBackupTimestamp)
+                  : 'Unsaved',
+              onTap: () => _openSection(context, SettingsSection.dataBackup),
+              isDark: isDark,
+            ),
+            _settingsRow(
+              key: const Key('settings_category_voice_ai'),
+              icon: Icons.psychology_outlined,
+              title: 'Voice AI & offline models',
+              onTap: () => _openSection(context, SettingsSection.voiceAi),
+              isDark: isDark,
+            ),
+          ]),
+          const SizedBox(height: AppSpacing.xxxl),
 
           const AboutSettingsSection(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRootCategoryCard({
-    required BuildContext context,
-    required Key key,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required SettingsSection section,
-    required bool isDark,
-    String? badge,
-    Color? badgeColor,
-  }) {
-    return CustomCard(
-      key: key,
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      onTap: () => _openSection(context, section),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.emerald500.withValues(alpha: 0.12),
-              borderRadius: AppBorderRadius.mediumBorder,
-            ),
-            child: Icon(icon, color: AppColors.emerald600, size: 24),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    if (badge != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: (badgeColor ?? AppColors.emerald600)
-                              .withValues(alpha: 0.15),
-                          borderRadius: AppBorderRadius.pillBorder,
-                        ),
-                        child: Text(
-                          badge,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: badgeColor ?? AppColors.emerald600,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: isDark ? AppColors.gray500 : AppColors.gray400,
-            size: 22,
-          ),
         ],
       ),
     );
@@ -388,46 +297,222 @@ String _formatBackupFreshness(String? isoString) {
   }
 }
 
+// --- Shared settings look: quiet grouped list on the graphite ramp ---
+
+Color _textPrimary(bool isDark) =>
+    isDark ? AppColors.darkText : AppColors.gray900;
+Color _textSecondary(bool isDark) =>
+    isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+Color _textMuted(bool isDark) =>
+    isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+Color _hairline(bool isDark) =>
+    isDark ? AppColors.darkBorder : AppColors.gray200;
+Color _raised(bool isDark) =>
+    isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
+Color _accent(bool isDark) =>
+    isDark ? AppColors.emerald400 : AppColors.emerald700;
+
 Widget _buildSectionHeader(String title, bool isDark, {bool isDanger = false}) {
   return Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 4),
+    padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
     child: Text(
       title,
-      style: AppTypography.labelLarge.copyWith(
-        color: isDanger
-            ? AppColors.danger
-            : (isDark ? AppColors.gray400 : AppColors.gray700),
-        fontWeight: FontWeight.bold,
+      style: AppTypography.labelMedium.copyWith(
+        color: isDanger ? AppColors.danger : _textSecondary(isDark),
       ),
     ),
   );
 }
 
-// --- 1. PRIVACY HERO CARD ---
-Widget _buildPrivacyHeroCard(bool isDark) {
-  return Container(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        colors: [Color(0xFF064E3B), Color(0xFF047857)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+/// One hairline card holding a group of settings rows, split by hairlines.
+Widget _settingsGroup(bool isDark, List<Widget> children, {Key? key}) {
+  return DecoratedBox(
+    key: key,
+    decoration: BoxDecoration(
       borderRadius: AppBorderRadius.largeBorder,
-      boxShadow: [AppShadows.level1],
+      boxShadow: isDark ? null : const [AppShadows.subtle],
     ),
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    child: Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
+    child: Material(
+      color: isDark ? AppColors.darkSurface : AppColors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppBorderRadius.largeBorder,
+        side: BorderSide(color: _hairline(isDark)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: _hairline(isDark)),
+            children[i],
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Free-form content inside a settings group, padded like a row.
+Widget _groupBlock(Widget child) =>
+    Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: child);
+
+/// A settings row: 20px secondary icon, title, optional subtitle and muted
+/// value, then a trailing control or a chevron when tappable.
+Widget _settingsRow({
+  Key? key,
+  IconData? icon,
+  required String title,
+  String? subtitle,
+  String? value,
+  Widget? trailing,
+  VoidCallback? onTap,
+  bool showChevron = true,
+  required bool isDark,
+}) {
+  final end =
+      trailing ??
+      (onTap != null && showChevron
+          ? Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: _textMuted(isDark),
+            )
+          : null);
+  return InkWell(
+    key: key,
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: _textSecondary(isDark)),
+              const SizedBox(width: AppSpacing.lg),
+            ],
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: _textPrimary(isDark),
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      subtitle,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _textSecondary(isDark),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (value != null) ...[
+              const SizedBox(width: AppSpacing.md),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: _textMuted(isDark),
+                  ),
+                ),
+              ),
+            ],
+            if (end != null) ...[const SizedBox(width: AppSpacing.sm), end],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Quiet status text led by an 8px semantic dot.
+Widget _statusText(String label, Color dot, bool isDark, {Key? key}) {
+  return Row(
+    key: key,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: AppSpacing.sm),
+      Flexible(
+        child: Text(
+          label,
+          style: AppTypography.bodySmall.copyWith(
+            color: _textSecondary(isDark),
           ),
-          child: const Icon(
-            Icons.shield_rounded,
-            color: Colors.white,
-            size: 26,
+        ),
+      ),
+    ],
+  );
+}
+
+/// Muted note: optional 16px icon and a short secondary-text paragraph.
+Widget _mutedNote(String text, bool isDark, {IconData? icon, Key? key}) {
+  return Row(
+    key: key,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (icon != null) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: Icon(icon, size: 16, color: _textMuted(isDark)),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+      ],
+      Expanded(
+        child: Text(
+          text,
+          style: AppTypography.bodySmall.copyWith(
+            color: _textSecondary(isDark),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Drag handle for the settings bottom sheets.
+Widget _sheetHandle(bool isDark) => Center(
+  child: Container(
+    width: 40,
+    height: 4,
+    decoration: BoxDecoration(
+      color: isDark ? AppColors.darkBorder : AppColors.gray300,
+      borderRadius: AppBorderRadius.pillBorder,
+    ),
+  ),
+);
+
+// --- PRIVACY NOTE ---
+Widget _buildPrivacyHeroCard(bool isDark) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: Icon(
+            Icons.shield_outlined,
+            size: 18,
+            color: _textSecondary(isDark),
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -435,72 +520,24 @@ Widget _buildPrivacyHeroCard(bool isDark) {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '100% Local & Offline',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+              Text(
+                '100% local & offline',
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: _textPrimary(isDark),
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 'Your financial data never leaves this device. No servers, trackers, or cloud subscriptions.',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontSize: 12,
-                  height: 1.3,
+                style: AppTypography.bodySmall.copyWith(
+                  color: _textSecondary(isDark),
                 ),
               ),
             ],
           ),
         ),
       ],
-    ),
-  );
-}
-
-Widget _buildSettingsTile({
-  Key? key,
-  required IconData icon,
-  required Color iconColor,
-  required String title,
-  required String subtitle,
-  required VoidCallback? onTap,
-  required bool isDark,
-}) {
-  return Material(
-    color: Colors.transparent,
-    child: ListTile(
-      key: key,
-      onTap: onTap,
-      leading: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.12),
-          borderRadius: AppBorderRadius.smallBorder,
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
-      title: Text(
-        title,
-        style: AppTypography.bodyLarge.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: AppTypography.labelSmall.copyWith(
-          color: isDark ? AppColors.gray400 : AppColors.gray600,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        size: 20,
-        color: AppColors.gray400,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: 4,
-      ),
     ),
   );
 }

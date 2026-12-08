@@ -254,12 +254,12 @@ void main() {
                         segments: const [
                           ButtonSegment<String>(
                             value: 'expense',
-                            label: Text('Expense Categories'),
+                            label: Text('Expense categories'),
                             icon: Icon(Icons.pie_chart_outline_rounded),
                           ),
                           ButtonSegment<String>(
                             value: 'income',
-                            label: Text('Income Categories'),
+                            label: Text('Income categories'),
                             icon: Icon(Icons.savings_outlined),
                           ),
                         ],
@@ -269,11 +269,11 @@ void main() {
                         },
                       ),
                       if (selectedTab == 'expense') ...[
-                        const Text('Category Allocations'),
-                        const Text('Add Category'),
+                        const Text('Category allocations'),
+                        const Text('Add category'),
                       ] else ...[
-                        const Text('Income Streams'),
-                        const Text('Add Category'),
+                        const Text('Income streams'),
+                        const Text('Add category'),
                       ],
                     ],
                   );
@@ -287,17 +287,17 @@ void main() {
           find.byKey(const Key('budget_tab_segmented_button')),
           findsOneWidget,
         );
-        expect(find.text('Expense Categories'), findsOneWidget);
-        expect(find.text('Income Categories'), findsOneWidget);
-        expect(find.text('Add Category'), findsOneWidget);
-        expect(find.text('Category Allocations'), findsOneWidget);
+        expect(find.text('Expense categories'), findsOneWidget);
+        expect(find.text('Income categories'), findsOneWidget);
+        expect(find.text('Add category'), findsOneWidget);
+        expect(find.text('Category allocations'), findsOneWidget);
 
         // Switch to Income Categories tab
-        await tester.tap(find.text('Income Categories'));
+        await tester.tap(find.text('Income categories'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Income Streams'), findsOneWidget);
-        expect(find.text('Add Category'), findsOneWidget);
+        expect(find.text('Income streams'), findsOneWidget);
+        expect(find.text('Add category'), findsOneWidget);
       },
     );
   });

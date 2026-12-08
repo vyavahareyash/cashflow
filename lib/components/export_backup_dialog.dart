@@ -78,6 +78,10 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
     }
   }
 
+  TextStyle get _sectionLabelStyle => AppTypography.labelMedium.copyWith(
+    color: widget.isDark ? AppColors.darkTextSecondary : AppColors.gray600,
+  );
+
   @override
   Widget build(BuildContext context) {
     final effectiveName = _fileNameController.text.trim().isEmpty
@@ -92,9 +96,9 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
       title: Text(
         widget.title ??
             (widget.fixedFormat
-                ? 'Export Transactions CSV'
-                : 'Export Data & Backups'),
-        style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                ? 'Export transactions CSV'
+                : 'Export data & backups'),
+        style: AppTypography.titleLarge,
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -102,19 +106,12 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!widget.fixedFormat) ...[
-              Text(
-                'Choose File Format',
-                style: AppTypography.labelSmall.copyWith(
-                  color: widget.isDark ? AppColors.gray400 : AppColors.gray600,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
+              Text('Choose file format', style: _sectionLabelStyle),
+              const SizedBox(height: AppSpacing.sm),
               _buildOptionCard(
-                title: 'SQLite Database (.db)',
+                title: 'SQLite database (.db)',
                 subtitle: 'Full binary database backup & restore',
-                icon: Icons.storage_rounded,
-                iconColor: AppColors.emerald700,
+                icon: Icons.storage_outlined,
                 isSelected: _selectedFormat == ExportFormat.sqlite,
                 isDark: widget.isDark,
                 onTap: () {
@@ -126,12 +123,11 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
                   });
                 },
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacing.sm),
               _buildOptionCard(
-                title: 'JSON Backup (.json)',
+                title: 'JSON backup (.json)',
                 subtitle: 'Portable structured accounts & transactions',
                 icon: Icons.data_object_rounded,
-                iconColor: AppColors.purple,
                 isSelected: _selectedFormat == ExportFormat.json,
                 isDark: widget.isDark,
                 onTap: () {
@@ -143,12 +139,11 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
                   });
                 },
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacing.sm),
               _buildOptionCard(
                 title: 'Transactions CSV (.csv)',
                 subtitle: 'Spreadsheet format for Excel & Google Sheets',
-                icon: Icons.table_chart_rounded,
-                iconColor: AppColors.pink,
+                icon: Icons.table_chart_outlined,
                 isSelected: _selectedFormat == ExportFormat.csv,
                 isDark: widget.isDark,
                 onTap: () {
@@ -162,27 +157,16 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
               ),
             ],
             if (!kIsWeb) ...[
-              if (!widget.fixedFormat) const SizedBox(height: AppSpacing.md),
-              Text(
-                'Destination Directory',
-                style: AppTypography.labelSmall.copyWith(
-                  color: widget.isDark ? AppColors.gray400 : AppColors.gray600,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
+              if (!widget.fixedFormat) const SizedBox(height: AppSpacing.lg),
+              Text('Destination directory', style: _sectionLabelStyle),
+              const SizedBox(height: AppSpacing.sm),
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.only(left: AppSpacing.md),
                 decoration: BoxDecoration(
                   color: widget.isDark
                       ? AppColors.darkSurfaceElevated
                       : AppColors.gray100,
                   borderRadius: AppBorderRadius.smallBorder,
-                  border: Border.all(
-                    color: widget.isDark
-                        ? AppColors.gray700
-                        : AppColors.gray300,
-                  ),
                 ),
                 child: Row(
                   children: [
@@ -190,8 +174,10 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
                       child: Text(
                         _selectedDirectory,
                         key: const Key('export_destination_directory_text'),
-                        style: AppTypography.labelSmall.copyWith(
-                          fontFamily: 'monospace',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: widget.isDark
+                              ? AppColors.darkText
+                              : AppColors.gray900,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -200,8 +186,8 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
                     const SizedBox(width: AppSpacing.xs),
                     IconButton(
                       key: const Key('export_browse_directory_button'),
-                      icon: const Icon(Icons.folder_open_rounded, size: 20),
-                      tooltip: 'Browse Directory',
+                      icon: const Icon(Icons.folder_open_outlined, size: 20),
+                      tooltip: 'Browse directory',
                       onPressed: () async {
                         final picked = await pickBackupDirectory(
                           initialDirectory: _selectedDirectory,
@@ -231,56 +217,34 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'File Name',
-              style: AppTypography.labelSmall.copyWith(
-                color: widget.isDark ? AppColors.gray400 : AppColors.gray600,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.lg),
+            Text('File name', style: _sectionLabelStyle),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _fileNameController,
               key: const Key('export_filename_input'),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.sm,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: AppBorderRadius.smallBorder,
-                ),
-              ),
+              decoration: const InputDecoration(isDense: true),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Save Destination Preview:',
-              style: AppTypography.labelSmall.copyWith(
-                color: widget.isDark ? AppColors.gray400 : AppColors.gray600,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.lg),
+            Text('Saves to', style: _sectionLabelStyle),
+            const SizedBox(height: AppSpacing.sm),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.xs),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 color: widget.isDark
-                    ? AppColors.darkSurfaceElevated.withValues(alpha: 0.5)
-                    : AppColors.gray50,
+                    ? AppColors.darkSurfaceElevated
+                    : AppColors.gray100,
                 borderRadius: AppBorderRadius.smallBorder,
               ),
               child: Text(
                 previewPath,
                 key: const Key('export_full_path_preview'),
-                style: AppTypography.labelSmall.copyWith(
+                style: AppTypography.bodySmall.copyWith(
                   color: widget.isDark
-                      ? AppColors.emerald400
-                      : AppColors.emerald800,
-                  fontFamily: 'monospace',
+                      ? AppColors.darkTextSecondary
+                      : AppColors.gray600,
                 ),
               ),
             ),
@@ -318,8 +282,7 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
               fileName: fileName,
             ));
           },
-          style: FilledButton.styleFrom(backgroundColor: AppColors.emerald600),
-          child: const Text('Confirm & Save'),
+          child: const Text('Confirm & save'),
         ),
       ],
     );
@@ -332,7 +295,7 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
         backgroundColor: widget.isDark
             ? AppColors.darkSurface
             : AppColors.white,
-        title: const Text('Replace Existing File?'),
+        title: const Text('Replace existing file?'),
         content: Text(
           'The file "$fileName" already exists in the selected destination.\n\nDo you want to overwrite it?',
         ),
@@ -364,69 +327,55 @@ class _ExportBackupDialogState extends State<ExportBackupDialog> {
     required String title,
     required String subtitle,
     required IconData icon,
-    required Color iconColor,
     required bool isSelected,
     required bool isDark,
     required VoidCallback onTap,
   }) {
+    final accent = isDark ? AppColors.emerald400 : AppColors.emerald700;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     return InkWell(
       onTap: onTap,
-      borderRadius: AppBorderRadius.mediumBorder,
+      borderRadius: AppBorderRadius.smallBorder,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDark
-                    ? AppColors.emerald700.withValues(alpha: 0.25)
-                    : AppColors.emerald50)
-              : (isDark ? AppColors.darkSurfaceElevated : AppColors.gray100),
-          borderRadius: AppBorderRadius.mediumBorder,
+              ? (isDark ? AppColors.darkSurfaceElevated : AppColors.emerald50)
+              : null,
+          borderRadius: AppBorderRadius.smallBorder,
           border: Border.all(
             color: isSelected
-                ? AppColors.emerald500
-                : (isDark ? AppColors.gray700 : AppColors.gray300),
-            width: isSelected ? 1.5 : 1.0,
+                ? accent
+                : (isDark ? AppColors.darkBorder : AppColors.gray200),
           ),
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.12),
-                borderRadius: AppBorderRadius.smallBorder,
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: AppSpacing.sm),
+            Icon(icon, color: isSelected ? accent : secondary, size: 20),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? AppColors.darkText : AppColors.gray900,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: isSelected
+                          ? accent
+                          : (isDark ? AppColors.darkText : AppColors.gray900),
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      fontSize: 10,
-                    ),
+                    style: AppTypography.bodySmall.copyWith(color: secondary),
                   ),
                 ],
               ),
             ),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.emerald500,
-                size: 18,
-              ),
+            if (isSelected) Icon(Icons.check_rounded, color: accent, size: 18),
           ],
         ),
       ),

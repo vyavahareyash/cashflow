@@ -33,8 +33,8 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
         if (sectionContext != null) {
           Scrollable.ensureVisible(
             sectionContext,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOutCubic,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
             alignment: 0.05,
           );
         }
@@ -57,16 +57,16 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
         KeyedSubtree(
           key: _voiceModelSectionKey,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildSectionHeader('Voice & SMS AI Offline Models', isDark),
+              _buildSectionHeader('Voice & SMS AI offline models', isDark),
               const SizedBox(height: AppSpacing.xs),
               _buildVoiceAiModelPackCard(isDark),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        _buildSectionHeader('SMS Transaction Tracking (Offline)', isDark),
+        const SizedBox(height: AppSpacing.xxxl),
+        _buildSectionHeader('SMS transaction tracking (offline)', isDark),
         const SizedBox(height: AppSpacing.xs),
         _buildSmsTrackingCard(isDark),
       ],
@@ -106,7 +106,7 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
     } catch (_) {}
   }
 
-  // --- SMS TRANSACTION TRACKING CARD ---
+  // --- SMS TRANSACTION TRACKING ---
   Widget _buildSmsTrackingCard(bool isDark) {
     final smsService = SmsTrackerService.instance;
 
@@ -117,311 +117,156 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
         final isScanning = smsService.isScanning;
         final pendingCount = smsService.pendingSmsMessages.length;
 
-        return CustomCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: AppColors.info.withValues(alpha: 0.12),
-                      borderRadius: AppBorderRadius.mediumBorder,
-                    ),
-                    child: const Icon(
-                      Icons.sms_rounded,
-                      color: AppColors.info,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Background SMS Tracking',
-                          style: AppTypography.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '100% offline parsing of bank debit/credit messages',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch.adaptive(
-                    value: isEnabled,
-                    activeTrackColor: AppColors.emerald700,
-                    onChanged: (val) async {
-                      if (val) {
-                        final granted = await smsService.requestPermissions();
-                        if (!granted && mounted) {
-                          _showFeedback(
-                            'SMS permissions are required to enable tracking.',
-                            isError: true,
-                          );
-                          return;
-                        }
-                      }
-                      await smsService.setTrackingEnabled(val);
-                    },
-                  ),
-                ],
+        return _settingsGroup(isDark, [
+          _settingsRow(
+            icon: Icons.sms_outlined,
+            title: 'Background SMS tracking',
+            subtitle: '100% offline parsing of bank debit/credit messages',
+            trailing: Switch.adaptive(
+              value: isEnabled,
+              activeTrackColor: _accent(isDark),
+              onChanged: (val) async {
+                if (val) {
+                  final granted = await smsService.requestPermissions();
+                  if (!granted && mounted) {
+                    _showFeedback(
+                      'SMS permissions are required to enable tracking.',
+                      isError: true,
+                    );
+                    return;
+                  }
+                }
+                await smsService.setTrackingEnabled(val);
+              },
+            ),
+            isDark: isDark,
+          ),
+          _groupBlock(
+            Text(
+              'Detects bank transactions from SMS (HDFC, SBI, ICICI, Axis, UPI) locally on your device without sending any messages over the network. Transactions are drafted for your approval in the staging sheet.',
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Detects bank transactions from SMS (HDFC, SBI, ICICI, Axis, UPI) locally on your device without sending any messages over the network. Transactions are drafted for your approval in the staging sheet.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.gray300 : AppColors.gray700,
-                  height: 1.35,
-                ),
+            ),
+          ),
+          if (smsService.isSlmDownloaded)
+            _settingsRow(
+              icon: Icons.memory_outlined,
+              title: 'Use offline SLM for SMS',
+              subtitle: 'Classifies complex messages and maps them to accounts & categories',
+              trailing: Switch.adaptive(
+                key: const Key('sms_use_slm_switch'),
+                value: smsService.useSlm,
+                activeTrackColor: _accent(isDark),
+                onChanged: smsService.setUseSlm,
               ),
-              if (smsService.isSlmDownloaded) ...[
-                const SizedBox(height: AppSpacing.md),
-                const Divider(height: 1),
-                const SizedBox(height: AppSpacing.sm),
+              isDark: isDark,
+            ),
+          _groupBlock(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Row(
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 16,
-                                color: AppColors.emerald600,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Use Offline SLM for SMS',
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark
-                                      ? AppColors.darkText
-                                      : AppColors.gray900,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
                           Text(
-                            'Intelligently classifies complex messages and maps to accounts & categories',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: isDark
-                                  ? AppColors.gray400
-                                  : AppColors.gray600,
+                            'Unreviewed SMS drafts',
+                            style: AppTypography.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: _textPrimary(isDark),
+                            ),
+                          ),
+                          Text(
+                            '$pendingCount message${pendingCount == 1 ? '' : 's'} waiting for review',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: _textSecondary(isDark),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Switch.adaptive(
-                      key: const Key('sms_use_slm_switch'),
-                      value: smsService.useSlm,
-                      activeTrackColor: AppColors.emerald700,
-                      onChanged: smsService.setUseSlm,
+                    const SizedBox(width: AppSpacing.sm),
+                    Tooltip(
+                      message: smsService.isSlmDownloaded
+                          ? 'Scan SMS messages using on-device SLM AI'
+                          : 'Scan SMS messages (download the offline AI model to improve accuracy & categorization)',
+                      child: OutlinedButton.icon(
+                        key: const Key('sms_sync_messages_button'),
+                        onPressed: (isScanning || !isEnabled)
+                            ? null
+                            : () => _showSmsScanOptionsDialog(isDark),
+                        icon: isScanning
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.sync_rounded, size: 16),
+                        label: Text(isScanning ? 'Scanning…' : 'Scan messages'),
+                      ),
                     ),
                   ],
                 ),
+                if (smsService.isSlmActive) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _statusText('SLM AI active', AppColors.success, isDark),
+                ],
               ],
-              const SizedBox(height: AppSpacing.md),
-              const Divider(height: 1),
-              const SizedBox(height: AppSpacing.md),
+            ),
+          ),
+          if (!smsService.isSlmDownloaded)
+            _groupBlock(
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            Text(
-                              'Unreviewed SMS drafts',
-                              style: AppTypography.labelMedium.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? AppColors.darkText
-                                    : AppColors.gray900,
-                              ),
-                            ),
-                            if (smsService.isSlmActive)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.emerald600.withValues(
-                                    alpha: 0.12,
-                                  ),
-                                  borderRadius: AppBorderRadius.pillBorder,
-                                  border: Border.all(
-                                    color: AppColors.emerald600.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.auto_awesome_rounded,
-                                      size: 11,
-                                      color: AppColors.emerald600,
-                                    ),
-                                    const SizedBox(width: 3),
-                                    Text(
-                                      'SLM AI Active',
-                                      style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.emerald600,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 10,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
                         Text(
-                          '$pendingCount message${pendingCount == 1 ? '' : 's'} waiting for review',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
+                          'Improve SMS handling with SLM',
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: _textPrimary(isDark),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          'Download the on-device AI model to handle complex message types, extract transactions, and map them to custom accounts and categories.',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: _textSecondary(isDark),
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Tooltip(
-                    message: smsService.isSlmDownloaded
-                        ? 'Scan SMS messages using on-device SLM AI'
-                        : 'Scan SMS messages (Hint: Download Offline AI Model to improve accuracy & categorization)',
-                    child: OutlinedButton.icon(
-                      key: const Key('sms_sync_messages_button'),
-                      onPressed: (isScanning || !isEnabled)
-                          ? null
-                          : () => _showSmsScanOptionsDialog(isDark),
-                      icon: isScanning
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.sync_rounded, size: 16),
-                      label: Text(isScanning ? 'Scanning...' : 'Scan Messages'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.info,
-                        side: const BorderSide(color: AppColors.info),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
+                  TextButton(
+                    key: const Key('sms_download_slm_hint_button'),
+                    onPressed: () {
+                      final sectionContext =
+                          _voiceModelSectionKey.currentContext;
+                      if (sectionContext != null) {
+                        Scrollable.ensureVisible(
+                          sectionContext,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                        );
+                      } else {
+                        unawaited(VoiceModelDownloadSheet.show(context));
+                      }
+                    },
+                    child: const Text('Download'),
                   ),
                 ],
               ),
-              if (!smsService.isSlmDownloaded) ...[
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.gray50,
-                    borderRadius: AppBorderRadius.smallBorder,
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald500.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: AppColors.emerald600,
-                          size: 16,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Improve SMS Handling with SLM',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? AppColors.darkText
-                                    : AppColors.gray900,
-                              ),
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              'Download the on-device AI model to handle complex message types, extract transactions, and map them to custom accounts and categories.',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: isDark
-                                    ? AppColors.gray400
-                                    : AppColors.gray600,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      TextButton(
-                        key: const Key('sms_download_slm_hint_button'),
-                        onPressed: () {
-                          final sectionContext =
-                              _voiceModelSectionKey.currentContext;
-                          if (sectionContext != null) {
-                            Scrollable.ensureVisible(
-                              sectionContext,
-                              duration: const Duration(milliseconds: 600),
-                              curve: Curves.easeInOutCubic,
-                            );
-                          } else {
-                            unawaited(VoiceModelDownloadSheet.show(context));
-                          }
-                        },
-                        style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          foregroundColor: AppColors.emerald600,
-                        ),
-                        child: const Text('Download'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
+            ),
+        ]);
       },
     );
   }
@@ -431,9 +276,10 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
       context: context,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
       ),
       builder: (bottomSheetCtx) {
+        final smsService = SmsTrackerService.instance;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -444,123 +290,45 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.gray700 : AppColors.gray300,
-                      borderRadius: AppBorderRadius.pillBorder,
-                    ),
-                  ),
-                ),
+                _sheetHandle(isDark),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Scan SMS Messages',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Text(
+                  'Scan SMS messages',
+                  style: AppTypography.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Choose a timeframe or select custom dates to detect bank transactions offline.',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: _textSecondary(isDark),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Builder(
-                  builder: (_) {
-                    final smsService = SmsTrackerService.instance;
-                    if (smsService.isSlmActive) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald500.withValues(alpha: 0.1),
-                          borderRadius: AppBorderRadius.smallBorder,
-                          border: Border.all(
-                            color: AppColors.emerald500.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 16,
-                              color: AppColors.emerald600,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: Text(
-                                'SLM Active: Enhanced extraction & auto-categorization',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: isDark
-                                      ? AppColors.emerald400
-                                      : AppColors.emerald800,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else if (!smsService.isSlmDownloaded) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkSurfaceElevated
-                              : AppColors.gray50,
-                          borderRadius: AppBorderRadius.smallBorder,
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.gray200,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.tips_and_updates_outlined,
-                              size: 16,
-                              color: AppColors.emerald600,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: Text(
-                                'Tip: Download offline SLM to improve recognition & category mapping.',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: isDark
-                                      ? AppColors.gray400
-                                      : AppColors.gray600,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
+                const SizedBox(height: AppSpacing.md),
+                if (smsService.isSlmActive) ...[
+                  _statusText(
+                    'SLM active: enhanced extraction & auto-categorization',
+                    AppColors.success,
+                    isDark,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ] else if (!smsService.isSlmDownloaded) ...[
+                  _mutedNote(
+                    'Tip: download the offline SLM to improve recognition & category mapping',
+                    isDark,
+                    icon: Icons.info_outline_rounded,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 ListTile(
-                  leading: const Icon(
-                    Icons.today_rounded,
-                    color: AppColors.info,
+                  leading: Icon(
+                    Icons.today_outlined,
+                    size: 20,
+                    color: _textSecondary(isDark),
                   ),
                   title: const Text('Today'),
                   subtitle: const Text('Scan transactions received today'),
                   dense: true,
+                  contentPadding: EdgeInsets.zero,
                   onTap: () async {
                     Navigator.pop(bottomSheetCtx);
                     final now = DateTime.now();
@@ -573,13 +341,15 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
-                    Icons.edit_calendar_rounded,
-                    color: AppColors.purple,
+                  leading: Icon(
+                    Icons.edit_calendar_outlined,
+                    size: 20,
+                    color: _textSecondary(isDark),
                   ),
-                  title: const Text('Custom Date Range...'),
+                  title: const Text('Custom date range…'),
                   subtitle: const Text('Pick start & end date'),
                   dense: true,
+                  contentPadding: EdgeInsets.zero,
                   onTap: () async {
                     Navigator.pop(bottomSheetCtx);
                     final now = DateTime.now();
@@ -630,7 +400,7 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
     );
     if (mounted) {
       if (count > 0) {
-        _showFeedback('Scanned messages: found $count new transactions!');
+        _showFeedback('Scanned messages: found $count new transactions');
       } else if (smsService.unreviewedDraftCount > 0) {
         _showFeedback(
           'Scan complete: no new transactions found (${smsService.unreviewedDraftCount} draft${smsService.unreviewedDraftCount == 1 ? '' : 's'} waiting for review).',
@@ -641,145 +411,63 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
     }
   }
 
-  // --- 4. OFFLINE VOICE AI MODEL PACK CARD ---
+  Widget _modelPackHeader(String title, String subtitle, bool isDark) {
+    return _settingsRow(
+      icon: Icons.graphic_eq_rounded,
+      title: title,
+      subtitle: subtitle,
+      isDark: isDark,
+    );
+  }
+
+  Widget _storageRow(String value, Color color, bool isDark) {
+    return _settingsRow(
+      icon: Icons.sd_storage_outlined,
+      title: 'Local storage footprint',
+      trailing: Text(
+        value,
+        key: const Key('voice_model_storage_text'),
+        style: AppTypography.bodyMedium.copyWith(
+          fontWeight: FontWeight.w500,
+          color: color,
+        ),
+      ),
+      isDark: isDark,
+    );
+  }
+
+  // --- 4. OFFLINE VOICE AI MODEL PACK ---
   Widget _buildVoiceAiModelPackCard(bool isDark) {
     final effectiveIsWeb = widget.isWeb ?? kIsWeb;
     if (effectiveIsWeb) {
-      return CustomCard(
-        key: const Key('voice_model_card'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Row
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald500.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
-                  child: const Icon(
-                    Icons.graphic_eq_rounded,
-                    color: AppColors.emerald600,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Voice AI Model Pack',
-                        style: AppTypography.titleMedium,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Web Speech API + client-side parser (0 MB download)',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  key: const Key('voice_model_status_badge'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald600.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.pillBorder,
-                    border: Border.all(
-                      color: AppColors.emerald600.withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 14,
-                        color: AppColors.emerald600,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Ready (Zero Download)',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.emerald600,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Divider(height: 1),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Local Storage Footprint',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: isDark ? AppColors.darkText : AppColors.gray900,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  '0.0 MB Footprint',
-                  key: const Key('voice_model_storage_text'),
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.emerald600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              key: const Key('web_speech_active_banner'),
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.emerald500.withValues(alpha: 0.08),
-                borderRadius: AppBorderRadius.smallBorder,
-                border: Border.all(
-                  color: AppColors.emerald500.withValues(alpha: 0.25),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.mic_none_rounded,
-                    color: AppColors.emerald600,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      'Browser-native Web Speech recognition is active. '
-                      'Speech transcription and transaction extraction run directly in your browser with zero model downloads.',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray300 : AppColors.gray700,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+      return _settingsGroup(key: const Key('voice_model_card'), isDark, [
+        _modelPackHeader(
+          'Voice AI model pack',
+          'Web Speech API + client-side parser (0 MB download)',
+          isDark,
         ),
-      );
+        _settingsRow(
+          icon: Icons.check_circle_outline_rounded,
+          title: 'Status',
+          trailing: _statusText(
+            'Ready (zero download)',
+            AppColors.success,
+            isDark,
+            key: const Key('voice_model_status_badge'),
+          ),
+          isDark: isDark,
+        ),
+        _storageRow('0.0 MB footprint', _textPrimary(isDark), isDark),
+        _groupBlock(
+          _mutedNote(
+            'Browser-native Web Speech recognition is active. '
+            'Speech transcription and transaction extraction run directly in your browser with zero model downloads.',
+            isDark,
+            icon: Icons.mic_none_rounded,
+            key: const Key('web_speech_active_banner'),
+          ),
+        ),
+      ]);
     }
 
     final modelService = ModelManagementService.instance;
@@ -790,362 +478,189 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
 
     String statusLabel;
     Color statusColor;
-    IconData statusIcon;
 
     switch (status) {
       case ModelPackStatus.installed:
-        statusLabel = 'Installed & Ready';
-        statusColor = AppColors.emerald600;
-        statusIcon = Icons.check_circle_outline_rounded;
+        statusLabel = 'Installed & ready';
+        statusColor = AppColors.success;
         break;
       case ModelPackStatus.downloading:
         statusLabel =
             'Downloading ${(modelService.progress * 100).toStringAsFixed(0)}%';
-        statusColor = Colors.blue;
-        statusIcon = Icons.downloading_rounded;
+        statusColor = _accent(isDark);
         break;
       case ModelPackStatus.verifying:
-        statusLabel = 'Verifying SHA-256...';
-        statusColor = Colors.orange;
-        statusIcon = Icons.security_rounded;
+        statusLabel = 'Verifying SHA-256…';
+        statusColor = AppColors.warning;
         break;
       case ModelPackStatus.checking:
-        statusLabel = 'Checking...';
-        statusColor = AppColors.gray500;
-        statusIcon = Icons.hourglass_top_rounded;
+        statusLabel = 'Checking…';
+        statusColor = _textMuted(isDark);
         break;
       case ModelPackStatus.error:
-        statusLabel = 'Download Error';
+        statusLabel = 'Download error';
         statusColor = AppColors.danger;
-        statusIcon = Icons.error_outline_rounded;
         break;
       case ModelPackStatus.notInstalled:
-        statusLabel = 'Not Installed';
-        statusColor = isDark ? AppColors.gray400 : AppColors.gray600;
-        statusIcon = Icons.cloud_download_outlined;
+        statusLabel = 'Not installed';
+        statusColor = _textMuted(isDark);
         break;
     }
 
     final usageMb = (_voiceModelsDiskUsage / (1024 * 1024)).toStringAsFixed(1);
 
-    return CustomCard(
-      key: const Key('voice_model_card'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Row
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
+    return _settingsGroup(key: const Key('voice_model_card'), isDark, [
+      _modelPackHeader(
+        'Voice & SMS AI model pack',
+        'On-device SmolLM2 neural model (~270 MB) for voice & bank SMS',
+        isDark,
+      ),
+      _settingsRow(
+        icon: Icons.info_outline_rounded,
+        title: 'Status',
+        trailing: _statusText(
+          statusLabel,
+          statusColor,
+          isDark,
+          key: const Key('voice_model_status_badge'),
+        ),
+        isDark: isDark,
+      ),
+      _storageRow(
+        isInstalled ? '$usageMb MB' : '0 MB (purely optional)',
+        isInstalled ? _textPrimary(isDark) : _textMuted(isDark),
+        isDark,
+      ),
+      _settingsRow(
+        icon: Icons.wifi_rounded,
+        title: 'Download over Wi-Fi only',
+        subtitle: 'Prevents downloading large model weights on cellular data',
+        trailing: Switch.adaptive(
+          key: const Key('voice_models_wifi_only_switch'),
+          value: _voiceModelsWifiOnly,
+          activeTrackColor: _accent(isDark),
+          onChanged: isDownloading
+              ? null
+              : (val) async {
+                  await DatabaseHelper.instance.setVoiceModelsWifiOnly(val);
+                  if (mounted) {
+                    setState(() {
+                      _voiceModelsWifiOnly = val;
+                    });
+                  }
+                },
+        ),
+        isDark: isDark,
+      ),
+      _groupBlock(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _mutedNote(
+              'Powers voice speech-to-draft extraction and offline bank SMS intelligence with automatic account & category mapping.',
+              isDark,
+            ),
+
+            // Progress bar & details during download / verify
+            if (isDownloading || isVerifying) ...[
+              const SizedBox(height: AppSpacing.md),
+              LinearProgressIndicator(
+                key: const Key('voice_model_download_progress_bar'),
+                value: isVerifying ? null : modelService.progress,
+                backgroundColor: _raised(isDark),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isVerifying ? AppColors.warning : _accent(isDark),
                 ),
-                child: const Icon(
-                  Icons.graphic_eq_rounded,
-                  color: AppColors.emerald600,
-                  size: 20,
-                ),
+                borderRadius: AppBorderRadius.pillBorder,
+                minHeight: 6,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Voice & SMS AI Model Pack',
-                      style: AppTypography.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'On-device SmolLM2 neural model (~270 MB) for voice & bank SMS',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      modelService.statusDetail,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _textSecondary(isDark),
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
-              ),
-              // Status Badge
-              Container(
-                key: const Key('voice_model_status_badge'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.pillBorder,
-                  border: Border.all(
-                    color: statusColor.withValues(alpha: 0.3),
-                    width: 1,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, size: 14, color: statusColor),
-                    const SizedBox(width: 4),
+                  if (isDownloading && modelService.totalBytes > 0)
                     Text(
-                      statusLabel,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11,
+                      '${(modelService.bytesDownloaded / (1024 * 1024)).toStringAsFixed(1)} / ${(modelService.totalBytes / (1024 * 1024)).toStringAsFixed(1)} MB',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _textSecondary(isDark),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
             ],
-          ),
 
-          const SizedBox(height: AppSpacing.md),
-          const Divider(height: 1),
-          const SizedBox(height: AppSpacing.md),
-
-          // Details summary: storage usage & zero-cloud guarantee
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Local Storage Footprint',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: isDark ? AppColors.darkText : AppColors.gray900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                isInstalled ? '$usageMb MB' : '0 MB (Purely optional)',
-                key: const Key('voice_model_storage_text'),
-                style: AppTypography.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isInstalled
-                      ? AppColors.emerald600
-                      : (isDark ? AppColors.gray400 : AppColors.gray600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurfaceElevated : AppColors.gray50,
-              borderRadius: AppBorderRadius.smallBorder,
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.gray200,
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 16,
-                  color: AppColors.emerald600,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    'Powers voice speech-to-draft extraction and offline bank SMS intelligence with automatic account & category mapping.',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray300 : AppColors.gray700,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // Download over Wi-Fi only switch
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Download over Wi-Fi only',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.darkText : AppColors.gray900,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Prevents downloading large model weights on cellular data',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Switch.adaptive(
-                key: const Key('voice_models_wifi_only_switch'),
-                value: _voiceModelsWifiOnly,
-                activeTrackColor: AppColors.emerald600,
-                onChanged: isDownloading
-                    ? null
-                    : (val) async {
-                        await DatabaseHelper.instance.setVoiceModelsWifiOnly(
-                          val,
-                        );
-                        if (mounted) {
-                          setState(() {
-                            _voiceModelsWifiOnly = val;
-                          });
-                        }
-                      },
-              ),
-            ],
-          ),
-
-          // Progress Bar & Details during download / verify
-          if (isDownloading || isVerifying) ...[
-            const SizedBox(height: AppSpacing.md),
-            LinearProgressIndicator(
-              key: const Key('voice_model_download_progress_bar'),
-              value: isVerifying ? null : modelService.progress,
-              backgroundColor: isDark
-                  ? AppColors.darkBorder
-                  : AppColors.gray200,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                isVerifying ? Colors.orange : AppColors.emerald600,
-              ),
-              borderRadius: AppBorderRadius.smallBorder,
-              minHeight: 6,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    modelService.statusDetail,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      fontSize: 11,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (isDownloading && modelService.totalBytes > 0)
-                  Text(
-                    '${(modelService.bytesDownloaded / (1024 * 1024)).toStringAsFixed(1)} / ${(modelService.totalBytes / (1024 * 1024)).toStringAsFixed(1)} MB',
-                    style: AppTypography.labelSmall.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      fontSize: 11,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-
-          // Error Message if any
-          if (modelService.errorMessage != null && !isDownloading) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              key: const Key('voice_model_error_banner'),
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.1),
-                borderRadius: AppBorderRadius.smallBorder,
-                border: Border.all(
-                  color: AppColors.danger.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
+            // Error message if any
+            if (modelService.errorMessage != null && !isDownloading) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                key: const Key('voice_model_error_banner'),
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(
-                    Icons.warning_amber_rounded,
+                    Icons.error_outline_rounded,
                     color: AppColors.danger,
-                    size: 18,
+                    size: 16,
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       modelService.errorMessage!,
-                      style: AppTypography.labelSmall.copyWith(
+                      style: AppTypography.bodySmall.copyWith(
                         color: AppColors.danger,
-                        fontSize: 11,
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+            ],
 
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
 
-          // Actions
-          if (isDownloading || isVerifying) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
+            // Actions
+            if (isDownloading || isVerifying)
+              OutlinedButton.icon(
                 key: const Key('voice_model_cancel_button'),
                 onPressed: modelService.cancelDownload,
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text('Cancel Download'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
-                  side: const BorderSide(color: AppColors.danger),
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
-                ),
-              ),
-            ),
-          ] else if (isInstalled) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
+                label: const Text('Cancel download'),
+              )
+            else if (isInstalled)
+              OutlinedButton.icon(
                 key: const Key('voice_model_delete_button'),
                 onPressed: () => _handleDeleteModels(context, isDark),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('Delete Models to Reclaim Space'),
+                label: const Text('Delete models to reclaim space'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
-                  side: BorderSide(
-                    color: AppColors.danger.withValues(alpha: 0.5),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
                 ),
-              ),
-            ),
-          ] else ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
+              )
+            else
+              ElevatedButton.icon(
                 key: const Key('voice_model_download_button'),
                 onPressed: () => _handleDownloadModels(context),
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('Download Model Pack (~270 MB)'),
+                label: const Text('Download model pack (~270 MB)'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald700,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
+                  backgroundColor: _accent(isDark),
+                  foregroundColor: isDark
+                      ? AppColors.emerald900
+                      : AppColors.white,
                 ),
               ),
-            ),
           ],
-        ],
+        ),
       ),
-    );
+    ]);
   }
 
   Future<void> _handleDownloadModels(BuildContext context) async {
@@ -1163,14 +678,18 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
           key: const Key('cellular_warning_dialog'),
           title: const Row(
             children: [
-              Icon(Icons.network_cell_rounded, color: Colors.orange, size: 22),
+              Icon(
+                Icons.network_cell_rounded,
+                color: AppColors.warning,
+                size: 20,
+              ),
               SizedBox(width: 8),
-              Expanded(child: Text('Cellular Data Warning')),
+              Expanded(child: Text('Cellular data warning')),
             ],
           ),
           content: const Text(
             'You are currently connected to a cellular mobile network. '
-            'Downloading the Voice AI Model Pack will use approximately 270 MB of mobile data.\n\n'
+            'Downloading the voice AI model pack will use approximately 270 MB of mobile data.\n\n'
             'Do you want to proceed over cellular data?',
           ),
           actions: [
@@ -1183,10 +702,10 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
               key: const Key('cellular_warning_proceed_button'),
               onPressed: () => Navigator.pop(ctx, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange.shade800,
+                backgroundColor: AppColors.warning,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Download Anyway'),
+              child: const Text('Download anyway'),
             ),
           ],
         ),
@@ -1203,7 +722,7 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
     );
 
     if (success && mounted) {
-      _showFeedback('Voice AI Model Pack installed successfully!');
+      _showFeedback('Voice AI model pack installed successfully');
       unawaited(_refreshModelDiskUsage());
     }
   }
@@ -1218,10 +737,10 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
             Icon(
               Icons.delete_outline_rounded,
               color: AppColors.danger,
-              size: 22,
+              size: 20,
             ),
             SizedBox(width: 8),
-            Expanded(child: Text('Delete Voice AI Models?')),
+            Expanded(child: Text('Delete voice AI models?')),
           ],
         ),
         content: const Text(
@@ -1241,7 +760,7 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete Models'),
+            child: const Text('Delete models'),
           ),
         ],
       ),
@@ -1250,7 +769,7 @@ class _VoiceAiSettingsSectionState extends State<VoiceAiSettingsSection>
     if (confirm == true) {
       await ModelManagementService.instance.deleteModels();
       if (mounted) {
-        _showFeedback('Voice AI Models deleted to free disk space.');
+        _showFeedback('Voice AI models deleted to free disk space');
         unawaited(_refreshModelDiskUsage());
       }
     }

@@ -188,13 +188,6 @@ void main() {
         find.descendant(of: goalsAction, matching: find.text('Goals')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: goalsAction,
-          matching: find.byIcon(Icons.savings_rounded),
-        ),
-        findsOneWidget,
-      );
 
       final budgetsAction = find.byKey(
         const Key('dashboard_add_budget_action'),
@@ -295,7 +288,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Total Recommended Monthly Contribution'),
+          find.text('Total recommended monthly contribution'),
           findsOneWidget,
         );
         expect(
@@ -335,7 +328,7 @@ void main() {
         await pumpUntilLoaded(tester);
 
         // A credit on one card must not offset another card's debt.
-        expect(find.text('Card Liabilities (Money Owed)'), findsOneWidget);
+        expect(find.text('Card liabilities (money owed)'), findsOneWidget);
         expect(find.text('₹700'), findsNothing);
         expect(find.text('Backed: ₹0'), findsOneWidget);
 

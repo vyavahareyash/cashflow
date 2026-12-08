@@ -188,13 +188,13 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Staged Transactions'), findsOneWidget);
+          expect(find.text('Staged transactions'), findsOneWidget);
           expect(find.text('Dinner at Subway'), findsOneWidget);
           expect(find.text('₹45'), findsOneWidget);
           expect(find.text('Chase Checking'), findsOneWidget);
           expect(find.text('Food & Dining'), findsOneWidget);
           expect(find.text('2026-09-22'), findsOneWidget);
-          expect(find.text('Approve All (1)'), findsOneWidget);
+          expect(find.text('Approve all (1)'), findsOneWidget);
         },
       );
 
@@ -228,10 +228,10 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.text('Default Account Inferred: Review Account'),
+            find.text('Default account inferred: review account'),
             findsOneWidget,
           );
-          expect(find.text('Unassigned Category: Tap to Pick'), findsOneWidget);
+          expect(find.text('Unassigned category: tap to pick'), findsOneWidget);
           expect(
             find.text(
               'Some entries have missing or inferred fields. Tap tiles to adjust.',
@@ -273,7 +273,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Dialog opens
-          expect(find.text('Edit Amount'), findsOneWidget);
+          expect(find.text('Edit amount'), findsOneWidget);
           final textField = find.byType(TextField);
           expect(textField, findsOneWidget);
 
@@ -315,7 +315,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.text('Default Account Inferred: Review Account'),
+            find.text('Default account inferred: review account'),
             findsOneWidget,
           );
 
@@ -324,7 +324,7 @@ void main() {
           await tester.pumpAndSettle();
 
           // Modal bottom sheet with accounts appears
-          expect(find.text('Select Account'), findsOneWidget);
+          expect(find.text('Select account'), findsOneWidget);
           expect(find.text('Cash Wallet'), findsOneWidget);
 
           // Pick Cash Wallet
@@ -334,7 +334,7 @@ void main() {
           // Chip updated, warning cleared
           expect(find.text('Cash Wallet'), findsOneWidget);
           expect(
-            find.text('Default Account Inferred: Review Account'),
+            find.text('Default account inferred: review account'),
             findsNothing,
           );
         },
@@ -368,11 +368,11 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Select Category'), findsOneWidget);
-          expect(find.text('Unassigned Category: Tap to Pick'), findsOneWidget);
+          expect(find.text('Select category'), findsOneWidget);
+          expect(find.text('Unassigned category: tap to pick'), findsOneWidget);
 
           // Tap Category chip
-          await tester.tap(find.text('Select Category'));
+          await tester.tap(find.text('Select category'));
           await tester.pumpAndSettle();
 
           expect(find.text('Groceries'), findsOneWidget);
@@ -382,7 +382,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(find.text('Groceries'), findsOneWidget);
-          expect(find.text('Unassigned Category: Tap to Pick'), findsNothing);
+          expect(find.text('Unassigned category: tap to pick'), findsNothing);
         },
       );
 
@@ -435,7 +435,7 @@ void main() {
         // First card dismissed, second card remains
         expect(find.text('Duplicate sandwich order'), findsNothing);
         expect(find.text('Legitimate grocery receipt'), findsOneWidget);
-        expect(find.text('(1)'), findsOneWidget);
+        expect(find.text('· 1'), findsOneWidget);
       });
 
       testWidgets(
@@ -511,7 +511,7 @@ void main() {
           expect(find.text('₹450'), findsNothing);
 
           // Toggle privacy off via staging header icon
-          await tester.tap(find.byTooltip('Show Amounts'));
+          await tester.tap(find.byTooltip('Show amounts'));
           await tester.pumpAndSettle();
 
           // Unmasked amount
@@ -572,7 +572,7 @@ void main() {
           );
 
           // Discard all drafts
-          await tester.tap(find.text('Discard All'));
+          await tester.tap(find.text('Discard all'));
           await tester.pumpAndSettle();
 
           // Modal closed
@@ -622,7 +622,7 @@ void main() {
           );
 
           // Verify standard Quick Actions are present
-          expect(find.text('Log Transaction'), findsOneWidget);
+          expect(find.text('Log transaction'), findsOneWidget);
           expect(find.text('Goals'), findsOneWidget);
           expect(find.text('Budgets'), findsOneWidget);
         },
@@ -668,11 +668,11 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Approve Valid (1)'), findsOneWidget);
-          expect(find.text('Approve All (2)'), findsOneWidget);
+          expect(find.text('Approve valid (1)'), findsOneWidget);
+          expect(find.text('Approve all (2)'), findsOneWidget);
 
           // Tap Approve Valid
-          await tester.tap(find.text('Approve Valid (1)'));
+          await tester.tap(find.text('Approve valid (1)'));
           await tester.pumpAndSettle();
 
           // Valid entry was committed
@@ -728,7 +728,7 @@ void main() {
 
           // Model download guard sheet is displayed
           expect(find.byType(VoiceModelDownloadSheet), findsOneWidget);
-          expect(find.text('Offline AI Models Required'), findsOneWidget);
+          expect(find.text('Offline AI models required'), findsOneWidget);
         },
       );
 
@@ -827,7 +827,7 @@ void main() {
             }
           }
           expect(find.byType(VoiceRecordingModal), findsOneWidget);
-          expect(find.text('Voice Transaction Journaling'), findsOneWidget);
+          expect(find.text('Voice transaction journaling'), findsOneWidget);
           expect(
             find.byKey(const Key('voice_recording_cancel_button')),
             findsOneWidget,
@@ -883,7 +883,7 @@ void main() {
             findsOneWidget,
           );
           expect(
-            find.textContaining('Downloading AI Model Pack (45%)'),
+            find.textContaining('Downloading AI model pack · 45%'),
             findsOneWidget,
           );
         },

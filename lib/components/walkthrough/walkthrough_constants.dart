@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cashflow/theme/theme_constants.dart';
 
 /// Represents a single educational slide in the concept deck.
 class WalkthroughConcept {
@@ -8,7 +7,6 @@ class WalkthroughConcept {
   final String description;
   final String? formula;
   final IconData icon;
-  final Color iconColor;
   final List<String> bulletPoints;
 
   const WalkthroughConcept({
@@ -17,7 +15,6 @@ class WalkthroughConcept {
     required this.description,
     this.formula,
     required this.icon,
-    required this.iconColor,
     required this.bulletPoints,
   });
 }
@@ -25,12 +22,11 @@ class WalkthroughConcept {
 /// The 5 core architectural and financial concepts of Cashflow.
 const List<WalkthroughConcept> kWalkthroughConcepts = [
   WalkthroughConcept(
-    title: '100% Offline & Private',
-    tag: 'OFFLINE-FIRST PRIVACY',
+    title: '100% offline & private',
+    tag: 'Offline-first privacy',
     description: 'Your financial data never leaves your device. Cashflow has zero cloud servers, zero trackers, and zero network dependencies.',
-    formula: 'Zero Cloud Sync • Local SQLite Storage',
+    formula: 'Zero cloud sync · local SQLite storage',
     icon: Icons.shield_outlined,
-    iconColor: AppColors.emerald500,
     bulletPoints: [
       'Complete local ownership of your records',
       'Encrypted on-device SQLite database',
@@ -38,12 +34,11 @@ const List<WalkthroughConcept> kWalkthroughConcepts = [
     ],
   ),
   WalkthroughConcept(
-    title: 'Safe-to-Spend Usable Balance',
-    tag: 'TRULY DISPOSABLE CASH',
+    title: 'Safe-to-spend usable balance',
+    tag: 'Truly disposable cash',
     description: 'Never accidentally spend money earmarked for savings. Cashflow isolates your actual disposable cash from locked goal funds.',
-    formula: 'Safe-to-Spend = Physical Balance − Goal Locks',
+    formula: 'Safe-to-spend = physical balance − goal locks',
     icon: Icons.account_balance_wallet_outlined,
-    iconColor: AppColors.emerald600,
     bulletPoints: [
       'Separates true spending cash from bank totals',
       'Guarantees your savings remain untouched',
@@ -51,25 +46,23 @@ const List<WalkthroughConcept> kWalkthroughConcepts = [
     ],
   ),
   WalkthroughConcept(
-    title: 'Virtual Goal Locks',
-    tag: 'VIRTUAL SINKING FUNDS',
+    title: 'Virtual goal locks',
+    tag: 'Virtual sinking funds',
     description: 'Reserve funds inside your existing bank accounts for specific goals without opening new accounts or transferring between banks.',
-    formula: 'Earmark Funds Within Any Account',
+    formula: 'Earmark funds within any account',
     icon: Icons.lock_outline_rounded,
-    iconColor: AppColors.warning,
     bulletPoints: [
       'Virtual envelope reservations within accounts',
       'Lock funds with one tap to protect goals',
-      'Release or execute goal purchases seamlessly',
+      'Release funds or execute goal purchases',
     ],
   ),
   WalkthroughConcept(
-    title: 'Payday Cycle & Daily Burn',
-    tag: 'SALARY-ANCHORED PACING',
+    title: 'Payday cycle & daily burn',
+    tag: 'Salary-anchored pacing',
     description: 'Budget along your real income rhythm. Anchor your monthly spending period to your actual payday rather than calendar month boundaries.',
-    formula: 'Daily Burn Pace = Allowable / Actual Spend Rate',
+    formula: 'Daily burn pace = allowable / actual spend rate',
     icon: Icons.calendar_month_outlined,
-    iconColor: AppColors.info,
     bulletPoints: [
       'Configure your monthly salary day in Settings',
       'Real-time daily burn pace alerts you when rushing',
@@ -77,15 +70,14 @@ const List<WalkthroughConcept> kWalkthroughConcepts = [
     ],
   ),
   WalkthroughConcept(
-    title: 'Private Voice Journaling',
-    tag: 'ON-DEVICE AI LOGGING',
+    title: 'Private voice journaling',
+    tag: 'On-device AI logging',
     description: 'Speak naturally to log expenses in seconds. On-device Whisper and local SLM models parse spoken sentences into draft transactions with zero server calls.',
-    formula: 'Spoken Voice → Local SLM → Draft Transaction',
+    formula: 'Spoken voice → local SLM → draft transaction',
     icon: Icons.mic_none_rounded,
-    iconColor: AppColors.purple,
     bulletPoints: [
       '100% on-device speech-to-text & parsing',
-      'Smart account, category & amount recognition',
+      'Account, category & amount recognition',
       'Review and edit drafts before anything is saved',
     ],
   ),
@@ -123,36 +115,36 @@ class SpotlightStep {
 const List<SpotlightStep> kSpotlightSteps = [
   SpotlightStep(
     targetId: SpotlightTargetId.balanceCard,
-    title: 'Safe-to-Spend Balance Card',
-    description: 'This is your real disposable cash after deducting all active goal locks. It shows your Physical Cash minus Locked Allocations.',
+    title: 'Safe-to-spend balance card',
+    description: 'This is your real disposable cash after deducting all active goal locks. It shows your physical cash minus locked allocations.',
     tabIndex: 0,
     badgeText: 'Dashboard',
   ),
   SpotlightStep(
     targetId: SpotlightTargetId.privacyToggle,
-    title: 'Privacy Mode Toggle',
+    title: 'Privacy mode toggle',
     description: 'Tap this eye icon anytime to mask your balances and transaction amounts with bullet points when you are in public.',
     tabIndex: 0,
     badgeText: 'Privacy',
   ),
   SpotlightStep(
     targetId: SpotlightTargetId.voiceFab,
-    title: 'AI Voice Journaling & Quick Add',
+    title: 'AI voice journaling & quick add',
     description: 'Tap the center microphone button to speak your expenses naturally. Cashflow transcribes and drafts transactions 100% offline.',
     tabIndex: 0,
-    badgeText: 'Quick Entry',
+    badgeText: 'Quick entry',
   ),
   SpotlightStep(
     targetId: SpotlightTargetId.goalsTab,
-    title: 'Sinking Funds & Goal Locks',
+    title: 'Sinking funds & goal locks',
     description: 'Goals let you earmark savings for emergency funds, vacations, or gadgets directly inside your existing bank accounts.',
     tabIndex: 3,
     subTabIndex: 2,
-    badgeText: 'Sinking Funds',
+    badgeText: 'Sinking funds',
   ),
   SpotlightStep(
     targetId: SpotlightTargetId.accountsTab,
-    title: 'Accounts & Physical Cash',
+    title: 'Accounts & physical cash',
     description: 'Track balances across your bank accounts, cash wallets, and credit cards. Your total physical cash aggregates right here.',
     tabIndex: 3,
     subTabIndex: 0,

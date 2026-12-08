@@ -10,6 +10,7 @@ import '../models/credit_card_model.dart';
 import '../models/locked_allocation_model.dart';
 import '../theme/theme_constants.dart';
 import '../components/custom_card.dart';
+import '../components/ledger_marks.dart';
 import '../components/custom_input.dart';
 import '../components/custom_button.dart';
 import '../components/pay_cc_bill_modal.dart';
@@ -192,9 +193,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   borderRadius: AppBorderRadius.xlargeBorder,
                 ),
                 title: Text(
-                  'Add New Account',
+                  'Add new account',
                   style: AppTypography.titleLarge.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 content: SingleChildScrollView(
@@ -206,7 +207,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       children: [
                         CustomInputField(
                           controller: nameController,
-                          label: isCC ? 'Card Name' : 'Account Name',
+                          label: isCC ? 'Card name' : 'Account name',
                           hint: isCC
                               ? 'e.g. HDFC Regalia, ICICI Amazon Pay'
                               : 'e.g. HDFC Bank, Cash Wallet, Salary A/C',
@@ -223,7 +224,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AppChoicePickerField<String>(
-                              label: 'Account Type',
+                              label: 'Account type',
                               initialValue: selectedType,
                               items: const [
                                 AppChoiceItem(
@@ -248,7 +249,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                                 ),
                                 AppChoiceItem(
                                   value: 'Credit Card',
-                                  label: 'Credit Card',
+                                  label: 'Credit card',
                                   icon: Icons.credit_card_rounded,
                                 ),
                               ],
@@ -264,8 +265,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         CustomInputField(
                           controller: balanceController,
                           label: isCC
-                              ? 'Current Outstanding (Owed)'
-                              : 'Current Physical Balance',
+                              ? 'Current outstanding (owed)'
+                              : 'Current physical balance',
                           hint: '0.00',
                           prefixText: '₹ ',
                           keyboardType: const TextInputType.numberWithOptions(
@@ -284,7 +285,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         const SizedBox(height: AppSpacing.md),
                         CustomInputField(
                           controller: suffixController,
-                          label: 'Account/Card Last 4 Digits (Optional)',
+                          label: 'Account or card last 4 digits (optional)',
                           hint: 'e.g. 1234 (for bank SMS auto-matching)',
                           prefixIcon: Icons.pin_rounded,
                           keyboardType: TextInputType.number,
@@ -293,7 +294,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           const SizedBox(height: AppSpacing.md),
                           CustomInputField(
                             controller: creditLimitController,
-                            label: 'Total Credit Limit',
+                            label: 'Total credit limit',
                             hint: 'e.g. 100000',
                             prefixText: '₹ ',
                             keyboardType: const TextInputType.numberWithOptions(
@@ -316,7 +317,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               Expanded(
                                 child: CustomInputField(
                                   controller: statementDayController,
-                                  label: 'Statement Day',
+                                  label: 'Statement day',
                                   hint: '1 - 31',
                                   keyboardType: TextInputType.number,
                                   validator: (value) {
@@ -332,7 +333,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               Expanded(
                                 child: CustomInputField(
                                   controller: dueDayController,
-                                  label: 'Due Day',
+                                  label: 'Due day',
                                   hint: '1 - 31',
                                   keyboardType: TextInputType.number,
                                   validator: (value) {
@@ -347,8 +348,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                             ],
                           ),
                           if (bankAccounts.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.md),
                             AppChoicePickerField<int>(
-                              label: 'Default Account to Lock Funds',
+                              label: 'Default account to lock funds',
                               initialValue: defaultLockAccountId,
                               items: bankAccounts
                                   .map(
@@ -376,12 +378,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
                                 'Locks matching funds in the linked bank account to ensure bill is 100% cash-backed.',
                                 style: AppTypography.labelSmall.copyWith(
                                   color: isDark
-                                      ? AppColors.gray400
+                                      ? AppColors.darkTextSecondary
                                       : AppColors.gray600,
                                 ),
                               ),
                               value: autoLock,
-                              activeThumbColor: AppColors.purple,
                               onChanged: (val) =>
                                   setStateDialog(() => autoLock = val),
                             ),
@@ -397,7 +398,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     child: const Text('Cancel'),
                   ),
                   CustomButton(
-                    label: 'Save Account',
+                    label: 'Save account',
                     width: 130,
                     onPressed: () async {
                       if (formKey.currentState!.validate()) {
@@ -474,16 +475,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
         .where((a) => a.id != sourceAccount.id && !a.isCreditCard)
         .toList();
     if (otherAccounts.isEmpty) return;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     unawaited(
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
         builder: (sheetCtx) => TransferFundsModal(
           sourceAccount: sourceAccount,
           destinationAccounts: otherAccounts,
@@ -535,14 +531,14 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final creditAccounts = _accounts.where((a) => a.isCreditCard).toList();
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: Text(
                 _selectedTab == 1
-                    ? 'Monthly Budgets'
+                    ? 'Monthly budgets'
                     : _selectedTab == 2
-                    ? 'Sinking Funds'
-                    : 'My Accounts',
+                    ? 'Sinking funds'
+                    : 'Accounts',
               ),
             )
           : null,
@@ -573,17 +569,17 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     ButtonSegment<int>(
                       value: 0,
                       label: Text('Accounts', maxLines: 1, softWrap: false),
-                      icon: Icon(Icons.account_balance_rounded, size: 18),
+                      icon: Icon(Icons.account_balance_outlined, size: 18),
                     ),
                     ButtonSegment<int>(
                       value: 1,
                       label: Text('Budgets', maxLines: 1, softWrap: false),
-                      icon: Icon(Icons.pie_chart_rounded, size: 18),
+                      icon: Icon(Icons.pie_chart_outline_rounded, size: 18),
                     ),
                     ButtonSegment<int>(
                       value: 2,
                       label: Text('Goals', maxLines: 1, softWrap: false),
-                      icon: Icon(Icons.savings_rounded, size: 18),
+                      icon: Icon(Icons.savings_outlined, size: 18),
                     ),
                   ],
                   selected: {_selectedTab},
@@ -649,15 +645,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
           AppSpacing.lg,
           AppSpacing.md,
           AppSpacing.lg,
-          120,
+          AppSpacing.xxxl,
         ),
         children: [
           // 1. TOP SUMMARY CARD
           _buildHeaderCard(isDark, availableLiquidity),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.xxxl),
 
           if (_accounts.isEmpty)
             CustomCard(
+              shadow: isDark ? null : AppShadows.subtle,
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
@@ -665,14 +662,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     children: [
                       Icon(
                         Icons.account_balance_outlined,
-                        size: 48,
-                        color: isDark ? AppColors.gray600 : AppColors.gray400,
+                        size: 32,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray500,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         'No accounts added yet',
                         style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -680,7 +679,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         'Add your physical bank accounts, cash wallets, or credit cards below.',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
+                          color: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.gray600,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -688,11 +689,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         key: const Key('accounts_empty_add_pill_btn'),
                         onPressed: _showAddAccountDialog,
                         icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Add Account'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.emerald700,
-                          foregroundColor: Colors.white,
-                        ),
+                        label: const Text('Add account'),
                       ),
                     ],
                   ),
@@ -708,15 +705,17 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bank & Cash Accounts',
+                      'Bank & cash accounts',
                       style: AppTypography.titleLarge.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
-                      '${physicalAccounts.length} Total',
+                      '${physicalAccounts.length} total',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600,
                       ),
                     ),
                   ],
@@ -725,20 +724,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   key: const Key('accounts_add_pill_btn'),
                   onPressed: _showAddAccountDialog,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text(
-                    'Add Account',
-                    style: AppTypography.labelMedium,
-                  ),
+                  label: const Text('Add account'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.emerald700,
-                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 36),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      horizontal: AppSpacing.md,
                     ),
                   ),
                 ),
@@ -748,13 +738,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
             if (physicalAccounts.isEmpty)
               CustomCard(
+                shadow: isDark ? null : AppShadows.subtle,
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Text(
-                      'No bank or cash accounts added yet.',
+                      'No bank or cash accounts added yet',
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600,
                       ),
                     ),
                   ),
@@ -786,22 +779,24 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 ),
               ),
 
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.xxxl - AppSpacing.md),
 
             // 3. CREDIT CARDS SECTION
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Credit Cards',
+                  'Credit cards',
                   style: AppTypography.titleLarge.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 Text(
-                  '${creditAccounts.length} Total',
+                  '${creditAccounts.length} total',
                   style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.gray600,
                   ),
                 ),
               ],
@@ -810,13 +805,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
             if (creditAccounts.isEmpty)
               CustomCard(
+                shadow: isDark ? null : AppShadows.subtle,
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Text(
-                      'No credit cards added. Tap Add Account to add a card.',
+                      'No credit cards yet. Use Add account to add one.',
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600,
                       ),
                     ),
                   ),
@@ -865,132 +863,128 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 );
               }),
           ],
-
-          const SizedBox(height: AppSpacing.huge),
         ],
       ),
     );
   }
 
   Widget _buildHeaderCard(bool isDark, double availableLiquidity) {
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
+
+    Widget figure(
+      String label,
+      String value, {
+      Color? color,
+      bool end = false,
+    }) {
+      return Column(
+        crossAxisAlignment: end
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(color: secondary),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            value,
+            style: AppTypography.titleMedium.copyWith(
+              fontWeight: FontWeight.w500,
+              color: color ?? text,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Container(
       key: WalkthroughKeys.accountsSummaryKey,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.white,
-        borderRadius: AppBorderRadius.xlargeBorder,
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.gray200,
-          width: 1,
-        ),
-        boxShadow: isDark ? [] : [AppShadows.level1],
+        borderRadius: AppBorderRadius.largeBorder,
+        border: Border.all(color: hairline),
+        boxShadow: isDark ? null : const [AppShadows.subtle],
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Total Physical Wealth',
-            style: AppTypography.labelMedium.copyWith(
-              color: isDark ? AppColors.gray400 : AppColors.gray600,
-              fontWeight: FontWeight.w600,
+            'Total physical wealth',
+            style: AppTypography.bodyMedium.copyWith(color: secondary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppFormatters.currency(_totalPhysical),
+              style: AppTypography.displayLarge.copyWith(
+                fontWeight: FontWeight.w500,
+                color: text,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            AppFormatters.currency(_totalPhysical),
-            style: AppTypography.displayLarge.copyWith(
-              fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.darkText : AppColors.gray900,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const Divider(),
-          const SizedBox(height: AppSpacing.sm),
+          const DoubleRule(width: 40, color: AppColors.emerald600),
+          const SizedBox(height: AppSpacing.xl),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  figure(
                     _totalCardLocked > 0
-                        ? 'Total Locked Funds'
-                        : 'Locked in Sinking Funds',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                    ),
-                  ),
-                  Text(
+                        ? 'Total locked funds'
+                        : 'Locked in sinking funds',
                     AppFormatters.currency(_totalLocked),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.warning,
-                    ),
                   ),
                   if (_totalCardLocked > 0)
                     Text(
-                      '${AppFormatters.currency(_totalGoalLocked)} goals • ${AppFormatters.currency(_totalCardLocked)} cards',
+                      '${AppFormatters.currency(_totalGoalLocked)} goals · ${AppFormatters.currency(_totalCardLocked)} cards',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                        fontSize: 10,
+                        color: secondary,
                       ),
                     ),
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Available Liquidity',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                    ),
-                  ),
-                  Text(
-                    AppFormatters.currency(availableLiquidity),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.emerald600,
-                    ),
-                  ),
-                ],
+              figure(
+                'Available liquidity',
+                AppFormatters.currency(availableLiquidity),
+                color: isDark ? AppColors.emerald400 : AppColors.emerald700,
+                end: true,
               ),
             ],
           ),
           if (_totalCreditOutstanding > 0) ...[
-            const SizedBox(height: AppSpacing.sm),
-            const Divider(),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.lg),
+            Divider(height: 1, color: hairline),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.credit_card_rounded,
-                      size: 16,
-                      color: AppColors.danger,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      'Card Liabilities (Money Owed)',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
+                Flexible(
+                  child: Text(
+                    'Card liabilities (money owed)',
+                    style: AppTypography.labelSmall.copyWith(color: secondary),
+                  ),
                 ),
                 Text(
                   AppFormatters.currency(_totalCreditOutstanding),
                   style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.danger,
+                    fontWeight: FontWeight.w500,
+                    color: text,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            // Ratio / Split Progress Bar
+            const SizedBox(height: AppSpacing.sm),
+            // Backed share fills the track; the unfilled remainder is unbacked.
             ClipRRect(
               borderRadius: AppBorderRadius.pillBorder,
               child: SizedBox(
@@ -1000,76 +994,63 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     if (_totalCreditBacked > 0)
                       Expanded(
                         flex: (_totalCreditBacked * 1000).toInt(),
-                        child: Container(color: AppColors.emerald600),
+                        child: Container(
+                          color: isDark
+                              ? AppColors.emerald400
+                              : AppColors.emerald700,
+                        ),
                       ),
                     if (_totalCreditUnbacked > 0)
                       Expanded(
                         flex: (_totalCreditUnbacked * 1000).toInt(),
                         child: Container(
                           color: isDark
-                              ? AppColors.warning.withValues(alpha: 0.85)
-                              : AppColors.warning,
+                              ? AppColors.darkSurfaceElevated
+                              : AppColors.gray100,
                         ),
                       ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            // Backed & Unbacked Breakdown
+            const SizedBox(height: AppSpacing.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Backed
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.lock_rounded,
-                      size: 13,
-                      color: AppColors.emerald600,
-                    ),
-                    const SizedBox(width: 4),
                     Text(
                       'Backed: ${AppFormatters.currency(_totalCreditBacked)}',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.emerald600,
-                        fontWeight: FontWeight.w600,
+                        color: text,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
                       ' (${((_totalCreditBacked / _totalCreditOutstanding) * 100).round()}%)',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: secondary,
                       ),
                     ),
                   ],
                 ),
-                // Unbacked
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.lock_open_rounded,
-                      size: 13,
-                      color: _totalCreditUnbacked > 0
-                          ? AppColors.warning
-                          : (isDark ? AppColors.gray500 : AppColors.gray400),
-                    ),
-                    const SizedBox(width: 4),
                     Text(
                       'Unbacked: ${AppFormatters.currency(_totalCreditUnbacked)}',
                       style: AppTypography.labelSmall.copyWith(
                         color: _totalCreditUnbacked > 0
                             ? AppColors.warning
-                            : (isDark ? AppColors.gray400 : AppColors.gray600),
-                        fontWeight: FontWeight.w600,
+                            : secondary,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
                       ' (${((_totalCreditUnbacked / _totalCreditOutstanding) * 100).round()}%)',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: secondary,
                       ),
                     ),
                   ],
@@ -1171,6 +1152,8 @@ class _AccountCardState extends State<AccountCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final raised = isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
     final acc = widget.account;
     final isBank = acc.type == 'Bank';
     final aggregatedLocks = AccountCard.aggregateLocks(widget.locks);
@@ -1185,22 +1168,25 @@ class _AccountCardState extends State<AccountCard> {
 
     return CustomCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      shadow: isDark ? null : AppShadows.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: (isBank ? AppColors.info : AppColors.emerald600)
-                      .withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
+                  color: raised,
+                  shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isBank ? Icons.account_balance_rounded : Icons.wallet_rounded,
-                  color: isBank ? AppColors.info : AppColors.emerald600,
-                  size: 22,
+                  isBank
+                      ? Icons.account_balance_outlined
+                      : Icons.wallet_outlined,
+                  color: secondary,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -1211,7 +1197,7 @@ class _AccountCardState extends State<AccountCard> {
                     Text(
                       acc.name,
                       style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1219,7 +1205,7 @@ class _AccountCardState extends State<AccountCard> {
                     Text(
                       acc.type,
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: secondary,
                       ),
                     ),
                   ],
@@ -1231,7 +1217,7 @@ class _AccountCardState extends State<AccountCard> {
                   Text(
                     AppFormatters.currency(acc.balance),
                     style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w500,
                       color: isDark ? AppColors.darkText : AppColors.gray900,
                     ),
                   ),
@@ -1241,15 +1227,15 @@ class _AccountCardState extends State<AccountCard> {
                       style: AppTypography.labelSmall.copyWith(
                         color: isDark
                             ? AppColors.emerald400
-                            : AppColors.emerald600,
-                        fontWeight: FontWeight.w600,
+                            : AppColors.emerald700,
+                        fontWeight: FontWeight.w500,
                       ),
                     )
                   else
                     Text(
                       'Balance',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: secondary,
                       ),
                     ),
                 ],
@@ -1259,14 +1245,14 @@ class _AccountCardState extends State<AccountCard> {
                   icon: Icon(
                     Icons.more_vert_rounded,
                     size: 20,
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
+                    color: secondary,
                   ),
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   constraints: const BoxConstraints(
                     minWidth: AppComponentSizes.minTouchTarget,
                     minHeight: AppComponentSizes.minTouchTarget,
                   ),
-                  tooltip: 'Account Options',
+                  tooltip: 'Account options',
                   onSelected: (action) {
                     if (action == 'transfer') widget.onTransfer?.call();
                     if (action == 'edit') widget.onEdit?.call();
@@ -1279,7 +1265,7 @@ class _AccountCardState extends State<AccountCard> {
                           children: [
                             Icon(Icons.swap_horiz_rounded, size: 18),
                             SizedBox(width: AppSpacing.sm),
-                            Text('Transfer Funds'),
+                            Text('Transfer funds'),
                           ],
                         ),
                       ),
@@ -1290,7 +1276,7 @@ class _AccountCardState extends State<AccountCard> {
                           children: [
                             Icon(Icons.edit_outlined, size: 18),
                             SizedBox(width: AppSpacing.sm),
-                            Text('Edit Account'),
+                            Text('Edit account'),
                           ],
                         ),
                       ),
@@ -1300,44 +1286,43 @@ class _AccountCardState extends State<AccountCard> {
           ),
           if (aggregatedLocks.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            const Divider(height: 12),
+            const Divider(height: AppSpacing.md),
             InkWell(
               key: Key('account_locked_funds_toggle_${acc.id ?? 0}'),
               onTap: _toggleExpanded,
               borderRadius: AppBorderRadius.smallBorder,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_outline_rounded,
                       size: 16,
-                      color: AppColors.warning,
+                      color: secondary,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Locked Funds (${aggregatedLocks.length} ${aggregatedLocks.length == 1 ? "goal" : "goals"})',
+                        'Locked funds (${aggregatedLocks.length} ${aggregatedLocks.length == 1 ? "goal" : "goals"})',
                         style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                          fontWeight: FontWeight.w600,
+                          color: secondary,
                         ),
                       ),
                     ),
                     Text(
                       AppFormatters.currency(totalLocked),
                       style: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.warning,
+                        fontWeight: FontWeight.w500,
+                        color: isDark ? AppColors.darkText : AppColors.gray900,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xs),
                     Icon(
                       _isExpanded
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,
                       size: 18,
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
+                      color: secondary,
                     ),
                   ],
                 ),
@@ -1345,30 +1330,25 @@ class _AccountCardState extends State<AccountCard> {
             ),
             AnimatedSize(
               duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
+              curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: _isExpanded
                   ? Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xs),
                       child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.gray800.withValues(alpha: 0.5)
-                              : AppColors.gray100.withValues(alpha: 0.6),
+                          color: raised,
                           borderRadius: AppBorderRadius.smallBorder,
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.gray700
-                                : AppColors.gray200,
-                            width: 1,
-                          ),
                         ),
                         child: Column(
                           children: aggregatedLocks.map((lock) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(
-                                vertical: 2.0,
+                                vertical: AppSpacing.xxs,
                               ),
                               child: Row(
                                 mainAxisAlignment:
@@ -1379,18 +1359,16 @@ class _AccountCardState extends State<AccountCard> {
                                       children: [
                                         Icon(
                                           lock.isCreditCard
-                                              ? Icons.credit_card_rounded
+                                              ? Icons.credit_card_outlined
                                               : Icons.savings_outlined,
-                                          size: 14,
-                                          color: isDark
-                                              ? AppColors.gray400
-                                              : AppColors.gray600,
+                                          size: 16,
+                                          color: secondary,
                                         ),
-                                        const SizedBox(width: 6),
+                                        const SizedBox(width: AppSpacing.sm),
                                         Expanded(
                                           child: Text(
                                             lock.isCreditCard
-                                                ? '${lock.goalName} (Card Reserve)'
+                                                ? '${lock.goalName} (card reserve)'
                                                 : lock.goalName,
                                             style: AppTypography.labelSmall,
                                             overflow: TextOverflow.ellipsis,
@@ -1403,14 +1381,13 @@ class _AccountCardState extends State<AccountCard> {
                                   Text(
                                     AppFormatters.currency(lock.amount),
                                     style: AppTypography.labelSmall.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.warning,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                   if (lock.isCreditCard &&
                                       widget.onUnlockCreditCardLock !=
                                           null) ...[
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: AppSpacing.xs),
                                     InkWell(
                                       key: Key(
                                         'btn_unlock_cc_lock_${lock.goalId}',
@@ -1420,12 +1397,14 @@ class _AccountCardState extends State<AccountCard> {
                                             lock.goalId,
                                           ),
                                       borderRadius: AppBorderRadius.smallBorder,
-                                      child: const Padding(
-                                        padding: EdgeInsets.all(2.0),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(
+                                          AppSpacing.xxs,
+                                        ),
                                         child: Icon(
                                           Icons.lock_open_rounded,
-                                          size: 15,
-                                          color: AppColors.warning,
+                                          size: 16,
+                                          color: secondary,
                                         ),
                                       ),
                                     ),
@@ -1469,98 +1448,129 @@ class CreditCardAccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+    final accent = isDark ? AppColors.emerald400 : AppColors.emerald700;
+    final scheme = Theme.of(context).colorScheme;
     final limit = creditCard?.creditLimit ?? 0.0;
     // A card overpaid past zero holds a credit, not a negative amount owed.
     final outstanding = account.balance < 0 ? 0.0 : account.balance;
     final availableCredit = (limit - outstanding).clamp(0.0, double.infinity);
     final utilization = limit > 0 ? (outstanding / limit).clamp(0.0, 1.0) : 0.0;
+    final suffix = account.accountNumberSuffix;
 
     final isFullyBacked = outstanding > 0 && lockedAmount >= outstanding;
     final isPartiallyBacked =
         outstanding > 0 && lockedAmount > 0 && !isFullyBacked;
 
+    // Backing status: one quiet line, colour only where it carries meaning.
+    final IconData statusIcon;
+    final Color statusIconColor;
+    final String statusText;
+    if (outstanding <= 0) {
+      statusIcon = Icons.check_circle_outline_rounded;
+      statusIconColor = AppColors.success;
+      statusText = 'Settled, ₹0 due';
+    } else if (isFullyBacked) {
+      statusIcon = Icons.lock_outline_rounded;
+      statusIconColor = accent;
+      statusText =
+          '${AppFormatters.currency(lockedAmount)} locked, 100% backed';
+    } else if (isPartiallyBacked) {
+      statusIcon = Icons.lock_clock_outlined;
+      statusIconColor = AppColors.warning;
+      statusText =
+          '${AppFormatters.currency(lockedAmount)} locked · ${AppFormatters.currency(math.max(0.0, outstanding - lockedAmount))} unbacked (${((lockedAmount / outstanding) * 100).toInt()}% backed)';
+    } else {
+      statusIcon = Icons.lock_open_rounded;
+      statusIconColor = muted;
+      statusText = '';
+    }
+
+    const buttonStyleSize = Size(0, 36);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: AppSpacing.sm);
+
     return CustomCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      shadow: isDark ? null : AppShadows.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.purple.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
-                child: const Icon(
-                  Icons.credit_card_rounded,
-                  color: AppColors.purple,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      account.name,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            account.name,
+                            style: AppTypography.titleMedium.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (suffix != null && suffix.isNotEmpty) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            '•• $suffix',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: muted,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.xxs),
                     if (creditCard != null)
                       Text(
                         'Due on ${creditCard!.dueDay}th • Stmt ${creditCard!.statementDay}th',
                         style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
+                          color: secondary,
                         ),
                       )
                     else
                       Text(
-                        'Credit Card',
+                        'Credit card',
                         style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
+                          color: secondary,
                         ),
                       ),
                   ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     AppFormatters.currency(outstanding),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: outstanding > 0
-                          ? AppColors.danger
-                          : (isDark ? AppColors.darkText : AppColors.gray900),
+                    style: AppTypography.titleLarge.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: text,
                     ),
                   ),
                   Text(
                     'Outstanding',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                    ),
+                    style: AppTypography.labelSmall.copyWith(color: secondary),
                   ),
                 ],
               ),
               PopupMenuButton<String>(
                 key: Key('card_options_${account.id}'),
-                icon: Icon(
-                  Icons.more_vert_rounded,
-                  size: 20,
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
-                ),
+                icon: Icon(Icons.more_vert_rounded, size: 20, color: secondary),
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 constraints: const BoxConstraints(
                   minWidth: AppComponentSizes.minTouchTarget,
                   minHeight: AppComponentSizes.minTouchTarget,
                 ),
-                tooltip: 'Card Options',
+                tooltip: 'Card options',
                 onSelected: (action) {
                   if (action == 'lock') onLock?.call();
                   if (action == 'unlock') onUnlock?.call();
@@ -1575,7 +1585,7 @@ class CreditCardAccountCard extends StatelessWidget {
                         children: [
                           Icon(Icons.lock_outline_rounded, size: 18),
                           SizedBox(width: AppSpacing.sm),
-                          Text('Lock Funds'),
+                          Text('Lock funds'),
                         ],
                       ),
                     ),
@@ -1586,7 +1596,7 @@ class CreditCardAccountCard extends StatelessWidget {
                         children: [
                           Icon(Icons.lock_open_rounded, size: 18),
                           SizedBox(width: AppSpacing.sm),
-                          Text('Unlock Funds'),
+                          Text('Unlock funds'),
                         ],
                       ),
                     ),
@@ -1597,7 +1607,7 @@ class CreditCardAccountCard extends StatelessWidget {
                         children: [
                           Icon(Icons.payment_rounded, size: 18),
                           SizedBox(width: AppSpacing.sm),
-                          Text('Pay Bill'),
+                          Text('Pay bill'),
                         ],
                       ),
                     ),
@@ -1608,7 +1618,7 @@ class CreditCardAccountCard extends StatelessWidget {
                         children: [
                           Icon(Icons.edit_outlined, size: 18),
                           SizedBox(width: AppSpacing.sm),
-                          Text('Edit Card'),
+                          Text('Edit card'),
                         ],
                       ),
                     ),
@@ -1616,7 +1626,7 @@ class CreditCardAccountCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
 
           // Utilization & Available limit
           if (limit > 0) ...[
@@ -1626,176 +1636,57 @@ class CreditCardAccountCard extends StatelessWidget {
                 value: utilization,
                 minHeight: 6,
                 backgroundColor: isDark
-                    ? AppColors.darkBorder
-                    : AppColors.gray200,
+                    ? AppColors.darkSurfaceElevated
+                    : AppColors.gray100,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  utilization > 0.8
-                      ? AppColors.danger
-                      : (utilization > 0.5
-                            ? AppColors.warning
-                            : AppColors.purple),
+                  utilization > 0.8 ? AppColors.danger : accent,
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   '${AppFormatters.currency(availableCredit)} available',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray300 : AppColors.gray700,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.labelSmall.copyWith(color: secondary),
                 ),
                 Text(
                   'Limit: ${AppFormatters.currency(limit)}',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
+                  style: AppTypography.labelSmall.copyWith(color: secondary),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
           ],
 
-          const Divider(height: 16),
-
-          // Bottom Bar: Cash-backed badge
+          // Cash-backed status
           Row(
             children: [
-              if (outstanding <= 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald600.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.smallBorder,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 14,
-                        color: AppColors.emerald600,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Settled (₹0 Due)',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.emerald600,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+              Icon(statusIcon, size: 16, color: statusIconColor),
+              const SizedBox(width: AppSpacing.sm),
+              if (statusText.isNotEmpty)
+                Flexible(
+                  child: Text(
+                    statusText,
+                    style: AppTypography.labelSmall.copyWith(color: secondary),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 )
-              else if (isFullyBacked)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald600.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.smallBorder,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.lock_rounded,
-                        size: 14,
-                        color: AppColors.emerald600,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          '${AppFormatters.currency(lockedAmount)} Locked (100% Backed)',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.emerald600,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else if (isPartiallyBacked)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.smallBorder,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.lock_clock_rounded,
-                        size: 14,
-                        color: AppColors.warning,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          '${AppFormatters.currency(lockedAmount)} Locked • ${AppFormatters.currency(math.max(0.0, outstanding - lockedAmount))} Unbacked (${((lockedAmount / outstanding) * 100).toInt()}% Backed)',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.warning,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.gray200.withValues(alpha: 0.5),
-                    borderRadius: AppBorderRadius.smallBorder,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.lock_open_rounded,
-                        size: 14,
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Unbacked',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '(${AppFormatters.currency(outstanding)})',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                        ),
-                      ),
-                    ],
-                  ),
+              else ...[
+                Text(
+                  'Unbacked',
+                  style: AppTypography.labelSmall.copyWith(color: secondary),
                 ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '(${AppFormatters.currency(outstanding)})',
+                  style: AppTypography.labelSmall.copyWith(color: muted),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
 
           // Action Buttons: Lock, Unlock, Pay Bill
           Row(
@@ -1805,75 +1696,44 @@ class CreditCardAccountCard extends StatelessWidget {
                   child: OutlinedButton.icon(
                     key: Key('btn_lock_cc_${account.id}'),
                     onPressed: onLock,
-                    icon: const Icon(Icons.lock_rounded, size: 15),
+                    icon: const Icon(Icons.lock_outline_rounded, size: 16),
                     label: const Text('Lock'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.purple,
-                      side: const BorderSide(color: AppColors.purple),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 6,
-                      ),
-                      minimumSize: const Size(0, 34),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      textStyle: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      minimumSize: buttonStyleSize,
+                      padding: buttonPadding,
                     ),
                   ),
                 ),
                 if ((onUnlock != null && lockedAmount > 0) || onPayBill != null)
-                  const SizedBox(width: AppSpacing.xs),
+                  const SizedBox(width: AppSpacing.sm),
               ],
               if (onUnlock != null && lockedAmount > 0) ...[
                 Expanded(
                   child: OutlinedButton.icon(
                     key: Key('btn_unlock_cc_${account.id}'),
                     onPressed: onUnlock,
-                    icon: const Icon(Icons.lock_open_rounded, size: 15),
+                    icon: const Icon(Icons.lock_open_rounded, size: 16),
                     label: const Text('Unlock'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.warning,
-                      side: const BorderSide(color: AppColors.warning),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 6,
-                      ),
-                      minimumSize: const Size(0, 34),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      textStyle: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      minimumSize: buttonStyleSize,
+                      padding: buttonPadding,
                     ),
                   ),
                 ),
-                if (onPayBill != null) const SizedBox(width: AppSpacing.xs),
+                if (onPayBill != null) const SizedBox(width: AppSpacing.sm),
               ],
               if (onPayBill != null)
                 Expanded(
                   child: ElevatedButton.icon(
                     key: Key('btn_pay_cc_${account.id}'),
                     onPressed: onPayBill,
-                    icon: const Icon(Icons.payment_rounded, size: 15),
-                    label: const Text('Pay Bill'),
+                    icon: const Icon(Icons.payment_rounded, size: 16),
+                    label: const Text('Pay bill'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.purple,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 6,
-                      ),
-                      minimumSize: const Size(0, 34),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      textStyle: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      backgroundColor: scheme.primary,
+                      foregroundColor: scheme.onPrimary,
+                      minimumSize: buttonStyleSize,
+                      padding: buttonPadding,
                     ),
                   ),
                 ),
@@ -1957,9 +1817,9 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
       showDialog(
         context: context,
         builder: (dialogCtx) => AlertDialog(
-          title: const Text('Delete Account?'),
+          title: const Text('Delete account?'),
           content: Text(
-            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or Locked Funds can\'t be deleted.',
+            'Are you sure you want to delete "${widget.account.name}"? Accounts with transactions or locked funds can\'t be deleted.',
           ),
           actions: [
             TextButton(
@@ -1988,10 +1848,10 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                   if (context.mounted) {
                     await AppDialogs.showWarning(
                       context,
-                      title: "Can't Delete Account",
+                      title: "Can't delete account",
                       message: cardName != null
                           ? '"${widget.account.name}" is the default account to lock funds for "$cardName", so it can\'t be deleted. Pick another account on that card first.'
-                          : '"${widget.account.name}" has transactions or Locked Funds, so it can\'t be deleted.',
+                          : '"${widget.account.name}" has transactions or locked funds, so it can\'t be deleted.',
                     );
                   }
                   return;
@@ -2004,7 +1864,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                 'Delete',
                 style: TextStyle(
                   color: AppColors.danger,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -2030,9 +1890,9 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
         children: [
           Expanded(
             child: Text(
-              isCC ? 'Edit Credit Card' : 'Edit Account',
+              isCC ? 'Edit credit card' : 'Edit account',
               style: AppTypography.titleLarge.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -2055,7 +1915,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
             children: [
               CustomInputField(
                 controller: _nameController,
-                label: isCC ? 'Card Name' : 'Account Name',
+                label: isCC ? 'Card name' : 'Account name',
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? 'Please enter an account name'
                     : null,
@@ -2063,7 +1923,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
               const SizedBox(height: AppSpacing.md),
               CustomInputField(
                 controller: _balanceController,
-                label: isCC ? 'Current Outstanding (Owed)' : 'Balance',
+                label: isCC ? 'Current outstanding (owed)' : 'Balance',
                 prefixText: '₹ ',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -2081,8 +1941,8 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
               const SizedBox(height: AppSpacing.md),
               CustomInputField(
                 controller: _suffixController,
-                label: 'Account/Card Last 4 Digits (Optional)',
-                hint: 'e.g. 1234 (Used for SMS match)',
+                label: 'Account or card last 4 digits (optional)',
+                hint: 'e.g. 1234 (used for SMS match)',
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value != null &&
@@ -2096,7 +1956,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
               const SizedBox(height: AppSpacing.md),
               if (!isCC)
                 AppChoicePickerField<String>(
-                  label: 'Account Type',
+                  label: 'Account type',
                   initialValue: _selectedType,
                   items: const [
                     AppChoiceItem(
@@ -2129,7 +1989,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
               else ...[
                 CustomInputField(
                   controller: _creditLimitController,
-                  label: 'Total Credit Limit',
+                  label: 'Total credit limit',
                   prefixText: '₹ ',
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -2151,7 +2011,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                     Expanded(
                       child: CustomInputField(
                         controller: _statementDayController,
-                        label: 'Statement Day',
+                        label: 'Statement day',
                         keyboardType: TextInputType.number,
                         validator: (value) {
                           final day = int.tryParse(value ?? '');
@@ -2166,7 +2026,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                     Expanded(
                       child: CustomInputField(
                         controller: _dueDayController,
-                        label: 'Due Day',
+                        label: 'Due day',
                         keyboardType: TextInputType.number,
                         validator: (value) {
                           final day = int.tryParse(value ?? '');
@@ -2182,7 +2042,7 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                 if (bankAccounts.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppChoicePickerField<int>(
-                    label: 'Default Account to Lock Funds',
+                    label: 'Default account to lock funds',
                     initialValue: _defaultLockAccountId,
                     items: bankAccounts
                         .map(
@@ -2208,11 +2068,12 @@ class _EditAccountDialogState extends State<EditAccountDialog> {
                     subtitle: Text(
                       'Locks matching funds in the linked bank account to ensure bill is 100% cash-backed.',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600,
                       ),
                     ),
                     value: _autoLock,
-                    activeThumbColor: AppColors.purple,
                     onChanged: (val) => setState(() => _autoLock = val),
                   ),
                 ],
@@ -2342,20 +2203,20 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
             Text(
               'Transfer from "${widget.sourceAccount.name}"',
               style: AppTypography.titleLarge.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Move funds between your physical accounts. Balance: ${AppFormatters.currency(widget.sourceAccount.balance)}',
               style: AppTypography.labelSmall.copyWith(
-                color: isDark ? AppColors.gray400 : AppColors.gray600,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
             CustomInputField(
               controller: _amountController,
-              label: 'Amount to Transfer',
+              label: 'Amount to transfer',
               prefixText: '₹ ',
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -2364,7 +2225,7 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppChoicePickerField<int>(
-              label: 'Destination Account',
+              label: 'Destination account',
               initialValue: _destinationAccountId,
               items: widget.destinationAccounts.map((acc) {
                 return AppChoiceItem<int>(
@@ -2381,7 +2242,7 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
             const SizedBox(height: AppSpacing.md),
             CustomInputField(
               controller: _noteController,
-              label: 'Note (Optional)',
+              label: 'Note (optional)',
               hint: 'e.g. ATM withdrawal, savings transfer',
               prefixIcon: Icons.notes_rounded,
             ),
@@ -2410,7 +2271,7 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
                   if (amount <= 0) {
                     await AppDialogs.showWarning(
                       context,
-                      message: 'Please enter an amount > 0',
+                      message: 'Enter an amount greater than zero',
                     );
                     return;
                   }
@@ -2437,9 +2298,8 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'Transferred ${AppFormatters.currency(amount)} successfully!',
+                            'Transferred ${AppFormatters.currency(amount)}',
                           ),
-                          backgroundColor: AppColors.emerald700,
                         ),
                       );
                     }
@@ -2453,16 +2313,10 @@ class _TransferFundsModalState extends State<TransferFundsModal> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald700,
-                  foregroundColor: Colors.white,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
-                child: const Text(
-                  'Complete Transfer',
-                  style: AppTypography.titleMedium,
-                ),
+                child: const Text('Complete transfer'),
               ),
             ),
             const SizedBox(height: AppSpacing.xl),

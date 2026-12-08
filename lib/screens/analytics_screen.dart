@@ -195,21 +195,31 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: const Text(
-                'Spending Analytics',
+                'Spending analytics',
                 style: AppTypography.titleLarge,
               ),
             )
           : null,
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.emerald700),
-            )
+          ? Center(child: CircularProgressIndicator(color: _accent(isDark)))
           : _buildAnalyticsTab(isDark),
     );
   }
+
+  Color _accent(bool isDark) =>
+      isDark ? AppColors.emerald400 : AppColors.emerald700;
+  Color _text(bool isDark) => isDark ? AppColors.darkText : AppColors.gray900;
+  Color _secondary(bool isDark) =>
+      isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+  Color _muted(bool isDark) =>
+      isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+  Color _hairline(bool isDark) =>
+      isDark ? AppColors.darkBorder : AppColors.gray200;
+  Color _raised(bool isDark) =>
+      isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
 
   // ==========================================
   // TAB 2: SPENDING ANALYTICS & CHARTS
@@ -217,13 +227,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _buildAnalyticsTab(bool isDark) {
     return RefreshIndicator(
       onRefresh: _loadAllData,
-      color: AppColors.emerald700,
+      color: _accent(isDark),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
           AppSpacing.lg,
           AppSpacing.lg,
-          100,
+          AppSpacing.xxxl,
         ),
         children: [
           // Month Selector Card
@@ -236,26 +246,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             const SizedBox(height: AppSpacing.lg),
           ],
 
-          // Category Pie Chart
+          // Category breakdown
           if (_categorySpending.isNotEmpty)
             _buildCategoryDistributionCard(isDark)
           else
             CustomCard(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
                     children: [
                       Icon(
                         Icons.pie_chart_outline_rounded,
-                        size: 40,
-                        color: isDark ? AppColors.gray500 : AppColors.gray400,
+                        size: 32,
+                        color: _muted(isDark),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'No spending data logged for the selected duration',
+                        'No spending logged for this period',
+                        textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
+                          color: _secondary(isDark),
                         ),
                       ),
                     ],
@@ -266,12 +277,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: AppSpacing.lg),
 
           // Monthly Trends Chart
-          if (_monthlySpendings.isNotEmpty) _buildMonthlyTrendsCard(isDark),
-          const SizedBox(height: AppSpacing.lg),
+          if (_monthlySpendings.isNotEmpty) ...[
+            _buildMonthlyTrendsCard(isDark),
+            const SizedBox(height: AppSpacing.lg),
+          ],
 
-          // 2x2 Responsive Stats Grid (Overflow-proof)
+          // Average / peak stats
           _buildSpendingStatsGrid(isDark),
-          const SizedBox(height: AppSpacing.huge),
         ],
       ),
     );
@@ -279,20 +291,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget _buildMonthSelectorCard(bool isDark) {
     final cycle = _currentCycle;
+    final secondaryStyle = AppTypography.bodySmall.copyWith(
+      color: _secondary(isDark),
+    );
     return CustomCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
+            padding: const EdgeInsets.all(AppSpacing.xxs),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkBorder : AppColors.gray100,
+              color: _raised(isDark),
               borderRadius: AppBorderRadius.smallBorder,
             ),
             child: Row(
               children: [
                 _buildPeriodTab(
-                  label: 'Current Cycle',
+                  label: 'Current cycle',
                   isSelected: _periodMode == AnalyticsPeriodMode.cycle,
                   isDark: isDark,
                   onTap: () {
@@ -307,7 +323,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   },
                 ),
                 _buildPeriodTab(
-                  label: 'Custom Range',
+                  label: 'Custom range',
                   isSelected: _periodMode == AnalyticsPeriodMode.custom,
                   isDark: isDark,
                   onTap: () {
@@ -322,7 +338,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   },
                 ),
                 _buildPeriodTab(
-                  label: 'Year-to-Date (YTD)',
+                  label: 'Year to date',
                   isSelected: _periodMode == AnalyticsPeriodMode.ytd,
                   isDark: isDark,
                   onTap: () {
@@ -341,7 +357,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Column(
@@ -350,23 +365,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   children: [
                     Text(
                       _periodMode == AnalyticsPeriodMode.cycle
-                          ? 'Active Salary Cycle'
+                          ? 'Active salary cycle'
                           : (_periodMode == AnalyticsPeriodMode.ytd
-                                ? 'Cumulative Period'
-                                : 'Custom Spending Period'),
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
+                                ? 'Cumulative period'
+                                : 'Custom spending period'),
+                      style: secondaryStyle,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       _periodMode == AnalyticsPeriodMode.cycle && cycle != null
                           ? '${cycle.cycleLabel} (${cycle.resetCountdownText})'
                           : (_periodMode == AnalyticsPeriodMode.ytd
-                                ? 'Jan 1, ${DateTime.now().year} - ${DateFormat('MMM d, yyyy').format(DateTime.now())}'
-                                : '${DateFormat('MMM d, yyyy').format(_startDate)} - ${DateFormat('MMM d, yyyy').format(_endDate)}'),
-                      style: AppTypography.titleLarge.copyWith(
-                        fontWeight: FontWeight.bold,
+                                ? 'Jan 1, ${DateTime.now().year} – ${DateFormat('MMM d, yyyy').format(DateTime.now())}'
+                                : '${DateFormat('MMM d, yyyy').format(_startDate)} – ${DateFormat('MMM d, yyyy').format(_endDate)}'),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: _text(isDark),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -378,45 +391,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 IconButton(
                   tooltip: 'Change duration',
                   onPressed: _selectDuration,
-                  icon: const Icon(Icons.date_range_rounded),
+                  icon: Icon(
+                    Icons.date_range_rounded,
+                    size: 20,
+                    color: _secondary(isDark),
+                  ),
                 )
               else if (_periodMode == AnalyticsPeriodMode.cycle &&
                   cycle != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald600.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.pillBorder,
-                  ),
-                  child: Text(
-                    'Day ${cycle.salaryDay} Anchor',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.emerald600,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                )
+                Text('Day ${cycle.salaryDay} anchor', style: secondaryStyle)
               else
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald600.withValues(alpha: 0.12),
-                    borderRadius: AppBorderRadius.pillBorder,
-                  ),
-                  child: Text(
-                    '${DateTime.now().year} YTD',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.emerald600,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                Text('${DateTime.now().year} YTD', style: secondaryStyle),
             ],
           ),
         ],
@@ -432,22 +417,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }) {
     return Expanded(
       child: InkWell(
-        borderRadius: AppBorderRadius.smallBorder,
+        borderRadius: BorderRadius.circular(6),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.emerald700 : Colors.transparent,
-            borderRadius: AppBorderRadius.smallBorder,
+            color: isSelected
+                ? (isDark ? AppColors.darkSurface : AppColors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            boxShadow: isSelected && !isDark ? [AppShadows.subtle] : null,
           ),
           alignment: Alignment.center,
           child: Text(
             label,
-            style: AppTypography.labelSmall.copyWith(
-              color: isSelected
-                  ? Colors.white
-                  : (isDark ? AppColors.gray300 : AppColors.gray700),
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            style: AppTypography.labelMedium.copyWith(
+              color: isSelected ? _accent(isDark) : _secondary(isDark),
+              fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -465,61 +453,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final isNetPositive = netSavings >= 0;
 
     return CustomCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald500.withValues(alpha: 0.12),
-                      borderRadius: AppBorderRadius.smallBorder,
-                    ),
-                    child: const Icon(
-                      Icons.account_balance_wallet_rounded,
-                      color: AppColors.emerald600,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'YTD Cashflow Summary',
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color:
-                      (savingsRate >= 20
-                              ? AppColors.emerald600
-                              : (savingsRate >= 0
-                                    ? AppColors.orange
-                                    : AppColors.danger))
-                          .withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.pillBorder,
-                ),
+              Expanded(
                 child: Text(
-                  '${savingsRate.toStringAsFixed(1)}% Saved',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: savingsRate >= 20
-                        ? AppColors.emerald600
-                        : (savingsRate >= 0
-                              ? AppColors.orange
-                              : AppColors.danger),
-                    fontWeight: FontWeight.bold,
+                  'YTD cashflow summary',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: _text(isDark),
                   ),
+                ),
+              ),
+              Text(
+                '${savingsRate.toStringAsFixed(1)}% saved',
+                style: AppTypography.bodySmall.copyWith(
+                  color: savingsRate < 0
+                      ? AppColors.danger
+                      : _secondary(isDark),
                 ),
               ),
             ],
@@ -531,7 +483,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 child: _buildYtdMetricItem(
                   'Inflow',
                   AppFormatters.currency(inflow),
-                  AppColors.emerald600,
+                  AppColors.success,
                   isDark,
                 ),
               ),
@@ -540,16 +492,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 child: _buildYtdMetricItem(
                   'Outflow',
                   AppFormatters.currency(outflow),
-                  AppColors.orange,
+                  _text(isDark),
                   isDark,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _buildYtdMetricItem(
-                  'Net Savings',
+                  'Net savings',
                   AppFormatters.currency(netSavings),
-                  isNetPositive ? AppColors.emerald600 : AppColors.danger,
+                  isNetPositive ? _text(isDark) : AppColors.danger,
                   isDark,
                 ),
               ),
@@ -571,19 +523,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       children: [
         Text(
           label,
-          style: AppTypography.labelSmall.copyWith(
-            color: isDark ? AppColors.gray400 : AppColors.gray600,
-          ),
+          style: AppTypography.bodySmall.copyWith(color: _secondary(isDark)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           value,
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
+          style: AppTypography.titleMedium.copyWith(color: color),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -592,17 +539,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildCategoryDistributionCard(bool isDark) {
-    final colors = [
-      AppColors.emerald700,
-      AppColors.emerald500,
-      AppColors.orange,
-      AppColors.info,
-      AppColors.purple,
-      AppColors.pink,
-      AppColors.warning,
-      const Color(0xFF0284C7),
-    ];
-
+    // Already ranked: the query orders categories by total, highest first.
     final categoryEntries = _categorySpending.entries.toList();
     final visibleEntries = categoryEntries
         .where((e) => !_hiddenCategories.contains(e.key))
@@ -613,120 +550,59 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       visibleTotal += v.value;
     }
 
-    final sections = visibleEntries.map((entry) {
-      final originalIndex = categoryEntries.indexWhere(
-        (e) => e.key == entry.key,
-      );
-      final percent = visibleTotal > 0
-          ? (entry.value / visibleTotal) * 100
-          : 0.0;
-      return PieChartSectionData(
-        color: colors[originalIndex % colors.length],
-        value: entry.value,
-        title: percent >= 4 ? '${percent.toStringAsFixed(0)}%' : '',
-        radius: 50,
-        titleStyle: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: 11,
-        ),
-      );
-    }).toList();
+    final faded = isDark ? AppColors.gray600 : AppColors.gray400;
 
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Spending by Category',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'Spending by category',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: _text(isDark),
+                  ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_hiddenCategories.isNotEmpty) ...[
-                    GestureDetector(
-                      onTap: () => setState(_hiddenCategories.clear),
-                      child: Text(
-                        'Reset',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.emerald700,
-                          fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                  ],
-                  Text(
-                    'Total: ${AppFormatters.currency(visibleTotal)}',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.emerald700,
-                      fontWeight: FontWeight.bold,
+              if (_hiddenCategories.isNotEmpty) ...[
+                GestureDetector(
+                  onTap: () => setState(_hiddenCategories.clear),
+                  child: Text(
+                    'Reset',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: _secondary(isDark),
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ],
+                ),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Text(
+                'Total: ${AppFormatters.currency(visibleTotal)}',
+                style: AppTypography.bodySmall.copyWith(
+                  color: _text(isDark),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-
-          SizedBox(
-            height: 180,
-            child: sections.isNotEmpty
-                ? PieChart(
-                    PieChartData(
-                      sections: sections,
-                      centerSpaceRadius: 36,
-                      sectionsSpace: 3,
-                    ),
-                  )
-                : Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.visibility_off_outlined,
-                          size: 36,
-                          color: isDark ? AppColors.gray500 : AppColors.gray400,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'All categories hidden',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          'Tap below to restore categories',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray500
-                                : AppColors.gray400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            visibleEntries.isEmpty
+                ? 'All categories hidden. Tap a row to restore it.'
+                : 'Tap a category to leave it out of the total',
+            style: AppTypography.bodySmall.copyWith(color: _muted(isDark)),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
 
-          // Responsive Legend
-          ...categoryEntries.asMap().entries.map((e) {
-            final index = e.key;
-            final entry = e.value;
+          // Ranked list with thin share bars
+          ...categoryEntries.map((entry) {
             final isHidden = _hiddenCategories.contains(entry.key);
-            final color = colors[index % colors.length];
-            final percent = visibleTotal > 0 && !isHidden
-                ? (entry.value / visibleTotal) * 100
+            final color = CategoryStyle.getStyle(entry.key).color;
+            final share = visibleTotal > 0 && !isHidden
+                ? entry.value / visibleTotal
                 : 0.0;
 
             return Material(
@@ -744,77 +620,78 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 },
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 180),
-                  opacity: isHidden ? 0.38 : 1.0,
+                  opacity: isHidden ? 0.5 : 1.0,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      vertical: 6.0,
-                      horizontal: 4.0,
+                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.xs,
                     ),
-                    child: Row(
+                    child: Column(
                       children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: isHidden ? Colors.transparent : color,
-                            border: Border.all(
-                              color: isHidden
-                                  ? (isDark
-                                        ? AppColors.gray500
-                                        : AppColors.gray400)
-                                  : color,
-                              width: 2,
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: isHidden ? null : color,
+                                border: isHidden
+                                    ? Border.all(color: faded)
+                                    : null,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            entry.key,
-                            style: AppTypography.bodyMedium.copyWith(
-                              decoration: isHidden
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                              color: isHidden
-                                  ? (isDark
-                                        ? AppColors.gray500
-                                        : AppColors.gray400)
-                                  : null,
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                entry.key,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  decoration: isHidden
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                  color: isHidden ? faded : _text(isDark),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            Text(
+                              isHidden
+                                  ? '— '
+                                  : '${(share * 100).toStringAsFixed(1)}% ',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: _muted(isDark),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              AppFormatters.currency(entry.value),
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: isHidden ? faded : _text(isDark),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Icon(
+                              isHidden
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 16,
+                              color: _muted(isDark),
+                            ),
+                          ],
                         ),
-                        Text(
-                          isHidden ? '— ' : '${percent.toStringAsFixed(1)}% ',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
+                        const SizedBox(height: AppSpacing.sm),
+                        Padding(
+                          padding: const EdgeInsets.only(left: AppSpacing.lg),
+                          child: ClipRRect(
+                            borderRadius: AppBorderRadius.pillBorder,
+                            child: LinearProgressIndicator(
+                              value: share.clamp(0.0, 1.0),
+                              minHeight: 6,
+                              backgroundColor: _raised(isDark),
+                              valueColor: AlwaysStoppedAnimation<Color>(color),
+                            ),
                           ),
-                        ),
-                        Text(
-                          AppFormatters.currency(entry.value),
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: isHidden
-                                ? (isDark
-                                      ? AppColors.gray500
-                                      : AppColors.gray400)
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Icon(
-                          isHidden
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          size: 15,
-                          color: isHidden
-                              ? (isDark ? AppColors.gray600 : AppColors.gray400)
-                              : (isDark
-                                    ? AppColors.gray500
-                                    : AppColors.gray400),
                         ),
                       ],
                     ),
@@ -872,17 +749,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final diffFromBudget = latestMonthSpend - baselineBudget;
     final isOverBudget = hasBaseline && diffFromBudget > 0;
 
+    final accent = _accent(isDark);
+    final surface = isDark ? AppColors.darkSurface : AppColors.white;
+    final axisStyle = AppTypography.labelSmall.copyWith(
+      color: _muted(isDark),
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0,
+    );
+
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Monthly Spending Trends',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'Monthly spending trends',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: _text(isDark),
+                  ),
                 ),
               ),
               if (!_isYtd)
@@ -893,30 +779,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     return GestureDetector(
                       onTap: () => _onTrendMonthsChanged(m),
                       child: Container(
-                        margin: const EdgeInsets.only(left: 4),
+                        margin: const EdgeInsets.only(left: AppSpacing.xs),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xxs,
+                          vertical: AppSpacing.xs,
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.emerald700
-                              : (isDark
+                              ? (isDark
                                     ? AppColors.darkSurfaceElevated
-                                    : AppColors.gray200),
-                          borderRadius: AppBorderRadius.smallBorder,
+                                    : AppColors.emerald50)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${m}M',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isSelected
-                                ? Colors.white
-                                : (isDark
-                                      ? AppColors.gray400
-                                      : AppColors.gray700),
+                          style: AppTypography.labelMedium.copyWith(
+                            color: isSelected ? accent : _secondary(isDark),
                             fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
+                                ? FontWeight.w500
+                                : FontWeight.w400,
                           ),
                         ),
                       ),
@@ -932,32 +814,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Expanded(
                 child: Container(
-                  height: 38,
+                  height: 40,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppSpacing.md,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.gray100,
+                    color: surface,
                     borderRadius: AppBorderRadius.smallBorder,
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.gray300,
-                    ),
+                    border: Border.all(color: _hairline(isDark)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int?>(
                       value: _selectedTrendCategoryId,
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 20,
+                        color: _secondary(isDark),
                       ),
                       items: [
                         const DropdownMenuItem<int?>(
                           value: null,
                           child: Text(
-                            'All Categories',
+                            'All categories',
                             style: AppTypography.bodySmall,
                           ),
                         ),
@@ -977,56 +856,37 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Container(
-                height: 38,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: (hasBaseline ? AppColors.orange : AppColors.gray500)
-                      .withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.smallBorder,
-                ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 12,
-                      height: 2,
-                      decoration: BoxDecoration(
-                        color: hasBaseline
-                            ? AppColors.orange
-                            : AppColors.gray400,
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      hasBaseline
-                          ? 'Cap: ${AppFormatters.compactCurrency(baselineBudget)}'
-                          : 'No Cap',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: hasBaseline
-                            ? (isDark ? AppColors.gray300 : AppColors.gray700)
-                            : (isDark ? AppColors.gray500 : AppColors.gray500),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+              const SizedBox(width: AppSpacing.md),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasBaseline) ...[
+                    _DashSwatch(color: _muted(isDark)),
+                    const SizedBox(width: AppSpacing.sm),
                   ],
-                ),
+                  Text(
+                    hasBaseline
+                        ? 'Cap: ${AppFormatters.compactCurrency(baselineBudget)}'
+                        : 'No cap',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: _secondary(isDark),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
 
-          // Average Spend and Variance Badges
+          // Average spend and variance
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Avg: ${AppFormatters.currency(avgSpend)}/mo',
-                style: AppTypography.labelSmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
+                style: AppTypography.bodySmall.copyWith(
+                  color: _secondary(isDark),
                 ),
               ),
               if (hasBaseline && sortedMonths.isNotEmpty)
@@ -1034,19 +894,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   isOverBudget
                       ? '+${AppFormatters.currency(diffFromBudget)} over budget'
                       : '${AppFormatters.currency(diffFromBudget.abs())} under budget',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isOverBudget
-                        ? AppColors.danger
-                        : AppColors.emerald600,
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: isOverBudget ? AppColors.danger : _secondary(isDark),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
 
           SizedBox(
-            height: 200,
+            height: 300,
             child: spots.isNotEmpty
                 ? LineChart(
                     LineChartData(
@@ -1056,29 +914,35 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           : 1.0,
                       minY: 0,
                       maxY: maxSpending,
+                      lineTouchData: LineTouchData(
+                        touchTooltipData: LineTouchTooltipData(
+                          tooltipRoundedRadius: 8,
+                          getTooltipColor: (_) => isDark
+                              ? AppColors.darkSurfaceElevated
+                              : AppColors.gray900,
+                          getTooltipItems: (touched) => touched
+                              .map(
+                                (s) => LineTooltipItem(
+                                  AppFormatters.currency(s.y),
+                                  AppTypography.labelMedium.copyWith(
+                                    color: isDark
+                                        ? AppColors.darkText
+                                        : AppColors.white,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
                       extraLinesData: ExtraLinesData(
                         extraLinesOnTop: true,
                         horizontalLines: hasBaseline
                             ? [
                                 HorizontalLine(
                                   y: baselineBudget,
-                                  color: AppColors.orange,
-                                  strokeWidth: 1.5,
-                                  dashArray: [6, 4],
-                                  label: HorizontalLineLabel(
-                                    show: true,
-                                    alignment: Alignment.topRight,
-                                    padding: const EdgeInsets.only(
-                                      right: 6,
-                                      bottom: 2,
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.orange,
-                                    ),
-                                    labelResolver: (line) => 'Budget',
-                                  ),
+                                  color: _muted(isDark),
+                                  strokeWidth: 1,
+                                  dashArray: [4, 4],
                                 ),
                               ]
                             : [],
@@ -1089,27 +953,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         horizontalInterval: maxSpending > 0
                             ? (maxSpending / 4)
                             : 1,
-                        getDrawingHorizontalLine: (value) => FlLine(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.gray200,
-                          strokeWidth: 1,
-                        ),
+                        getDrawingHorizontalLine: (value) =>
+                            FlLine(color: _hairline(isDark), strokeWidth: 1),
                       ),
                       titlesData: FlTitlesData(
                         leftTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 45,
+                            reservedSize: 48,
                             getTitlesWidget: (value, meta) {
+                              // maxY is padded, not a grid step; its label would crowd the top tick.
+                              if (value == meta.max) return const SizedBox();
                               return Text(
                                 AppFormatters.compactCurrency(value),
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: isDark
-                                      ? AppColors.gray400
-                                      : AppColors.gray600,
-                                ),
+                                style: axisStyle,
                               );
                             },
                           ),
@@ -1118,6 +975,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             interval: 1,
+                            reservedSize: 28,
                             getTitlesWidget: (value, meta) {
                               if ((value - value.round()).abs() > 0.001) {
                                 return const SizedBox();
@@ -1140,16 +998,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                     ? DateFormat("MMM ''yy").format(date)
                                     : DateFormat('MMM').format(date);
                               } catch (_) {}
+                              final isLatest = index == sortedMonths.length - 1;
                               return SideTitleWidget(
                                 axisSide: meta.axisSide,
                                 child: Text(
                                   label,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: isDark
-                                        ? AppColors.gray400
-                                        : AppColors.gray600,
-                                  ),
+                                  style: isLatest
+                                      ? axisStyle.copyWith(
+                                          color: _text(isDark),
+                                          fontWeight: FontWeight.w500,
+                                        )
+                                      : axisStyle,
                                 ),
                               );
                             },
@@ -1166,10 +1025,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         LineChartBarData(
                           spots: spots,
                           isCurved: true,
-                          color: AppColors.emerald600,
-                          barWidth: 3,
+                          curveSmoothness: 0.25,
+                          preventCurveOverShooting: true,
+                          color: accent,
+                          barWidth: 2,
+                          isStrokeCapRound: true,
                           dotData: FlDotData(
                             show: true,
+                            // Mark the latest month, plus any month over the cap.
+                            checkToShowDot: (spot, barData) =>
+                                spot.x == spots.last.x ||
+                                (hasBaseline && spot.y > baselineBudget),
                             getDotPainter: (spot, percent, barData, index) {
                               final spotOverBudget =
                                   hasBaseline && spot.y > baselineBudget;
@@ -1177,8 +1043,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 radius: 4,
                                 color: spotOverBudget
                                     ? AppColors.danger
-                                    : AppColors.emerald700,
-                                strokeColor: Colors.white,
+                                    : accent,
+                                strokeColor: surface,
                                 strokeWidth: 2,
                               );
                             },
@@ -1194,7 +1060,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       child: Text(
                         'No spending logged for this selection',
                         style: AppTypography.bodySmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
+                          color: _secondary(isDark),
                         ),
                       ),
                     ),
@@ -1220,67 +1086,61 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       }
     }
 
-    return Column(
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: CustomCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Average Monthly',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppFormatters.currency(avgSpending),
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.emerald700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: CustomCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Peak Month ($highestMonth)',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppFormatters.currency(highestAmount),
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.orange,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        Expanded(child: _buildStatTile('Average monthly', avgSpending, isDark)),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: _buildStatTile(
+            'Peak month ($highestMonth)',
+            highestAmount,
+            isDark,
+          ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildStatTile(String label, double amount, bool isDark) {
+    return CustomCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(color: _secondary(isDark)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            AppFormatters.currency(amount),
+            style: AppTypography.titleMedium.copyWith(color: _text(isDark)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Short dashed line, the legend key for the budget cap line in the chart.
+class _DashSwatch extends StatelessWidget {
+  final Color color;
+
+  const _DashSwatch({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 4, height: 1, color: color),
+        const SizedBox(width: 2),
+        Container(width: 4, height: 1, color: color),
+        const SizedBox(width: 2),
+        Container(width: 4, height: 1, color: color),
       ],
     );
   }

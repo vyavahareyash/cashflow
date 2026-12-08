@@ -26,7 +26,7 @@ class VoiceModelDownloadSheet extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
       ),
       builder: (ctx) => VoiceModelDownloadSheet(isWeb: isWeb),
     );
@@ -36,6 +36,10 @@ class VoiceModelDownloadSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveIsWeb = isWeb ?? kIsWeb;
+    final accent = isDark ? AppColors.emerald400 : AppColors.emerald700;
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.gray600;
 
     return AnimatedBuilder(
       animation: ModelManagementService.instance,
@@ -63,48 +67,27 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: AppSpacing.lg),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.gray700 : AppColors.gray300,
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.gray300,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-
-                  // Sparkle / Brain Icon
-                  Center(
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.emerald900.withValues(alpha: 0.4)
-                            : AppColors.emerald50,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isActive
-                            ? Icons.downloading_rounded
-                            : Icons.auto_awesome_rounded,
-                        size: 32,
-                        color: AppColors.emerald500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
 
                   // Title Header
                   Semantics(
                     header: true,
                     child: Text(
                       effectiveIsWeb
-                          ? 'Web Speech Engine Ready'
+                          ? 'Web speech engine ready'
                           : (isActive
                                 ? (isVerifying
-                                      ? 'Verifying AI Model Pack...'
-                                      : 'Downloading AI Model Pack')
-                                : 'Offline AI Models Required'),
-                      style: AppTypography.headlineMedium.copyWith(
+                                      ? 'Verifying AI model pack…'
+                                      : 'Downloading AI model pack')
+                                : 'Offline AI models required'),
+                      style: AppTypography.titleLarge.copyWith(
                         color: isDark ? AppColors.darkText : AppColors.gray900,
-                        fontWeight: FontWeight.w700,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -118,7 +101,7 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                         : (isActive
                               ? (modelService.statusDetail.isNotEmpty
                                     ? modelService.statusDetail
-                                    : 'Downloading neural weights for on-device voice journaling...')
+                                    : 'Downloading neural weights for on-device voice journaling…')
                               : 'To protect your financial privacy, voice transaction extraction and intelligent bank SMS parsing run 100% on your device with zero cloud servers.'),
                     style: AppTypography.bodyMedium.copyWith(
                       color: isDark
@@ -132,12 +115,12 @@ class VoiceModelDownloadSheet extends StatelessWidget {
 
                   // Feature Highlights Box or Active Progress Box
                   Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppColors.darkSurfaceElevated
                           : AppColors.gray50,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppBorderRadius.largeBorder,
                       border: Border.all(
                         color: isDark
                             ? AppColors.darkBorder
@@ -149,21 +132,21 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                             children: [
                               _buildFeatureRow(
                                 icon: Icons.wifi_off_rounded,
-                                title: '100% Client-Side & Private',
+                                title: '100% client-side & private',
                                 subtitle: 'Audio and transactions never leave your browser.',
                                 isDark: isDark,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               _buildFeatureRow(
                                 icon: Icons.speed_rounded,
-                                title: 'Zero Download Required',
+                                title: 'Zero download required',
                                 subtitle: 'Built-in browser Web Speech API. No 230 MB model download needed on Web.',
                                 isDark: isDark,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               _buildFeatureRow(
                                 icon: Icons.tune_rounded,
-                                title: 'Deterministic Heuristic Parser',
+                                title: 'Deterministic heuristic parser',
                                 subtitle: 'Instant entity extraction for amounts, dates, accounts, and categories.',
                                 isDark: isDark,
                               ),
@@ -180,9 +163,8 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                                   Text(
                                     isVerifying
                                         ? 'Verifying SHA-256'
-                                        : 'Download Progress',
+                                        : 'Download progress',
                                     style: AppTypography.labelMedium.copyWith(
-                                      fontWeight: FontWeight.w600,
                                       color: isDark
                                           ? AppColors.darkText
                                           : AppColors.gray900,
@@ -193,15 +175,15 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                                         ? 'Integrity check'
                                         : '${(modelService.progress * 100).toStringAsFixed(0)}%',
                                     style: AppTypography.labelMedium.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.emerald600,
+                                      fontWeight: FontWeight.w500,
+                                      color: accent,
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: AppBorderRadius.pillBorder,
                                 child: LinearProgressIndicator(
                                   value: isVerifying
                                       ? null
@@ -209,10 +191,9 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                                   backgroundColor: isDark
                                       ? AppColors.darkBorder
                                       : AppColors.gray200,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                        AppColors.emerald600,
-                                      ),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    accent,
+                                  ),
                                   minHeight: 8,
                                 ),
                               ),
@@ -232,21 +213,21 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                             children: [
                               _buildFeatureRow(
                                 icon: Icons.wifi_off_rounded,
-                                title: '100% Offline & Private',
+                                title: '100% offline & private',
                                 subtitle: 'Voice audio, SMS, and transactions never leave your phone.',
                                 isDark: isDark,
                               ),
-                              const SizedBox(height: AppSpacing.sm),
+                              const SizedBox(height: AppSpacing.md),
                               _buildFeatureRow(
                                 icon: Icons.storage_rounded,
-                                title: 'One-Time Download (~230 MB)',
+                                title: 'One-time download (~230 MB)',
                                 subtitle: 'SmolLM2 SLM neural model powers both voice journaling and intelligent SMS parsing.',
                                 isDark: isDark,
                               ),
-                              const SizedBox(height: AppSpacing.sm),
+                              const SizedBox(height: AppSpacing.md),
                               _buildFeatureRow(
                                 icon: Icons.memory_rounded,
-                                title: 'On-Demand Memory',
+                                title: 'On-demand memory',
                                 subtitle: 'Models load into RAM only while processing voice or SMS and free automatically when done.',
                                 isDark: isDark,
                               ),
@@ -262,9 +243,9 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                         ? 'Start voice journaling'
                         : (isActive
                               ? 'View download details in Settings'
-                              : 'Go to Settings & Data Backup to download AI models'),
+                              : 'Download the AI models in Settings'),
                     child: SizedBox(
-                      height: 50,
+                      height: 48,
                       child: ElevatedButton.icon(
                         key: const Key('voice_model_download_settings_button'),
                         onPressed: () {
@@ -291,22 +272,16 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                         ),
                         label: Text(
                           effectiveIsWeb
-                              ? 'Start Voice Journaling'
+                              ? 'Start voice journaling'
                               : (isActive
                                     ? 'View in Settings'
                                     : 'Download in Settings'),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.emerald600,
-                          foregroundColor: AppColors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          elevation: 0,
+                          backgroundColor: accent,
+                          foregroundColor: isDark
+                              ? AppColors.darkBg
+                              : AppColors.white,
                         ),
                       ),
                     ),
@@ -333,16 +308,8 @@ class VoiceModelDownloadSheet extends StatelessWidget {
                         child: Text(
                           effectiveIsWeb
                               ? 'Dismiss'
-                              : (isActive ? 'Cancel Download' : 'Not Now'),
-                          style: TextStyle(
-                            color: isActive
-                                ? AppColors.danger
-                                : (isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.gray600),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
+                              : (isActive ? 'Cancel download' : 'Not now'),
+                          style: TextStyle(color: secondaryText),
                         ),
                       ),
                     ),
@@ -365,7 +332,11 @@ class VoiceModelDownloadSheet extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 22, color: AppColors.emerald500),
+        Icon(
+          icon,
+          size: 20,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
+        ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
@@ -373,8 +344,8 @@ class VoiceModelDownloadSheet extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w500,
                   color: isDark ? AppColors.darkText : AppColors.gray900,
                 ),
               ),

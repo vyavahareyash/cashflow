@@ -27,57 +27,49 @@ class CategoryBadge extends StatelessWidget {
     final badgeIcon = icon ?? style.icon;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final raised = isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+
+    // Avatar: neutral circle, icon in secondary text. Hue lives only in the
+    // 8px dot of the tag form below.
     if (iconOnly) {
-      final s = size ?? 40.0;
+      final s = size ?? 36.0;
       return Container(
         width: s,
         height: s,
-        decoration: BoxDecoration(
-          color: isDark
-              ? badgeColor.withValues(alpha: 0.18)
-              : badgeColor.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isDark
-                ? badgeColor.withValues(alpha: 0.3)
-                : badgeColor.withValues(alpha: 0.2),
-            width: 1,
-          ),
-        ),
-        child: Icon(badgeIcon, size: s * 0.5, color: badgeColor),
+        decoration: BoxDecoration(color: raised, shape: BoxShape.circle),
+        child: Icon(badgeIcon, size: s >= 36 ? 18 : 16, color: secondary),
       );
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm + 2,
+        horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: isDark
-            ? badgeColor.withValues(alpha: 0.18)
-            : badgeColor.withValues(alpha: 0.1),
-        border: Border.all(
-          color: isDark
-              ? badgeColor.withValues(alpha: 0.3)
-              : badgeColor.withValues(alpha: 0.2),
-          width: 1,
-        ),
-        borderRadius: AppBorderRadius.pillBorder,
+        color: raised,
+        borderRadius: const BorderRadius.all(Radius.circular(6)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showIcon) ...[
-            Icon(badgeIcon, size: 14, color: badgeColor),
-            const SizedBox(width: AppSpacing.xs),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: badgeColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
           ],
           Flexible(
             child: Text(
               label,
-              style: AppTypography.labelSmall.copyWith(
-                color: badgeColor,
-                fontWeight: FontWeight.w600,
+              style: AppTypography.labelMedium.copyWith(
+                color: isDark ? AppColors.darkText : AppColors.gray900,
               ),
               overflow: TextOverflow.ellipsis,
             ),

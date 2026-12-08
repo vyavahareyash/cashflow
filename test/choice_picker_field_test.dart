@@ -114,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Sheet should close and field should show selected item
-      expect(find.text('Select Category'), findsNothing);
+      expect(find.text('Select category'), findsNothing);
       expect(find.text('Dining Out'), findsOneWidget);
       expect(selectedValue, equals(2));
     });

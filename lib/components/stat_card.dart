@@ -25,9 +25,10 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = accentColor ?? AppColors.emerald700;
     final bg = isDark ? AppColors.darkSurface : AppColors.white;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.gray200;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
 
     return Material(
       color: Colors.transparent,
@@ -41,42 +42,23 @@ class StatCard extends StatelessWidget {
             border: Border.all(color: borderColor, width: 1),
             boxShadow: isDark ? [] : [AppShadows.subtle],
           ),
-          padding: const EdgeInsets.all(AppSpacing.md + 2),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (icon != null)
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                      decoration: BoxDecoration(
-                        color: (iconColor ?? primaryColor).withValues(
-                          alpha: 0.12,
-                        ),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: Icon(
-                        icon,
-                        color: iconColor ?? primaryColor,
-                        size: 18,
-                      ),
-                    ),
+                  if (icon != null) ...[
+                    // iconColor stays only for callers that pass a semantic hue.
+                    Icon(icon, color: iconColor ?? secondary, size: 16),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        left: icon != null ? AppSpacing.sm : 0,
-                      ),
-                      child: Text(
-                        label,
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    child: Text(
+                      label,
+                      style: AppTypography.bodySmall.copyWith(color: secondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -85,19 +67,16 @@ class StatCard extends StatelessWidget {
               Text(
                 value,
                 style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
                   color: isDark ? AppColors.darkText : AppColors.gray900,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   subtitle!,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray500 : AppColors.gray400,
-                  ),
+                  style: AppTypography.bodySmall.copyWith(color: muted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

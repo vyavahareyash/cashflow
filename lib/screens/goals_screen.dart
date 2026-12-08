@@ -8,6 +8,7 @@ import '../models/goal_model.dart';
 import '../models/category_model.dart';
 import '../theme/theme_constants.dart';
 import '../components/custom_card.dart';
+import '../components/ledger_marks.dart';
 import '../components/custom_input.dart';
 import '../components/custom_button.dart';
 import '../components/choice_picker_field.dart';
@@ -103,9 +104,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 borderRadius: AppBorderRadius.xlargeBorder,
               ),
               title: Text(
-                'Create Sinking Fund / Goal',
+                'Create sinking fund / goal',
                 style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               content: SingleChildScrollView(
@@ -116,8 +117,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     children: [
                       CustomInputField(
                         controller: nameController,
-                        label: 'Goal Name',
-                        hint: 'e.g. Car Insurance, Vacation, MacBook',
+                        label: 'Goal name',
+                        hint: 'e.g. car insurance, vacation, MacBook',
                         prefixIcon: Icons.savings_rounded,
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
@@ -127,7 +128,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       const SizedBox(height: AppSpacing.md),
                       CustomInputField(
                         controller: targetController,
-                        label: 'Target Amount',
+                        label: 'Target amount',
                         hint: 'e.g. 50000',
                         prefixText: '₹ ',
                         keyboardType: const TextInputType.numberWithOptions(
@@ -149,7 +150,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           horizontal: AppSpacing.md,
                         ),
                         title: Text(
-                          'Target Date',
+                          'Target date',
                           style: AppTypography.labelSmall.copyWith(
                             color: isDark
                                 ? AppColors.gray400
@@ -159,12 +160,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         subtitle: Text(
                           DateFormat('MMM dd, yyyy').format(targetDate),
                           style: AppTypography.bodyLarge.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         trailing: const Icon(
                           Icons.calendar_month_rounded,
-                          color: AppColors.emerald700,
+                          color: AppColors.gray500,
                         ),
                         onTap: () async {
                           final picked = await showDatePicker(
@@ -178,11 +179,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           }
                         },
                         shape: RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                           side: BorderSide(
                             color: isDark
                                 ? AppColors.darkBorder
-                                : AppColors.gray300,
+                                : AppColors.gray200,
                           ),
                         ),
                         tileColor: isDark
@@ -199,7 +200,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   child: const Text('Cancel'),
                 ),
                 CustomButton(
-                  label: 'Save Goal',
+                  label: 'Save goal',
                   width: 120,
                   onPressed: () async {
                     if (formKey.currentState!.validate()) {
@@ -253,7 +254,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Delete Sinking Fund?'),
+          title: const Text('Delete sinking fund?'),
           content: Text(
             'Deleting "${goal.name}" will unlock all saved funds (${AppFormatters.currency(goal.currentSaved)}) and return them back to their original physical accounts.',
           ),
@@ -271,10 +272,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 unawaited(_loadData());
               },
               child: const Text(
-                'Delete & Unlock',
+                'Delete & unlock',
                 style: TextStyle(
                   color: AppColors.danger,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -300,7 +301,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (sheetContext) {
           return StatefulBuilder(
@@ -359,21 +360,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       const SizedBox(height: AppSpacing.md),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: AppColors.emerald500.withValues(
-                                alpha: 0.12,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.savings_rounded,
-                              color: AppColors.emerald700,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,13 +367,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 Text(
                                   currentGoal.name,
                                   style: AppTypography.titleLarge.copyWith(
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
-                                  'Goal Contributions & Activity',
+                                  'Goal contributions & activity',
                                   style: AppTypography.labelSmall.copyWith(
                                     color: isDark
                                         ? AppColors.gray400
@@ -419,7 +405,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Total Saved',
+                                      'Total saved',
                                       style: AppTypography.labelSmall.copyWith(
                                         color: isDark
                                             ? AppColors.gray400
@@ -430,29 +416,20 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     Text(
                                       '${AppFormatters.currency(currentGoal.currentSaved)} / ${AppFormatters.currency(currentGoal.totalTarget)}',
                                       style: AppTypography.titleMedium.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.emerald700,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? AppColors.emerald400
+                                            : AppColors.emerald700,
                                       ),
                                     ),
                                   ],
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                    vertical: AppSpacing.xs,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.emerald500.withValues(
-                                      alpha: 0.12,
-                                    ),
-                                    borderRadius: AppBorderRadius.smallBorder,
-                                  ),
-                                  child: Text(
-                                    '$percent% saved',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.emerald700,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                Text(
+                                  '$percent% saved',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: isDark
+                                        ? AppColors.darkTextSecondary
+                                        : AppColors.gray600,
                                   ),
                                 ),
                               ],
@@ -462,12 +439,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               borderRadius: AppBorderRadius.pillBorder,
                               child: LinearProgressIndicator(
                                 value: progress.clamp(0.0, 1.0),
-                                minHeight: 6,
+                                minHeight: 8,
                                 backgroundColor: isDark
-                                    ? AppColors.gray800
-                                    : AppColors.gray200,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.emerald600,
+                                    ? AppColors.darkSurfaceElevated
+                                    : AppColors.gray100,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isDark
+                                      ? AppColors.emerald400
+                                      : AppColors.emerald700,
                                 ),
                               ),
                             ),
@@ -476,7 +455,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               children: [
                                 Icon(
                                   Icons.calendar_today_rounded,
-                                  size: 14,
+                                  size: 16,
                                   color: isDark
                                       ? AppColors.gray400
                                       : AppColors.gray600,
@@ -509,7 +488,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                               ? AppColors.gray400
                                               : AppColors.gray600),
                                     fontWeight: currentGoal.isOverdue()
-                                        ? FontWeight.bold
+                                        ? FontWeight.w500
                                         : FontWeight.normal,
                                   ),
                                 ),
@@ -518,32 +497,22 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.xxl),
 
                       // Section 1: Locked Allocations by Account
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            size: 16,
-                            color: AppColors.emerald700,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            'Locked Funds by Account',
-                            style: AppTypography.labelLarge.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'Locked funds by account',
+                        style: AppTypography.labelLarge.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: AppSpacing.sm),
                       if (contributions.isEmpty)
                         CustomCard(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           child: Center(
                             child: Text(
-                              'No funds currently locked for this goal.',
+                              'No funds currently locked for this goal',
                               style: AppTypography.labelMedium.copyWith(
                                 color: isDark
                                     ? AppColors.gray400
@@ -573,19 +542,20 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(
-                                        AppSpacing.xs,
-                                      ),
+                                      width: 36,
+                                      height: 36,
                                       decoration: BoxDecoration(
-                                        color: AppColors.emerald500.withValues(
-                                          alpha: 0.1,
-                                        ),
+                                        color: isDark
+                                            ? AppColors.darkSurfaceElevated
+                                            : AppColors.gray100,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
-                                        Icons.account_balance_rounded,
-                                        color: AppColors.emerald700,
-                                        size: 16,
+                                      child: Icon(
+                                        Icons.account_balance_outlined,
+                                        color: isDark
+                                            ? AppColors.darkTextSecondary
+                                            : AppColors.gray600,
+                                        size: 18,
                                       ),
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
@@ -597,7 +567,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                           contrib['account_name'] ?? 'Account',
                                           style: AppTypography.bodyMedium
                                               .copyWith(
-                                                fontWeight: FontWeight.w600,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                         ),
                                         if (pct > 0)
@@ -617,34 +587,26 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 Text(
                                   AppFormatters.currency(amt),
                                   style: AppTypography.titleMedium.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.emerald700,
+                                    fontWeight: FontWeight.w500,
+                                    color: isDark
+                                        ? AppColors.darkText
+                                        : AppColors.gray900,
                                   ),
                                 ),
                               ],
                             ),
                           );
                         }),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.xxl),
 
                       // Section 2: Contribution & Activity History
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.history_rounded,
-                            size: 18,
-                            color: AppColors.emerald700,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            'Contribution & Activity History',
-                            style: AppTypography.labelLarge.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'Contribution & activity history',
+                        style: AppTypography.labelLarge.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: AppSpacing.sm),
                       if (transactions.isEmpty)
                         CustomCard(
                           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -660,7 +622,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
                                 Text(
-                                  'No transactions recorded for this goal yet.',
+                                  'No transactions recorded for this goal yet',
                                   style: AppTypography.labelMedium.copyWith(
                                     color: isDark
                                         ? AppColors.gray400
@@ -683,28 +645,24 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               tx['account_name'] as String? ?? 'Account';
 
                           IconData icon;
-                          Color typeColor;
                           String typeTitle;
                           String prefix;
 
                           switch (type) {
                             case 'goal_unlock':
                               icon = Icons.lock_open_rounded;
-                              typeColor = AppColors.warning;
-                              typeTitle = 'Unlocked Funds';
+                              typeTitle = 'Unlocked funds';
                               prefix = '−';
                               break;
                             case 'goal_payment':
-                              icon = Icons.payments_rounded;
-                              typeColor = AppColors.info;
-                              typeTitle = 'Goal Settlement';
+                              icon = Icons.payments_outlined;
+                              typeTitle = 'Goal settlement';
                               prefix = '−';
                               break;
                             case 'goal_lock':
                             default:
-                              icon = Icons.lock_rounded;
-                              typeColor = AppColors.emerald700;
-                              typeTitle = 'Locked Funds';
+                              icon = Icons.lock_outline_rounded;
+                              typeTitle = 'Locked funds';
                               prefix = '+';
                               break;
                           }
@@ -720,14 +678,21 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             child: Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.all(
-                                    AppSpacing.xs + 2,
-                                  ),
+                                  width: 36,
+                                  height: 36,
                                   decoration: BoxDecoration(
-                                    color: typeColor.withValues(alpha: 0.12),
+                                    color: isDark
+                                        ? AppColors.darkSurfaceElevated
+                                        : AppColors.gray100,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(icon, color: typeColor, size: 16),
+                                  child: Icon(
+                                    icon,
+                                    color: isDark
+                                        ? AppColors.darkTextSecondary
+                                        : AppColors.gray600,
+                                    size: 18,
+                                  ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
@@ -739,7 +704,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         typeTitle,
                                         style: AppTypography.bodyMedium
                                             .copyWith(
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                       ),
                                       Text(
@@ -756,7 +721,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                           note,
                                           style: AppTypography.labelSmall
                                               .copyWith(
-                                                fontStyle: FontStyle.italic,
                                                 color: isDark
                                                     ? AppColors.gray400
                                                     : AppColors.gray600,
@@ -773,8 +737,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     Text(
                                       '$prefix${AppFormatters.currency(amt)}',
                                       style: AppTypography.labelLarge.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: typeColor,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? AppColors.darkText
+                                            : AppColors.gray900,
                                       ),
                                     ),
                                     Row(
@@ -891,7 +857,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Edit Goal Allocation',
+                          'Edit goal allocation',
                           style: AppTypography.titleLarge,
                         ),
                         IconButton(
@@ -911,7 +877,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         labelText: 'Amount',
                         prefixText: '₹ ',
                         border: OutlineInputBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                         ),
                       ),
                     ),
@@ -920,9 +886,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(
                         Icons.calendar_today_rounded,
-                        color: AppColors.emerald600,
+                        color: AppColors.gray500,
                       ),
-                      title: const Text('Transaction Date'),
+                      title: const Text('Transaction date'),
                       subtitle: Text(
                         DateFormat('yyyy-MM-dd').format(selectedDate),
                       ),
@@ -964,9 +930,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       key: const Key('edit_goal_transaction_note_field'),
                       controller: noteController,
                       decoration: const InputDecoration(
-                        labelText: 'Note / Description',
+                        labelText: 'Note / description',
                         border: OutlineInputBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                         ),
                       ),
                     ),
@@ -1003,10 +969,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           if (!parentContext.mounted) return;
                           ScaffoldMessenger.of(parentContext).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                'Goal transaction updated successfully.',
-                              ),
-                              backgroundColor: AppColors.emerald700,
+                              content: Text('Goal transaction updated'),
                             ),
                           );
                         } catch (e) {
@@ -1020,17 +983,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         }
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.emerald700,
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.md,
                         ),
                         shape: const RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                         ),
                       ),
                       child: const Text(
-                        'Save Changes',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        'Save changes',
+                        style: TextStyle(fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -1058,23 +1020,23 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
     switch (type) {
       case 'goal_unlock':
-        title = 'Delete Goal Unlock?';
+        title = 'Delete goal unlock?';
         content =
             'This will delete the unlock record and re-lock ${AppFormatters.currency(amount)} into the goal.';
-        actionText = 'Delete & Re-lock';
+        actionText = 'Delete & re-lock';
         break;
       case 'goal_payment':
-        title = 'Delete Goal Payment?';
+        title = 'Delete goal payment?';
         content =
             'This will refund ${AppFormatters.currency(amount)} to $accountName and restore the locked goal balance.';
-        actionText = 'Delete & Restore';
+        actionText = 'Delete & restore';
         break;
       case 'goal_lock':
       default:
-        title = 'Delete Goal Lock?';
+        title = 'Delete goal lock?';
         content =
             'This will delete the lock record and release ${AppFormatters.currency(amount)} back to spendable funds in $accountName.';
-        actionText = 'Delete & Release';
+        actionText = 'Delete & release';
         break;
     }
 
@@ -1106,10 +1068,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         await onDeleted();
         if (!parentContext.mounted) return;
         ScaffoldMessenger.of(parentContext).showSnackBar(
-          const SnackBar(
-            content: Text('Goal transaction deleted successfully.'),
-            backgroundColor: AppColors.emerald700,
-          ),
+          const SnackBar(content: Text('Goal transaction deleted')),
         );
       } catch (e) {
         if (!parentContext.mounted) return;
@@ -1142,7 +1101,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (sheetCtx) {
           return StatefulBuilder(
@@ -1173,9 +1132,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Lock Funds for "${goal.name}"',
+                        'Lock funds for "${goal.name}"',
                         style: AppTypography.titleLarge.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -1189,7 +1148,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                       CustomInputField(
                         controller: amountController,
-                        label: 'Amount to Lock',
+                        label: 'Amount to lock',
                         prefixText: '₹ ',
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -1200,7 +1159,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       const SizedBox(height: AppSpacing.md),
 
                       AppChoicePickerField<int>(
-                        label: 'Source Account',
+                        label: 'Source account',
                         initialValue: selectedAccountId,
                         items: accounts.map((acc) {
                           final avail =
@@ -1208,7 +1167,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           return AppChoiceItem<int>(
                             value: acc.id!,
                             label: acc.name,
-                            subtitle: 'Available: ₹${avail.toStringAsFixed(0)}',
+                            subtitle:
+                                'Available: ${AppFormatters.currency(avail, hideDecimals: true)}',
                             icon: Icons.account_balance_rounded,
                           );
                         }).toList(),
@@ -1278,14 +1238,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimary,
                             shape: const RoundedRectangleBorder(
-                              borderRadius: AppBorderRadius.mediumBorder,
+                              borderRadius: AppBorderRadius.smallBorder,
                             ),
                           ),
                           child: const Text(
-                            'Confirm Lock Allocation',
+                            'Confirm lock allocation',
                             style: AppTypography.labelLarge,
                           ),
                         ),
@@ -1349,7 +1313,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (sheetCtx) {
           return StatefulBuilder(
@@ -1401,9 +1365,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Pay / Settle from "${goal.name}"',
+                        'Pay / settle from "${goal.name}"',
                         style: AppTypography.titleLarge.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -1450,10 +1414,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
-                                      'Settle All (${contributions.length} Accounts)',
+                                      'Settle all (${contributions.length} accounts)',
                                       style: AppTypography.labelMedium.copyWith(
                                         fontWeight: settleAllAccounts
-                                            ? FontWeight.bold
+                                            ? FontWeight.w500
                                             : FontWeight.w500,
                                         color: settleAllAccounts
                                             ? (isDark
@@ -1486,10 +1450,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
-                                      'Single Account',
+                                      'Single account',
                                       style: AppTypography.labelMedium.copyWith(
                                         fontWeight: !settleAllAccounts
-                                            ? FontWeight.bold
+                                            ? FontWeight.w500
                                             : FontWeight.w500,
                                         color: !settleAllAccounts
                                             ? (isDark
@@ -1511,12 +1475,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                       if (settleAllAccounts) ...[
                         Text(
-                          'Contributing Accounts Breakdown',
+                          'Contributing accounts breakdown',
                           style: AppTypography.labelMedium.copyWith(
                             color: isDark
                                 ? AppColors.gray300
                                 : AppColors.gray700,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -1538,7 +1502,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               color: isDark
                                   ? AppColors.darkSurfaceElevated
                                   : AppColors.gray50,
-                              borderRadius: AppBorderRadius.mediumBorder,
+                              borderRadius: AppBorderRadius.smallBorder,
                               border: Border.all(
                                 color: isOverLimit
                                     ? AppColors.danger
@@ -1559,7 +1523,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         accName,
                                         style: AppTypography.bodyMedium
                                             .copyWith(
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -1627,8 +1591,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     child: Text(
                                       'Max',
                                       style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.emerald700,
-                                        fontWeight: FontWeight.bold,
+                                        color: isDark
+                                            ? AppColors.darkTextSecondary
+                                            : AppColors.gray600,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ),
@@ -1645,25 +1611,25 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           decoration: BoxDecoration(
                             color: isDark
                                 ? AppColors.darkSurfaceElevated
-                                : AppColors.emerald50,
+                                : AppColors.gray100,
                             borderRadius: AppBorderRadius.smallBorder,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Total Settlement:',
+                                'Total settlement',
                                 style: AppTypography.labelMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w500,
                                   color: isDark
-                                      ? AppColors.gray200
-                                      : AppColors.emerald900,
+                                      ? AppColors.darkText
+                                      : AppColors.gray900,
                                 ),
                               ),
                               Text(
                                 AppFormatters.currency(totalAllPayment),
                                 style: AppTypography.titleMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w500,
                                   color: AppColors.emerald700,
                                 ),
                               ),
@@ -1673,7 +1639,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         const SizedBox(height: AppSpacing.md),
                       ] else ...[
                         AppChoicePickerField<int>(
-                          label: 'Pay From Account',
+                          label: 'Pay from account',
                           initialValue: selectedAccountId,
                           items: contributions.map((c) {
                             final accId = (c['account_id'] as num).toInt();
@@ -1712,7 +1678,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                         CustomInputField(
                           controller: singleAmountController,
-                          label: 'Payment Amount',
+                          label: 'Payment amount',
                           prefixText: '₹ ',
                           hint: '0.00',
                           keyboardType: const TextInputType.numberWithOptions(
@@ -1747,8 +1713,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               child: Text(
                                 'Max',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.emerald700,
-                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.gray600,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -1758,12 +1726,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ],
 
                       AppChoicePickerField<int?>(
-                        label: 'Expense Category (Optional)',
+                        label: 'Expense category (optional)',
                         initialValue: selectedCategoryId,
                         items: [
                           const AppChoiceItem<int?>(
                             value: null,
-                            label: 'No Category / Sinking Fund',
+                            label: 'No category / sinking fund',
                             icon: Icons.label_off_outlined,
                           ),
                           ...categories.map((cat) {
@@ -1782,10 +1750,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       const SizedBox(height: AppSpacing.md),
 
                       Text(
-                        'Payment Date',
+                        'Payment date',
                         style: AppTypography.labelMedium.copyWith(
                           color: isDark ? AppColors.gray300 : AppColors.gray700,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -1801,7 +1769,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             setStateSheet(() => selectedDate = picked);
                           }
                         },
-                        borderRadius: AppBorderRadius.mediumBorder,
+                        borderRadius: AppBorderRadius.smallBorder,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.lg,
@@ -1811,11 +1779,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             color: isDark
                                 ? AppColors.darkSurface
                                 : AppColors.gray50,
-                            borderRadius: AppBorderRadius.mediumBorder,
+                            borderRadius: AppBorderRadius.smallBorder,
                             border: Border.all(
                               color: isDark
                                   ? AppColors.darkBorder
-                                  : AppColors.gray300,
+                                  : AppColors.gray200,
                             ),
                           ),
                           child: Row(
@@ -1840,8 +1808,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               Text(
                                 'Change',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.emerald700,
-                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.gray600,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
@@ -1852,7 +1822,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                       CustomInputField(
                         controller: noteController,
-                        label: 'Note / Payee (Optional)',
+                        label: 'Note / payee (optional)',
                         hint: 'e.g. Annual premium policy #5829',
                         prefixIcon: Icons.notes_rounded,
                       ),
@@ -1893,7 +1863,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                       if (amountsPerAccount.isEmpty) {
                                         await AppDialogs.showWarning(
                                           context,
-                                          message: 'Please enter an amount > 0',
+                                          message: 'Enter an amount greater than zero',
                                         );
                                         return;
                                       }
@@ -1918,7 +1888,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Payment of ${AppFormatters.currency(totalAllPayment)} recorded across ${amountsPerAccount.length} accounts!',
+                                              'Payment of ${AppFormatters.currency(totalAllPayment)} recorded across ${amountsPerAccount.length} accounts',
                                             ),
                                             backgroundColor:
                                                 AppColors.emerald700,
@@ -1947,7 +1917,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Payment of ${AppFormatters.currency(singleVal)} recorded and funds released!',
+                                              'Payment of ${AppFormatters.currency(singleVal)} recorded and funds released',
                                             ),
                                             backgroundColor:
                                                 AppColors.emerald700,
@@ -1959,15 +1929,19 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     if (mounted) {
                                       await AppDialogs.showWarning(
                                         context,
-                                        title: 'Payment Failed',
+                                        title: 'Payment failed',
                                         message: e.toString(),
                                       );
                                     }
                                   }
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimary,
                             disabledBackgroundColor: isDark
                                 ? AppColors.gray800
                                 : AppColors.gray300,
@@ -1975,13 +1949,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 ? AppColors.gray500
                                 : AppColors.gray500,
                             shape: const RoundedRectangleBorder(
-                              borderRadius: AppBorderRadius.mediumBorder,
+                              borderRadius: AppBorderRadius.smallBorder,
                             ),
                           ),
                           child: Text(
                             settleAllAccounts
-                                ? 'Confirm Payment (${AppFormatters.currency(totalAllPayment)})'
-                                : 'Confirm Payment',
+                                ? 'Confirm payment (${AppFormatters.currency(totalAllPayment)})'
+                                : 'Confirm payment',
                             style: AppTypography.labelLarge,
                           ),
                         ),
@@ -2035,7 +2009,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (sheetCtx) {
           return StatefulBuilder(
@@ -2085,9 +2059,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Unlock Funds from "${goal.name}"',
+                        'Unlock funds from "${goal.name}"',
                         style: AppTypography.titleLarge.copyWith(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -2134,10 +2108,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
-                                      'Specific Account',
+                                      'Specific account',
                                       style: AppTypography.labelMedium.copyWith(
                                         fontWeight: !unlockAllAccounts
-                                            ? FontWeight.bold
+                                            ? FontWeight.w500
                                             : FontWeight.w500,
                                         color: !unlockAllAccounts
                                             ? (isDark
@@ -2170,10 +2144,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     ),
                                     alignment: Alignment.center,
                                     child: Text(
-                                      'Unlock All Accounts',
+                                      'Unlock all accounts',
                                       style: AppTypography.labelMedium.copyWith(
                                         fontWeight: unlockAllAccounts
-                                            ? FontWeight.bold
+                                            ? FontWeight.w500
                                             : FontWeight.w500,
                                         color: unlockAllAccounts
                                             ? (isDark
@@ -2200,7 +2174,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             color: isDark
                                 ? AppColors.darkSurfaceElevated
                                 : AppColors.gray50,
-                            borderRadius: AppBorderRadius.mediumBorder,
+                            borderRadius: AppBorderRadius.smallBorder,
                             border: Border.all(
                               color: isDark
                                   ? AppColors.darkBorder
@@ -2211,9 +2185,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Accounts to be unlocked:',
+                                'Accounts to be unlocked',
                                 style: AppTypography.labelMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w500,
                                   color: isDark
                                       ? AppColors.gray200
                                       : AppColors.gray800,
@@ -2244,7 +2218,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         AppFormatters.currency(amt),
                                         style: AppTypography.labelSmall
                                             .copyWith(
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                       ),
                                     ],
@@ -2257,9 +2231,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Total to Unlock:',
+                                    'Total to unlock',
                                     style: AppTypography.labelMedium.copyWith(
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                   Text(
@@ -2267,8 +2241,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                       totalLockedAcrossAccounts,
                                     ),
                                     style: AppTypography.titleMedium.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.warning,
+                                      fontWeight: FontWeight.w500,
+                                      color: isDark
+                                          ? AppColors.darkText
+                                          : AppColors.gray900,
                                     ),
                                   ),
                                 ],
@@ -2279,7 +2255,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         const SizedBox(height: AppSpacing.md),
                       ] else ...[
                         AppChoicePickerField<int>(
-                          label: 'Release To Account',
+                          label: 'Release to account',
                           initialValue: selectedAccountId,
                           items: contributions.map((c) {
                             final accId = (c['account_id'] as num).toInt();
@@ -2318,7 +2294,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                         CustomInputField(
                           controller: amountController,
-                          label: 'Amount to Unlock',
+                          label: 'Amount to unlock',
                           prefixText: '₹ ',
                           hint: '0.00',
                           keyboardType: const TextInputType.numberWithOptions(
@@ -2355,8 +2331,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               child: Text(
                                 'Max',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.emerald700,
-                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.gray600,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -2367,7 +2345,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                       CustomInputField(
                         controller: noteController,
-                        label: 'Note (Optional)',
+                        label: 'Note (optional)',
                         hint: 'e.g. Changed priority, emergency liquidity',
                         prefixIcon: Icons.notes_rounded,
                       ),
@@ -2416,7 +2394,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Unlocked ${AppFormatters.currency(totalLockedAcrossAccounts)} across ${amountsPerAccount.length} accounts back to usable balances!',
+                                              'Unlocked ${AppFormatters.currency(totalLockedAcrossAccounts)} across ${amountsPerAccount.length} accounts back to usable balances',
                                             ),
                                             backgroundColor:
                                                 AppColors.emerald700,
@@ -2444,7 +2422,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Unlocked ${AppFormatters.currency(enteredAmount)} back to usable balance!',
+                                              'Unlocked ${AppFormatters.currency(enteredAmount)} back to usable balance',
                                             ),
                                             backgroundColor:
                                                 AppColors.emerald700,
@@ -2456,15 +2434,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                     if (mounted) {
                                       await AppDialogs.showWarning(
                                         context,
-                                        title: 'Unlock Failed',
+                                        title: 'Unlock failed',
                                         message: e.toString(),
                                       );
                                     }
                                   }
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.warning,
-                            foregroundColor: Colors.black87,
                             disabledBackgroundColor: isDark
                                 ? AppColors.gray800
                                 : AppColors.gray300,
@@ -2472,14 +2448,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 ? AppColors.gray500
                                 : AppColors.gray500,
                             shape: const RoundedRectangleBorder(
-                              borderRadius: AppBorderRadius.mediumBorder,
+                              borderRadius: AppBorderRadius.smallBorder,
                             ),
                           ),
                           child: Text(
                             unlockAllAccounts
-                                ? 'Unlock All (${AppFormatters.currency(totalLockedAcrossAccounts)})'
-                                : 'Unlock Funds',
-                            style: AppTypography.titleMedium,
+                                ? 'Unlock all (${AppFormatters.currency(totalLockedAcrossAccounts)})'
+                                : 'Unlock funds',
+                            style: AppTypography.labelLarge,
                           ),
                         ),
                       ),
@@ -2502,14 +2478,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
         ? (_totalLocked / _totalTarget)
         : 0.0;
 
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+
     return Scaffold(
       backgroundColor: widget.isEmbedded ? Colors.transparent : null,
       appBar: (!widget.isEmbedded && Navigator.canPop(context))
           ? AppBar(
-              title: const Text('Sinking Funds'),
+              title: const Text('Sinking funds'),
               actions: [
                 IconButton(
-                  tooltip: 'New Goal',
+                  tooltip: 'New goal',
                   icon: const Icon(Icons.add_rounded),
                   onPressed: _showAddGoalDialog,
                 ),
@@ -2529,55 +2507,46 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   AppSpacing.lg,
                   AppSpacing.md,
                   AppSpacing.lg,
-                  120,
+                  AppSpacing.xxxl,
                 ),
                 children: [
                   // 1. TOP SINKING FUNDS OVERVIEW
                   _buildHeaderCard(isDark, totalProgress),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.xxxl),
 
-                  // 2. SECTION TITLE WITH ACTION PILL
+                  // 2. SECTION TITLE WITH ACTION
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Active Sinking Funds',
-                            style: AppTypography.titleLarge.copyWith(
-                              fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'Active sinking funds',
+                            style: AppTypography.titleMedium.copyWith(
+                              fontWeight: FontWeight.w500,
                             ),
+                            children: [
+                              TextSpan(
+                                text: ' · ${_goals.length}',
+                                style: AppTypography.titleMedium.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                  color: muted,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            '${_goals.length} Goals',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: isDark
-                                  ? AppColors.gray400
-                                  : AppColors.gray600,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       FilledButton.icon(
                         key: const Key('goals_add_pill_btn'),
                         onPressed: _showAddGoalDialog,
                         icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text(
-                          'New Goal',
-                          style: AppTypography.labelMedium,
-                        ),
+                        label: const Text('New goal'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.emerald700,
-                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 36),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
+                            horizontal: AppSpacing.md,
                           ),
                           visualDensity: VisualDensity.compact,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
                         ),
                       ),
                     ],
@@ -2587,6 +2556,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   // 3. GOALS LIST
                   if (_goals.isEmpty)
                     CustomCard(
+                      shadow: isDark ? null : AppShadows.subtle,
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -2594,16 +2564,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             children: [
                               Icon(
                                 Icons.savings_outlined,
-                                size: 48,
-                                color: isDark
-                                    ? AppColors.gray600
-                                    : AppColors.gray400,
+                                size: 32,
+                                color: muted,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               Text(
                                 'No sinking funds or goals yet',
                                 style: AppTypography.titleMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xs),
@@ -2612,19 +2580,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                 textAlign: TextAlign.center,
                                 style: AppTypography.bodyMedium.copyWith(
                                   color: isDark
-                                      ? AppColors.gray400
+                                      ? AppColors.darkTextSecondary
                                       : AppColors.gray600,
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.lg),
                               FilledButton.icon(
                                 onPressed: _showAddGoalDialog,
                                 icon: const Icon(Icons.add_rounded, size: 18),
-                                label: const Text('New Goal'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.emerald700,
-                                  foregroundColor: Colors.white,
-                                ),
+                                label: const Text('New goal'),
                               ),
                             ],
                           ),
@@ -2633,8 +2597,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     )
                   else
                     ..._goals.map((goal) => _buildGoalCard(goal, isDark)),
-
-                  const SizedBox(height: AppSpacing.huge),
                 ],
               ),
             ),
@@ -2642,16 +2604,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
   }
 
   Widget _buildHeaderCard(bool isDark, double totalProgress) {
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     return Container(
       key: WalkthroughKeys.goalsSummaryKey,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.white,
-        borderRadius: AppBorderRadius.xlargeBorder,
+        borderRadius: AppBorderRadius.largeBorder,
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.gray200,
           width: 1,
         ),
-        boxShadow: isDark ? [] : [AppShadows.level1],
+        boxShadow: isDark ? [] : [AppShadows.subtle],
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -2661,39 +2625,22 @@ class _GoalsScreenState extends State<GoalsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Locked Funds',
+                'Total locked funds',
                 style: AppTypography.labelMedium.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  fontWeight: FontWeight.w600,
+                  color: secondary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.warning.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.pillBorder,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.lock_rounded,
-                      size: 12,
-                      color: AppColors.warning,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Reserved for Goals',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.warning,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock_outline_rounded, size: 16, color: muted),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'Reserved for goals',
+                    style: AppTypography.labelSmall.copyWith(color: muted),
+                  ),
+                ],
               ),
             ],
           ),
@@ -2701,120 +2648,87 @@ class _GoalsScreenState extends State<GoalsScreen> {
           Text(
             AppFormatters.currency(_totalLocked),
             style: AppTypography.displayLarge.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w500,
               color: isDark ? AppColors.darkText : AppColors.gray900,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
+          DoubleRule(
+            width: 40,
+            color: isDark ? AppColors.emerald400 : AppColors.emerald600,
+          ),
+          const SizedBox(height: AppSpacing.lg),
 
           ClipRRect(
             borderRadius: AppBorderRadius.pillBorder,
             child: LinearProgressIndicator(
               value: totalProgress.clamp(0.0, 1.0),
-              minHeight: 10,
+              minHeight: 8,
               backgroundColor: isDark
-                  ? AppColors.darkBorder
-                  : AppColors.gray200,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.emerald600,
+                  ? AppColors.darkSurfaceElevated
+                  : AppColors.gray100,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isDark ? AppColors.emerald400 : AppColors.emerald700,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 '${(totalProgress * 100).toStringAsFixed(0)}% of total targets saved',
-                style: AppTypography.labelSmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
-                ),
+                style: AppTypography.labelSmall.copyWith(color: muted),
               ),
               Text(
-                'Target: ${AppFormatters.currency(_totalTarget)}',
-                style: AppTypography.labelSmall.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.emerald700,
-                ),
+                'Target ${AppFormatters.currency(_totalTarget)}',
+                style: AppTypography.labelSmall.copyWith(color: secondary),
               ),
             ],
           ),
           if (_goals.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            Container(
+            const SizedBox(height: AppSpacing.lg),
+            Divider(
+              height: 1,
+              color: isDark ? AppColors.darkBorder : AppColors.gray200,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
               key: const Key('goals_total_recommended_monthly_contribution'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm + 2,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.emerald500.withValues(
-                  alpha: isDark ? 0.15 : 0.08,
-                ),
-                borderRadius: AppBorderRadius.mediumBorder,
-                border: Border.all(
-                  color: AppColors.emerald500.withValues(
-                    alpha: isDark ? 0.3 : 0.2,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Total recommended monthly contribution',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: secondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        _totalRecommendedMonthlyContribution > 0
+                            ? 'Combined next month recommendation across goals'
+                            : 'All goals fully funded or no deadlines set',
+                        style: AppTypography.labelSmall.copyWith(color: muted),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald500.withValues(alpha: 0.16),
-                      borderRadius: AppBorderRadius.smallBorder,
-                    ),
-                    child: const Icon(
-                      Icons.trending_up_rounded,
-                      size: 20,
-                      color: AppColors.emerald600,
-                    ),
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  _totalRecommendedMonthlyContribution > 0
+                      ? '${AppFormatters.currency(_totalRecommendedMonthlyContribution)} / month'
+                      : '${AppFormatters.currency(0)} / month',
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? AppColors.darkText : AppColors.gray900,
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Total Recommended Monthly Contribution',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray300
-                                : AppColors.gray700,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _totalRecommendedMonthlyContribution > 0
-                              ? '${AppFormatters.currency(_totalRecommendedMonthlyContribution)} / month'
-                              : '${AppFormatters.currency(0)} / month',
-                          style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? AppColors.emerald300
-                                : AppColors.emerald700,
-                          ),
-                        ),
-                        Text(
-                          _totalRecommendedMonthlyContribution > 0
-                              ? 'Combined next month recommendation across goals'
-                              : 'All goals fully funded or no deadlines set',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ],
@@ -2885,8 +2799,8 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
         borderRadius: AppBorderRadius.xlargeBorder,
       ),
       title: Text(
-        'Edit Sinking Fund',
-        style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
+        'Edit sinking fund',
+        style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w500),
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -2896,7 +2810,7 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
             children: [
               CustomInputField(
                 controller: _nameController,
-                label: 'Goal Name',
+                label: 'Goal name',
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? 'Please enter a goal name'
                     : null,
@@ -2904,7 +2818,7 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
               const SizedBox(height: AppSpacing.md),
               CustomInputField(
                 controller: _targetController,
-                label: 'Target Amount',
+                label: 'Target amount',
                 prefixText: '₹ ',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -2925,7 +2839,7 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
                   horizontal: AppSpacing.md,
                 ),
                 title: Text(
-                  'Target Date',
+                  'Target date',
                   style: AppTypography.labelSmall.copyWith(
                     color: isDark ? AppColors.gray400 : AppColors.gray600,
                   ),
@@ -2933,12 +2847,12 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
                 subtitle: Text(
                   DateFormat('MMM dd, yyyy').format(_targetDate),
                   style: AppTypography.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 trailing: const Icon(
                   Icons.calendar_month_rounded,
-                  color: AppColors.emerald700,
+                  color: AppColors.gray500,
                 ),
                 onTap: () async {
                   final picked = await showDatePicker(
@@ -2952,9 +2866,9 @@ class _EditGoalDialogState extends State<EditGoalDialog> {
                   }
                 },
                 shape: RoundedRectangleBorder(
-                  borderRadius: AppBorderRadius.mediumBorder,
+                  borderRadius: AppBorderRadius.smallBorder,
                   side: BorderSide(
-                    color: isDark ? AppColors.darkBorder : AppColors.gray300,
+                    color: isDark ? AppColors.darkBorder : AppColors.gray200,
                   ),
                 ),
                 tileColor: isDark ? AppColors.darkSurface : AppColors.gray50,
@@ -3032,40 +2946,38 @@ class GoalCard extends StatelessWidget {
       currencyFormatter: AppFormatters.currency,
     );
 
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+    final accent = isDark ? AppColors.emerald400 : AppColors.emerald700;
+
+    Widget iconAction({
+      Key? key,
+      required IconData icon,
+      required String tooltip,
+      required VoidCallback onPressed,
+    }) {
+      return IconButton(
+        key: key,
+        icon: Icon(icon, size: 20, color: secondary),
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        constraints: const BoxConstraints(
+          minWidth: AppComponentSizes.minTouchTarget,
+          minHeight: AppComponentSizes.minTouchTarget,
+        ),
+        tooltip: tooltip,
+        onPressed: onPressed,
+      );
+    }
+
     return CustomCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      border: isCompleted
-          ? Border.all(
-              color: AppColors.emerald500.withValues(alpha: isDark ? 0.6 : 0.8),
-              width: 1.5,
-            )
-          : null,
-      borderLeftColor: isCompleted ? AppColors.emerald500 : null,
-      borderLeftWidth: 4.0,
-      backgroundColor: isCompleted
-          ? (isDark
-                ? AppColors.emerald900.withValues(alpha: 0.12)
-                : AppColors.emerald50.withValues(alpha: 0.35))
-          : null,
+      shadow: isDark ? null : AppShadows.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header Row
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
-                child: const Icon(
-                  Icons.savings_rounded,
-                  color: AppColors.emerald600,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3073,296 +2985,172 @@ class GoalCard extends StatelessWidget {
                     Text(
                       goal.name,
                       style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       progress >= 1.0
-                          ? 'Goal reached! Ready to settle'
-                          : '₹${remaining.toStringAsFixed(0)} left to save',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: progress >= 1.0
-                            ? AppColors.emerald600
-                            : (isDark ? AppColors.gray400 : AppColors.gray600),
-                        fontWeight: progress >= 1.0
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
+                          ? 'Goal reached, ready to settle'
+                          : '${AppFormatters.currency(remaining, hideDecimals: true)} left to save',
+                      style: AppTypography.labelSmall.copyWith(color: muted),
                     ),
                   ],
                 ),
               ),
               if (onUnlock != null && goal.currentSaved > 0)
-                IconButton(
+                iconAction(
                   key: Key('goal_card_unlock_${goal.id ?? 0}'),
-                  icon: const Icon(
-                    Icons.lock_open_rounded,
-                    size: 20,
-                    color: AppColors.warning,
-                  ),
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  constraints: const BoxConstraints(
-                    minWidth: AppComponentSizes.minTouchTarget,
-                    minHeight: AppComponentSizes.minTouchTarget,
-                  ),
-                  tooltip: 'Unlock Funds',
-                  onPressed: onUnlock,
+                  icon: Icons.lock_open_rounded,
+                  tooltip: 'Unlock funds',
+                  onPressed: onUnlock!,
                 ),
               if (onHistory != null)
-                IconButton(
-                  icon: Icon(
-                    Icons.history_rounded,
-                    size: 20,
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  constraints: const BoxConstraints(
-                    minWidth: AppComponentSizes.minTouchTarget,
-                    minHeight: AppComponentSizes.minTouchTarget,
-                  ),
-                  tooltip: 'Contribution Breakdown',
-                  onPressed: onHistory,
+                iconAction(
+                  icon: Icons.history_rounded,
+                  tooltip: 'Contribution breakdown',
+                  onPressed: onHistory!,
                 ),
               if (onEdit != null)
-                IconButton(
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  constraints: const BoxConstraints(
-                    minWidth: AppComponentSizes.minTouchTarget,
-                    minHeight: AppComponentSizes.minTouchTarget,
-                  ),
-                  tooltip: 'Edit Goal',
-                  onPressed: onEdit,
+                iconAction(
+                  icon: Icons.edit_outlined,
+                  tooltip: 'Edit goal',
+                  onPressed: onEdit!,
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Progress Bar
+          // Saved / target: the one figure on the card that carries weight
           Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: ClipRRect(
-                  borderRadius: AppBorderRadius.pillBorder,
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0.0, 1.0),
-                    minHeight: 8,
-                    backgroundColor: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.gray200,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.emerald600,
+                child: Text.rich(
+                  TextSpan(
+                    text: AppFormatters.currency(goal.currentSaved),
+                    style: AppTypography.titleMedium.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? AppColors.darkText : AppColors.gray900,
                     ),
+                    children: [
+                      TextSpan(
+                        text: ' / ${AppFormatters.currency(goal.totalTarget)}',
+                        style: AppTypography.bodySmall.copyWith(color: muted),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
               Text(
                 '${(progress * 100).toStringAsFixed(0)}%',
-                style: AppTypography.labelSmall.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.emerald600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Locked: ₹${goal.currentSaved.toStringAsFixed(0)}',
-                style: AppTypography.labelSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.gray300 : AppColors.gray800,
-                ),
-              ),
-              Text(
-                'Target: ₹${goal.totalTarget.toStringAsFixed(0)}',
-                style: AppTypography.labelSmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
-                ),
+                style: AppTypography.labelSmall.copyWith(color: secondary),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
 
-          // Target Date & Deadline Badge Row
+          // Progress Bar
+          ClipRRect(
+            borderRadius: AppBorderRadius.pillBorder,
+            child: LinearProgressIndicator(
+              value: progress.clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: isDark
+                  ? AppColors.darkSurfaceElevated
+                  : AppColors.gray100,
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          // Target date & deadline status
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 13,
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Due ${goal.formattedTargetDate}',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: isCompleted
-                      ? AppColors.emerald500.withValues(alpha: 0.15)
-                      : isOverdue
-                      ? AppColors.danger.withValues(alpha: 0.15)
-                      : (isDark
-                            ? AppColors.darkSurfaceElevated
-                            : AppColors.gray100),
-                  borderRadius: AppBorderRadius.pillBorder,
-                  border: Border.all(
-                    color: isCompleted
-                        ? AppColors.emerald500.withValues(alpha: 0.3)
-                        : isOverdue
-                        ? AppColors.danger.withValues(alpha: 0.3)
-                        : (isDark ? AppColors.darkBorder : AppColors.gray200),
-                    width: 0.5,
-                  ),
-                ),
+              Expanded(
                 child: Text(
-                  goal.deadlineStatusText(),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isCompleted
-                        ? AppColors.emerald600
-                        : isOverdue
-                        ? AppColors.danger
-                        : (isDark ? AppColors.gray300 : AppColors.gray700),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 10,
-                  ),
+                  'Due ${goal.formattedTargetDate}',
+                  style: AppTypography.labelSmall.copyWith(color: muted),
+                ),
+              ),
+              Text(
+                goal.deadlineStatusText(),
+                style: AppTypography.labelSmall.copyWith(
+                  color: isOverdue ? AppColors.danger : muted,
                 ),
               ),
             ],
           ),
 
-          // Recommended Monthly Savings Pace or Overdue warning banner
+          // Recommended monthly savings pace, overdue warning, or completed state
           if (!isCompleted && pace != null && pace > 0) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.emerald500.withValues(alpha: 0.08),
-                borderRadius: AppBorderRadius.mediumBorder,
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.trending_up_rounded,
-                    size: 14,
-                    color: AppColors.emerald600,
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.trending_up_rounded, size: 16, color: muted),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    adviceText ??
+                        'Save ~${AppFormatters.currency(pace)}/mo to hit target on time',
+                    style: AppTypography.labelSmall.copyWith(color: secondary),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      adviceText ??
-                          'Save ~${AppFormatters.currency(pace)}/mo to hit target on time',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark
-                            ? AppColors.emerald400
-                            : AppColors.emerald800,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ] else if (isOverdue) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.08),
-                borderRadius: AppBorderRadius.mediumBorder,
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 14,
-                    color: AppColors.danger,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Target date passed — ₹${remaining.toStringAsFixed(0)} still needed',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.danger,
-                        fontWeight: FontWeight.w600,
-                      ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 16,
+                  color: AppColors.danger,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Target date passed — ₹${remaining.toStringAsFixed(0)} still needed',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.danger,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
           if (isCompleted) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.emerald500.withValues(alpha: 0.12),
-                borderRadius: AppBorderRadius.mediumBorder,
-                border: Border.all(
-                  color: AppColors.emerald500.withValues(alpha: 0.25),
-                  width: 1,
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 16,
+                  color: AppColors.success,
                 ),
-              ),
-              child: Row(
-                children: [
-                  const Text('🎉', style: TextStyle(fontSize: 14)),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      'Ready to Settle • Sinking fund 100% funded',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark
-                            ? AppColors.emerald400
-                            : AppColors.emerald800,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Ready to settle · sinking fund 100% funded',
+                    style: AppTypography.labelSmall.copyWith(color: secondary),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
 
           // Action Buttons
           Row(
             children: [
               Expanded(
                 child: CustomButton(
-                  label: 'Lock Funds',
+                  label: 'Lock funds',
                   icon: Icons.lock_outline_rounded,
                   variant: ButtonVariant.secondary,
                   height: AppComponentSizes.buttonHeightSmall,
@@ -3372,7 +3160,7 @@ class GoalCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: CustomButton(
-                  label: 'Pay / Settle',
+                  label: 'Pay / settle',
                   icon: Icons.payment_rounded,
                   variant: ButtonVariant.outlined,
                   height: AppComponentSizes.buttonHeightSmall,

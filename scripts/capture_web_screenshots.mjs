@@ -16,12 +16,12 @@ const MARKERS = [
   // Light Mode
   { id: '01-dashboard-light', route: '/#/dashboard', theme: 'light', name: 'Dashboard Overview' },
   { id: '01b-dashboard-privacy-light', route: '/#/dashboard', theme: 'light', name: 'Dashboard Privacy Mode' },
-  { id: '05-budget-light', route: '/#/accounts/budgets', theme: 'light', name: 'Monthly Budgets' },
+  { id: '05-budget-light', route: '/#/accounts/budgets', theme: 'light', name: 'Monthly budgets' },
   { id: '08-goals-light', route: '/#/accounts/sinking-funds', theme: 'light', name: 'Sinking Funds & Goals' },
-  { id: '12-accounts-light', route: '/#/accounts', theme: 'light', name: 'My Accounts' },
-  { id: '15-activity-ledger-light', route: '/#/ledger', theme: 'light', name: 'Activity Ledger' },
-  { id: '16-analytics-trends-light', route: '/#/analytics', theme: 'light', name: 'Spending Analytics' },
-  { id: '18-backup-restore-light', route: '/#/settings', theme: 'light', name: 'Settings & Data Backup' },
+  { id: '12-accounts-light', route: '/#/accounts', theme: 'light', name: 'Accounts' },
+  { id: '15-activity-ledger-light', route: '/#/ledger', theme: 'light', name: 'Activity ledger' },
+  { id: '16-analytics-trends-light', route: '/#/analytics', theme: 'light', name: 'Spending analytics' },
+  { id: '18-backup-restore-light', route: '/#/settings', theme: 'light', name: 'Settings' },
 
   // Dark Mode
   { id: '19-dashboard-dark', route: '/#/dashboard', theme: 'dark', name: 'Dashboard Overview (Dark)' },
