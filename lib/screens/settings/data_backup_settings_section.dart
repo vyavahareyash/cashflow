@@ -45,7 +45,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSectionHeader('Backup & Data Portability', isDark),
+        _buildSectionHeader('Backup & data portability', isDark),
         const SizedBox(height: AppSpacing.xs),
         _buildBackupGroupCard(isDark),
         if (_statusMessage.isNotEmpty) ...[
@@ -54,34 +54,28 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             key: const Key('backup_status_message_banner'),
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceElevated
-                  : AppColors.emerald50,
-              border: Border.all(
-                color: AppColors.emerald500.withValues(alpha: 0.3),
-              ),
-              borderRadius: AppBorderRadius.mediumBorder,
+              color: _raised(isDark),
+              borderRadius: AppBorderRadius.smallBorder,
             ),
             child: Text(
               _statusMessage,
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.emerald400 : AppColors.emerald800,
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
               ),
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.xl),
-        _buildSectionHeader('Live Device Sync', isDark),
+        const SizedBox(height: AppSpacing.xxxl),
+        _buildSectionHeader('Live device sync', isDark),
         const SizedBox(height: AppSpacing.xs),
         _buildLiveSyncCard(isDark),
-        const SizedBox(height: AppSpacing.xl),
-        _buildSectionHeader('Demo & Testing', isDark),
+        const SizedBox(height: AppSpacing.xxxl),
+        _buildSectionHeader('Demo & testing', isDark),
         const SizedBox(height: AppSpacing.xs),
         _buildDemoDataCard(isDark),
-        const SizedBox(height: AppSpacing.xxl),
-        _buildSectionHeader('Danger Zone', isDark, isDanger: true),
+        const SizedBox(height: AppSpacing.xxxl),
+        _buildSectionHeader('Danger zone', isDark, isDanger: true),
         const SizedBox(height: AppSpacing.xs),
         _buildDangerZoneCard(isDark),
       ],
@@ -127,7 +121,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
   ) async {
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Exporting ${format.name.toUpperCase()}...';
+      _statusMessage = 'Exporting ${format.name.toUpperCase()}…';
     });
 
     String? path;
@@ -161,7 +155,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
       });
       _showFeedback(
         path != null
-            ? '${format.name.toUpperCase()} exported successfully!'
+            ? '${format.name.toUpperCase()} exported successfully'
             : 'Export cancelled or failed',
         isError: path == null,
       );
@@ -174,11 +168,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-        title: Text(
-          'Import & Restore Data',
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        title: const Text(
+          'Import & restore data',
+          style: AppTypography.titleMedium,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -186,15 +178,14 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
           children: [
             Text(
               'Select the backup file format you want to restore:',
-              style: AppTypography.labelSmall.copyWith(
-                color: isDark ? AppColors.gray400 : AppColors.gray600,
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             _buildDialogOptionTile(
-              icon: Icons.storage_rounded,
-              iconColor: AppColors.emerald700,
-              title: 'SQLite Database (.db)',
+              icon: Icons.storage_outlined,
+              title: 'SQLite database (.db)',
               subtitle: 'Full binary database restore',
               isDark: isDark,
               onTap: () {
@@ -202,11 +193,10 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
                 unawaited(_handleImport());
               },
             ),
-            const Divider(height: 1),
+            Divider(height: 1, color: _hairline(isDark)),
             _buildDialogOptionTile(
               icon: Icons.data_object_rounded,
-              iconColor: AppColors.purple,
-              title: 'JSON Backup (.json)',
+              title: 'JSON backup (.json)',
               subtitle: 'Restore accounts, categories & transactions',
               isDark: isDark,
               onTap: () {
@@ -228,47 +218,52 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
 
   Widget _buildDialogOptionTile({
     required IconData icon,
-    required Color iconColor,
     required String title,
     required String subtitle,
     required bool isDark,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: ListTile(
-        onTap: onTap,
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xxs,
-        ),
-        leading: Container(
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.12),
-            borderRadius: AppBorderRadius.smallBorder,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppBorderRadius.smallBorder,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.sm,
           ),
-          child: Icon(icon, color: iconColor, size: 20),
-        ),
-        title: Text(
-          title,
-          style: AppTypography.labelLarge.copyWith(
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.darkText : AppColors.gray900,
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: _textSecondary(isDark)),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: _textPrimary(isDark),
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _textSecondary(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: _textMuted(isDark),
+              ),
+            ],
           ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: AppTypography.labelSmall.copyWith(
-            color: isDark ? AppColors.gray400 : AppColors.gray600,
-            fontSize: 11,
-          ),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right_rounded,
-          size: 18,
-          color: AppColors.gray400,
         ),
       ),
     );
@@ -278,7 +273,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Replace Database?'),
+        title: const Text('Replace database?'),
         content: const Text(
           'This will permanently replace ALL your current data '
           '(accounts, transactions, goals, budgets) with the imported file.\n\n'
@@ -290,9 +285,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             child: const Text('Cancel'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Replace Everything'),
+            child: const Text('Replace everything'),
           ),
         ],
       ),
@@ -301,7 +296,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
 
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Importing database...';
+      _statusMessage = 'Importing database…';
     });
 
     final success = await DatabaseHelper.instance.importDatabase();
@@ -311,12 +306,12 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
       setState(() {
         _isProcessing = false;
         _statusMessage = success
-            ? 'Database imported successfully! Please refresh screens.'
+            ? 'Database imported successfully. Please refresh screens.'
             : (error ?? 'Import cancelled');
       });
       _showFeedback(
         success
-            ? 'Database imported successfully! Screens updated.'
+            ? 'Database imported successfully. Screens updated.'
             : (error ?? 'Import cancelled'),
         isError: !success && error != null,
       );
@@ -328,7 +323,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Replace All Data?'),
+        title: const Text('Replace all data?'),
         content: const Text(
           'This will permanently delete ALL your current data '
           'and replace it with the imported JSON.\n\n'
@@ -340,9 +335,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             child: const Text('Cancel'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Replace Everything'),
+            child: const Text('Replace everything'),
           ),
         ],
       ),
@@ -351,7 +346,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
 
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Importing JSON...';
+      _statusMessage = 'Importing JSON…';
     });
 
     final success = await DatabaseHelper.instance.importDatabaseFromJSON();
@@ -360,12 +355,12 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
       setState(() {
         _isProcessing = false;
         _statusMessage = success
-            ? 'JSON imported successfully!'
+            ? 'JSON imported successfully'
             : 'JSON import cancelled or failed';
       });
       _showFeedback(
         success
-            ? 'JSON data imported successfully!'
+            ? 'JSON data imported successfully'
             : 'JSON import cancelled or failed',
         isError: !success,
       );
@@ -377,7 +372,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Populate Sample Demo Finances?'),
+        title: const Text('Populate sample demo finances?'),
         content: const Text(
           'This will reset your current local data and load a rich set of realistic accounts, monthly budgets, sinking funds, and transactions to test all features.',
         ),
@@ -392,7 +387,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
               backgroundColor: AppColors.emerald700,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Load Demo Data'),
+            child: const Text('Load demo data'),
           ),
         ],
       ),
@@ -401,7 +396,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     if (confirm == true) {
       setState(() {
         _isProcessing = true;
-        _statusMessage = 'Populating sample finances...';
+        _statusMessage = 'Populating sample finances…';
       });
 
       try {
@@ -409,9 +404,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
         if (mounted) {
           setState(() {
             _isProcessing = false;
-            _statusMessage = 'Sample finances populated successfully!';
+            _statusMessage = 'Sample finances populated successfully';
           });
-          _showFeedback('Sample finances populated successfully!');
+          _showFeedback('Sample finances populated successfully');
         }
         unawaited(_loadStats());
       } catch (e) {
@@ -435,10 +430,10 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             Icon(
               Icons.warning_amber_rounded,
               color: AppColors.danger,
-              size: 24,
+              size: 20,
             ),
             SizedBox(width: 8),
-            Expanded(child: Text('Reset All Data?')),
+            Expanded(child: Text('Reset all data?')),
           ],
         ),
         content: const Text(
@@ -455,7 +450,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Yes, Erase Everything'),
+            child: const Text('Yes, erase everything'),
           ),
         ],
       ),
@@ -464,7 +459,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
     if (confirm == true) {
       setState(() {
         _isProcessing = true;
-        _statusMessage = 'Resetting database...';
+        _statusMessage = 'Resetting database…';
       });
 
       try {
@@ -473,9 +468,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
         if (mounted) {
           setState(() {
             _isProcessing = false;
-            _statusMessage = 'Database reset successfully!';
+            _statusMessage = 'Database reset successfully';
           });
-          _showFeedback('Database reset successfully!');
+          _showFeedback('Database reset successfully');
         }
         unawaited(_loadStats());
       } catch (e) {
@@ -498,394 +493,175 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
         final peerName =
             LiveSyncService.instance.peerDeviceNameNotifier.value ?? 'Device';
 
-        return CustomCard(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const LiveSyncScreen()),
-            );
-          },
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color:
-                      (isConnected ? AppColors.emerald500 : AppColors.gray500)
-                          .withValues(alpha: isDark ? 0.2 : 0.1),
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
-                child: Icon(
-                  isConnected ? Icons.sync_alt_rounded : Icons.devices_rounded,
-                  color: isConnected ? AppColors.emerald600 : AppColors.gray600,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Live Device Sync',
-                          style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+        return _settingsGroup(isDark, [
+          _settingsRow(
+            icon: isConnected ? Icons.sync_alt_rounded : Icons.devices_outlined,
+            title: 'Live device sync',
+            subtitle: isConnected
+                ? 'Synced live with $peerName'
+                : 'Pair desktop & mobile over Wi-Fi / Hotspot',
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                isConnected
+                    ? _statusText('Active', AppColors.success, isDark)
+                    : Text(
+                        'P2P',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: _textMuted(isDark),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color:
-                                (isConnected
-                                        ? AppColors.emerald500
-                                        : AppColors.gray400)
-                                    .withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            isConnected ? 'ACTIVE' : 'P2P',
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: isConnected
-                                  ? AppColors.emerald600
-                                  : AppColors.gray600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isConnected
-                          ? 'Synced live with $peerName'
-                          : 'Pair desktop & mobile over Wi-Fi / Hotspot',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
                       ),
-                    ),
-                  ],
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: _textMuted(isDark),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: isDark ? AppColors.gray500 : AppColors.gray400,
-              ),
-            ],
+              ],
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LiveSyncScreen()),
+              );
+            },
+            isDark: isDark,
           ),
-        );
+        ]);
       },
     );
   }
 
-  // --- 3. BACKUP GROUP CARD ---
+  // --- 3. BACKUP GROUP ---
   Widget _buildBackupGroupCard(bool isDark) {
     final freshnessText = _formatBackupFreshness(_lastBackupTimestamp);
     final hasBackup =
         _lastBackupTimestamp != null && _lastBackupTimestamp!.isNotEmpty;
 
-    return CustomCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          // Backup Freshness Header
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              color: (hasBackup ? AppColors.emerald600 : AppColors.gray500)
-                  .withValues(alpha: isDark ? 0.12 : 0.08),
-              borderRadius: const BorderRadius.vertical(
-                top: AppBorderRadius.large,
+    return _settingsGroup(isDark, [
+      _settingsRow(
+        icon: hasBackup ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+        title: 'Backup status',
+        subtitle: hasBackup
+            ? 'Last backup: $freshnessText'
+            : 'No backups created yet',
+        trailing: _statusText(
+          hasBackup ? 'Active' : 'Unsaved',
+          hasBackup ? AppColors.success : _textMuted(isDark),
+          isDark,
+        ),
+        isDark: isDark,
+      ),
+      if (_isProcessing)
+        LinearProgressIndicator(
+          minHeight: 4,
+          backgroundColor: _raised(isDark),
+          color: _accent(isDark),
+        ),
+      _settingsRow(
+        key: const Key('backup_export_tile'),
+        icon: Icons.file_download_outlined,
+        title: 'Export data & backups',
+        subtitle: 'Export as SQLite (.db), JSON, or CSV spreadsheet',
+        onTap: _isProcessing ? null : () => _showExportDialog(isDark),
+        isDark: isDark,
+      ),
+      _settingsRow(
+        key: const Key('backup_import_tile'),
+        icon: Icons.file_upload_outlined,
+        title: 'Import & restore data',
+        subtitle: 'Restore from SQLite (.db) or JSON backup',
+        onTap: _isProcessing ? null : () => _showImportDialog(isDark),
+        isDark: isDark,
+      ),
+      if (!kIsWeb)
+        _settingsRow(
+          key: const Key('settings_default_export_directory_tile'),
+          icon: Icons.folder_open_outlined,
+          title: 'Default export directory',
+          subtitle: _effectiveBackupDirectory.isNotEmpty
+              ? _effectiveBackupDirectory
+              : (_defaultBackupDirectory.isNotEmpty
+                    ? _defaultBackupDirectory
+                    : 'System default directory'),
+          onTap: _isProcessing
+              ? null
+              : () => _showConfigureDirectoryDialog(isDark),
+          isDark: isDark,
+        ),
+    ]);
+  }
+
+  // --- 4. DEMO DATA ---
+  Widget _buildDemoDataCard(bool isDark) {
+    return _settingsGroup(isDark, [
+      _settingsRow(
+        icon: Icons.dataset_outlined,
+        title: 'Load sample financial data',
+        subtitle: 'Quickly test charts, budget pace, and goals',
+        isDark: isDark,
+      ),
+      _groupBlock(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Populates sample HDFC & SBI accounts, credit cards with backed & unbacked reserves, income, transfers, categorized expenses, goal activity, and history across multiple months.',
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
               ),
             ),
-            child: Row(
-              children: [
-                Icon(
-                  hasBackup
-                      ? Icons.cloud_done_rounded
-                      : Icons.cloud_off_rounded,
-                  size: 20,
-                  color: hasBackup
-                      ? AppColors.emerald600
-                      : (isDark ? AppColors.gray400 : AppColors.gray500),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Backup Status',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark ? AppColors.gray400 : AppColors.gray600,
-                          fontSize: 10,
-                        ),
-                      ),
-                      Text(
-                        hasBackup
-                            ? 'Last backup: $freshnessText'
-                            : 'No backups created yet',
-                        style: AppTypography.labelMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: hasBackup
-                              ? (isDark
-                                    ? AppColors.emerald400
-                                    : AppColors.emerald800)
-                              : (isDark
-                                    ? AppColors.gray400
-                                    : AppColors.gray600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        (hasBackup ? AppColors.emerald600 : AppColors.gray500)
-                            .withValues(alpha: 0.15),
-                    borderRadius: AppBorderRadius.pillBorder,
-                  ),
-                  child: Text(
-                    hasBackup ? 'Active' : 'Unsaved',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: hasBackup
-                          ? AppColors.emerald600
-                          : (isDark ? AppColors.gray400 : AppColors.gray600),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          if (_isProcessing)
-            const LinearProgressIndicator(
-              minHeight: 3,
-              backgroundColor: Colors.transparent,
-              color: AppColors.emerald600,
-            ),
-          _buildSettingsTile(
-            key: const Key('backup_export_tile'),
-            icon: Icons.file_download_outlined,
-            iconColor: AppColors.emerald700,
-            title: 'Export Data & Backups',
-            subtitle: 'Export as SQLite (.db), JSON, or CSV spreadsheet',
-            onTap: _isProcessing ? null : () => _showExportDialog(isDark),
-            isDark: isDark,
-          ),
-          const Divider(height: 1),
-          _buildSettingsTile(
-            key: const Key('backup_import_tile'),
-            icon: Icons.file_upload_outlined,
-            iconColor: AppColors.info,
-            title: 'Import & Restore Data',
-            subtitle: 'Restore from SQLite (.db) or JSON backup',
-            onTap: _isProcessing ? null : () => _showImportDialog(isDark),
-            isDark: isDark,
-          ),
-          if (!kIsWeb) ...[
-            const Divider(height: 1),
-            _buildSettingsTile(
-              key: const Key('settings_default_export_directory_tile'),
-              icon: Icons.folder_open_rounded,
-              iconColor: AppColors.purple,
-              title: 'Default Export Directory',
-              subtitle: _effectiveBackupDirectory.isNotEmpty
-                  ? _effectiveBackupDirectory
-                  : (_defaultBackupDirectory.isNotEmpty
-                        ? _defaultBackupDirectory
-                        : 'System default directory'),
-              onTap: _isProcessing
-                  ? null
-                  : () => _showConfigureDirectoryDialog(isDark),
-              isDark: isDark,
+            const SizedBox(height: AppSpacing.md),
+            ElevatedButton.icon(
+              onPressed: _isProcessing ? null : _handleSeedDemoData,
+              icon: const Icon(Icons.dataset_outlined, size: 18),
+              label: const Text('Populate sample data'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _raised(isDark),
+                foregroundColor: _textPrimary(isDark),
+              ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  // --- 4. DEMO DATA CARD ---
-  Widget _buildDemoDataCard(bool isDark) {
-    return CustomCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.12),
-                  borderRadius: AppBorderRadius.smallBorder,
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: AppColors.emerald600,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Load Sample Financial Data',
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Quickly test charts, budget pace, and goals',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Populates sample HDFC & SBI accounts, credit cards with backed & unbacked reserves, income, transfers, categorized expenses, goal activity, and history across multiple months.',
-            style: AppTypography.bodyMedium.copyWith(
-              color: isDark ? AppColors.gray300 : AppColors.gray700,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            height: AppComponentSizes.buttonHeightMedium,
-            child: ElevatedButton.icon(
-              onPressed: _isProcessing ? null : _handleSeedDemoData,
-              icon: const Icon(Icons.dataset_rounded, size: 18),
-              label: const Text('Populate Sample Data'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? AppColors.emerald900.withValues(alpha: 0.6)
-                    : AppColors.emerald50,
-                foregroundColor: isDark
-                    ? AppColors.emerald300
-                    : AppColors.emerald800,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppBorderRadius.mediumBorder,
-                  side: BorderSide(
-                    color: isDark ? AppColors.emerald700 : AppColors.emerald200,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- 5. DANGER ZONE CARD ---
-  Widget _buildDangerZoneCard(bool isDark) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF200E11) : const Color(0xFFFFF1F2),
-        borderRadius: AppBorderRadius.largeBorder,
-        border: Border.all(
-          color: isDark
-              ? AppColors.danger.withValues(alpha: 0.4)
-              : const Color(0xFFFECDD3),
-          width: 1.5,
         ),
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                decoration: BoxDecoration(
-                  color: AppColors.danger.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.delete_forever_rounded,
-                  color: AppColors.danger,
-                  size: 20,
-                ),
+    ]);
+  }
+
+  // --- 5. DANGER ZONE ---
+  Widget _buildDangerZoneCard(bool isDark) {
+    return _settingsGroup(isDark, [
+      _groupBlock(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Erase all local data',
+              style: AppTypography.bodyLarge.copyWith(
+                fontWeight: FontWeight.w500,
+                color: _textPrimary(isDark),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              const Text(
-                'Erase All Local Data',
-                style: TextStyle(
-                  color: AppColors.danger,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Permanently deletes all bank balances, sinking fund goals, monthly budgets, and transaction ledgers from this device.',
-            style: TextStyle(
-              color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF991B1B),
-              fontSize: 13,
-              height: 1.35,
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            width: double.infinity,
-            height: AppComponentSizes.buttonHeightMedium,
-            child: ElevatedButton.icon(
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Permanently deletes all bank balances, sinking fund goals, monthly budgets, and transaction ledgers from this device.',
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ElevatedButton.icon(
               onPressed: _isProcessing ? null : _handleReset,
-              icon: const Icon(
-                Icons.delete_forever_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-              label: const Text(
-                'Reset All App Data',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              label: const Text('Reset all app data'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
                 foregroundColor: Colors.white,
-                elevation: 0,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppBorderRadius.mediumBorder,
-                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
+    ]);
   }
 
   Future<void> _showConfigureDirectoryDialog(bool isDark) async {
@@ -901,11 +677,9 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-        title: Text(
-          'Default Export Directory',
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        title: const Text(
+          'Default export directory',
+          style: AppTypography.titleMedium,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -913,8 +687,8 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
           children: [
             Text(
               'Configured folder for database backups and CSV exports:',
-              style: AppTypography.labelSmall.copyWith(
-                color: isDark ? AppColors.gray400 : AppColors.gray600,
+              style: AppTypography.bodySmall.copyWith(
+                color: _textSecondary(isDark),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -922,19 +696,16 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceElevated
-                    : AppColors.gray100,
+                color: _raised(isDark),
                 borderRadius: AppBorderRadius.smallBorder,
-                border: Border.all(
-                  color: isDark ? AppColors.gray700 : AppColors.gray300,
-                ),
+                border: Border.all(color: _hairline(isDark)),
               ),
               child: Text(
                 currentDir,
                 key: const Key('settings_current_export_directory_text'),
-                style: AppTypography.labelSmall.copyWith(
+                style: AppTypography.bodySmall.copyWith(
                   fontFamily: 'monospace',
+                  color: _textPrimary(isDark),
                 ),
               ),
             ),
@@ -945,7 +716,7 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             TextButton.icon(
               key: const Key('settings_reset_export_directory_button'),
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Reset to Default'),
+              label: const Text('Reset to default'),
               onPressed: () async {
                 await DatabaseHelper.instance.setCustomBackupPath(null);
                 await _loadStats();
@@ -960,11 +731,8 @@ class _DataBackupSettingsSectionState extends State<DataBackupSettingsSection>
             ),
           FilledButton.icon(
             key: const Key('settings_browse_export_directory_button'),
-            icon: const Icon(Icons.folder_open_rounded, size: 18),
-            label: const Text('Browse Folder'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.emerald600,
-            ),
+            icon: const Icon(Icons.folder_open_outlined, size: 18),
+            label: const Text('Browse folder'),
             onPressed: () async {
               final picked = await pickBackupDirectory(
                 initialDirectory: currentDir,

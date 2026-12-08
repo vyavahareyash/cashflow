@@ -54,41 +54,41 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify Header & Hero
-        expect(find.text('Settings & Data'), findsOneWidget);
-        expect(find.text('100% Local & Offline'), findsOneWidget);
+        expect(find.text('Settings & data'), findsOneWidget);
+        expect(find.text('100% local & offline'), findsOneWidget);
 
         // Verify Section Headers
         expect(find.text('Preferences'), findsOneWidget);
-        expect(find.text('Data & Automation'), findsOneWidget);
+        expect(find.text('Data & automation'), findsOneWidget);
 
         // Verify 4 Category Cards
         expect(
           find.byKey(const Key('settings_category_privacy')),
           findsOneWidget,
         );
-        expect(find.text('Privacy & Security'), findsOneWidget);
+        expect(find.text('Privacy & security'), findsOneWidget);
 
         expect(
           find.byKey(const Key('settings_category_cycle')),
           findsOneWidget,
         );
-        expect(find.text('Financial Cycle & Storage'), findsOneWidget);
+        expect(find.text('Financial cycle & storage'), findsOneWidget);
 
         expect(
           find.byKey(const Key('settings_category_data_backup')),
           findsOneWidget,
         );
-        expect(find.text('Data, Sync & Backups'), findsOneWidget);
+        expect(find.text('Data, sync & backups'), findsOneWidget);
 
         expect(
           find.byKey(const Key('settings_category_voice_ai')),
           findsOneWidget,
         );
-        expect(find.text('Voice AI & Offline Models'), findsOneWidget);
+        expect(find.text('Voice AI & offline models'), findsOneWidget);
 
         // Verify Walkthrough and About/System directly on main settings screen
-        expect(find.text('App Walkthrough & Concepts'), findsOneWidget);
-        expect(find.text('System & About'), findsOneWidget);
+        expect(find.text('App walkthrough & concepts'), findsOneWidget);
+        expect(find.text('System & about'), findsOneWidget);
         expect(find.text('Created by Yash Vyavahare'), findsOneWidget);
       },
     );
@@ -181,9 +181,9 @@ void main() {
         await settle(tester);
 
         // Now inside Data, Sync & Backups sub-screen
-        expect(find.text('Export Data & Backups'), findsOneWidget);
-        expect(find.text('Import & Restore Data'), findsOneWidget);
-        expect(find.text('Danger Zone'), findsOneWidget);
+        expect(find.text('Export data & backups'), findsOneWidget);
+        expect(find.text('Import & restore data'), findsOneWidget);
+        expect(find.text('Danger zone'), findsOneWidget);
 
         // Pop back
         await tester.pageBack();

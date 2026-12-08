@@ -587,8 +587,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   Expanded(
                     child: Text(
                       isVerifying
-                          ? 'Verifying voice model…'
-                          : 'Downloading voice model · $pct%',
+                          ? 'Verifying AI model pack…'
+                          : 'Downloading AI model pack · $pct%',
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: FontWeight.w600,
                         color: isDark ? AppColors.darkText : AppColors.gray900,

@@ -308,7 +308,7 @@ void main() {
       await settleApp(tester);
 
       // Heading should immediately be Spending Analytics
-      expect(find.text('Spending Analytics'), findsOneWidget);
+      expect(find.text('Spending analytics'), findsOneWidget);
     });
 
     testWidgets(
@@ -325,7 +325,7 @@ void main() {
         );
         await settleApp(tester);
 
-        expect(find.text('Monthly Budgets'), findsOneWidget);
+        expect(find.text('Monthly budgets'), findsOneWidget);
       },
     );
 
@@ -343,7 +343,7 @@ void main() {
         );
         await settleApp(tester);
 
-        expect(find.text('Settings & Data'), findsOneWidget);
+        expect(find.text('Settings & data'), findsOneWidget);
       },
     );
   });

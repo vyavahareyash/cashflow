@@ -152,7 +152,7 @@ void main() {
       expect(find.text('Spent in budgets: '), findsOneWidget);
       expect(find.text('Spent outside budgets: '), findsOneWidget);
       expect(find.text('Budgeted: '), findsNothing);
-      expect(find.text('Total Cycle Outflow: '), findsOneWidget);
+      expect(find.text('Total cycle outflow: '), findsOneWidget);
 
       // Spent outside budgets chip shows 1,500 and Total Cycle Outflow shows 4,500
       expect(find.text(AppFormatters.currency(1500.0)), findsWidgets);
@@ -192,31 +192,31 @@ void main() {
       await pumpUntilLoaded(tester);
 
       // Verify 3 tabs exist
-      expect(find.text('Current Cycle'), findsOneWidget);
-      expect(find.text('Custom Range'), findsOneWidget);
-      expect(find.text('Year-to-Date (YTD)'), findsOneWidget);
+      expect(find.text('Current cycle'), findsOneWidget);
+      expect(find.text('Custom range'), findsOneWidget);
+      expect(find.text('Year to date'), findsOneWidget);
 
       // Verify initial mode is Current Cycle
-      expect(find.text('Active Salary Cycle'), findsOneWidget);
-      expect(find.text('Day 1 Anchor'), findsOneWidget);
+      expect(find.text('Active salary cycle'), findsOneWidget);
+      expect(find.text('Day 1 anchor'), findsOneWidget);
       expect(
         find.text('Total: ${AppFormatters.currency(2500.0)}'),
         findsOneWidget,
       );
 
       // Switch to Custom Range
-      await tester.tap(find.text('Custom Range'));
+      await tester.tap(find.text('Custom range'));
       await pumpUntilLoaded(tester);
 
-      expect(find.text('Custom Spending Period'), findsOneWidget);
+      expect(find.text('Custom spending period'), findsOneWidget);
       expect(find.byIcon(Icons.date_range_rounded), findsOneWidget);
 
       // Switch to YTD
-      await tester.tap(find.text('Year-to-Date (YTD)'));
+      await tester.tap(find.text('Year to date'));
       await pumpUntilLoaded(tester);
 
-      expect(find.text('Cumulative Period'), findsOneWidget);
-      expect(find.text('YTD Cashflow Summary'), findsOneWidget);
+      expect(find.text('Cumulative period'), findsOneWidget);
+      expect(find.text('YTD cashflow summary'), findsOneWidget);
     },
   );
 }

@@ -47,7 +47,7 @@ class CustomCard extends StatelessWidget {
         borderRadius: radius,
         boxShadow: shadow != null
             ? [shadow!]
-            : (isDark ? [] : [AppShadows.level1]),
+            : (isDark ? null : const [AppShadows.subtle]),
         border:
             border ??
             (borderLeftColor != null
@@ -63,7 +63,7 @@ class CustomCard extends StatelessWidget {
                 : Border.all(color: defaultBorderColor, width: 1)),
       ),
       child: Padding(
-        padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
+        padding: padding ?? const EdgeInsets.all(AppSpacing.xl),
         child: child,
       ),
     );

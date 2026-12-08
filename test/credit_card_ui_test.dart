@@ -46,7 +46,7 @@ void main() {
       },
     );
 
-    testWidgets('displays 100% Backed badge when lockedAmount >= outstanding', (
+    testWidgets('displays 100% backed badge when lockedAmount >= outstanding', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -61,7 +61,7 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('100% Backed'), findsOneWidget);
+      expect(find.textContaining('100% backed'), findsOneWidget);
     });
 
     testWidgets(
@@ -79,8 +79,8 @@ void main() {
           ),
         );
 
-        expect(find.textContaining('Backed'), findsOneWidget);
-        expect(find.textContaining('Unbacked'), findsOneWidget);
+        expect(find.textContaining('backed)'), findsOneWidget);
+        expect(find.textContaining('unbacked'), findsOneWidget);
       },
     );
 
@@ -123,7 +123,7 @@ void main() {
         ),
       );
 
-      final payBillBtn = find.text('Pay Bill');
+      final payBillBtn = find.text('Pay bill');
       expect(payBillBtn, findsOneWidget);
       await tester.tap(payBillBtn);
       await tester.pumpAndSettle();
@@ -221,11 +221,11 @@ void main() {
       await tester.tap(find.text('Open Modal'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pay Card Bill'), findsOneWidget);
-      expect(find.text('Current Due'), findsOneWidget);
-      expect(find.textContaining('Locked Amount'), findsOneWidget);
-      expect(find.textContaining('Full Outstanding'), findsOneWidget);
-      expect(find.text('Custom Amount'), findsOneWidget);
+      expect(find.text('Pay card bill'), findsOneWidget);
+      expect(find.text('Current due'), findsOneWidget);
+      expect(find.textContaining('locked amount'), findsOneWidget);
+      expect(find.textContaining('full outstanding'), findsOneWidget);
+      expect(find.text('Custom amount'), findsOneWidget);
     });
 
     testWidgets(
@@ -265,11 +265,11 @@ void main() {
         await tester.tap(find.text('Open Modal'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Custom Amount'));
+        await tester.tap(find.text('Custom amount'));
         await tester.pumpAndSettle();
 
         expect(find.text('Enter amount to pay'), findsOneWidget);
-        expect(find.text('Confirm Payment'), findsOneWidget);
+        expect(find.text('Confirm payment'), findsOneWidget);
       },
     );
   });

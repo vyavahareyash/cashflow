@@ -86,7 +86,7 @@ const markers = [
     },
     {
         id: '05-budget-light',
-        name: 'Monthly Budgets',
+        name: 'Monthly budgets',
         group: 'Budgets',
         theme: 'light',
         type: 'screen',
@@ -142,7 +142,7 @@ const markers = [
     },
     {
         id: '12-accounts-light',
-        name: 'My Accounts',
+        name: 'Accounts',
         group: 'Accounts',
         theme: 'light',
         type: 'screen',
@@ -238,7 +238,7 @@ const markers = [
     },
     {
         id: '18-backup-restore-light',
-        name: 'Settings & Data Backup',
+        name: 'Settings',
         group: 'Settings',
         theme: 'light',
         type: 'screen',
@@ -494,7 +494,7 @@ const PAIRS = [
     { id: 'voice-ai-modal', title: 'Voice AI Offline Models Sheet', group: 'Voice', light: '17-voice-ai-modal-light', dark: '28-voice-ai-modal-dark', description: 'Offline voice journaling modal explaining local on-device Whisper STT and SLM transaction extraction.' },
     { id: 'voice-listening', title: 'Voice AI - Active Recording Modal', group: 'Voice', light: '17b-voice-listening-light', dark: '28b-voice-listening-dark', description: 'Active voice recording modal featuring reactive pulsating waveform, live streaming transcript card, and mic toggling controls.' },
     { id: 'voice-staging', title: 'Voice AI - Transaction Staging Sheet', group: 'Voice', light: '17c-voice-staging-light', dark: '28c-voice-staging-dark', description: 'Ephemeral multi-draft review sheet with inline editable chips, audit warning badges, and swipe dismiss.' },
-    { id: 'settings', title: 'Settings & Data Backup', group: 'Settings', light: '18-backup-restore-light', dark: '29-backup-restore-dark', description: 'Data management screen offering JSON export, import, sample data seeding, and database reset.' },
+    { id: 'settings', title: 'Settings', group: 'Settings', light: '18-backup-restore-light', dark: '29-backup-restore-dark', description: 'Data management screen offering JSON export, import, sample data seeding, and database reset.' },
     { id: 'settings-voice-scroll', title: 'Settings Voice AI Management (Scrolled)', group: 'Settings', light: '18b-backup-restore-voice-scroll-light', dark: '29b-backup-restore-voice-scroll-dark', description: 'Scrolled view of Settings displaying Voice AI model pack download status, Wi-Fi toggle, and storage metrics.' }
 ];
 

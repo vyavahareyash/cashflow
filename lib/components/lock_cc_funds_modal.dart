@@ -35,14 +35,9 @@ class LockCcFundsModal extends StatefulWidget {
     required List<Account> bankAccounts,
     required VoidCallback onLockCompleted,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => LockCcFundsModal(
         ccAccount: ccAccount,
         creditCard: creditCard,
@@ -114,7 +109,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
     if (amount <= 0) {
       await AppDialogs.showWarning(
         context,
-        message: 'Please enter a valid amount to lock.',
+        message: 'Please enter a valid amount to lock',
       );
       return;
     }
@@ -122,7 +117,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
     if (_selectedBankAccountId == null) {
       await AppDialogs.showWarning(
         context,
-        message: 'Please select a bank account to lock funds from.',
+        message: 'Please select a bank account to lock funds from',
       );
       return;
     }
@@ -136,7 +131,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
       await AppDialogs.showWarning(
         context,
         message:
-            'Lock amount exceeds available balance in ${bankAcc.name} (${AppFormatters.currency(available)} available).',
+            'Lock amount exceeds available balance in ${bankAcc.name} (${AppFormatters.currency(available)} available)',
       );
       return;
     }
@@ -156,9 +151,8 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Locked ${AppFormatters.currency(amount)} for ${widget.ccAccount.name} reserve.',
+              'Locked ${AppFormatters.currency(amount)} for ${widget.ccAccount.name} reserve',
             ),
-            backgroundColor: AppColors.emerald700,
           ),
         );
       }
@@ -167,7 +161,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
         setState(() => _isLoading = false);
         await AppDialogs.showWarning(
           context,
-          title: 'Lock Failed',
+          title: 'Lock failed',
           message: e.toString(),
         );
       }
@@ -210,28 +204,11 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: AppColors.purple.withValues(alpha: 0.15),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: const Icon(
-                        Icons.lock_rounded,
-                        color: AppColors.purple,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Lock Card Reserve',
-                      style: AppTypography.headlineMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Lock card reserve',
+                  style: AppTypography.headlineMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -244,7 +221,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
             Text(
               'Reserve funds in a bank account to make your credit card balance 100% cash-backed.',
               style: AppTypography.labelSmall.copyWith(
-                color: isDark ? AppColors.gray400 : AppColors.gray600,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -255,11 +232,8 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
               decoration: BoxDecoration(
                 color: isDark
                     ? AppColors.darkSurfaceElevated
-                    : AppColors.gray50,
-                borderRadius: AppBorderRadius.mediumBorder,
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                ),
+                    : AppColors.gray100,
+                borderRadius: AppBorderRadius.smallBorder,
               ),
               child: Row(
                 children: [
@@ -268,10 +242,10 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Current Due',
+                          'Current due',
                           style: AppTypography.labelSmall.copyWith(
                             color: isDark
-                                ? AppColors.gray400
+                                ? AppColors.darkTextSecondary
                                 : AppColors.gray600,
                           ),
                         ),
@@ -279,12 +253,10 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                         Text(
                           AppFormatters.currency(totalDue),
                           style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: totalDue > 0
-                                ? AppColors.danger
-                                : (isDark
-                                      ? AppColors.white
-                                      : AppColors.gray900),
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.darkText
+                                : AppColors.gray900,
                           ),
                         ),
                       ],
@@ -301,17 +273,21 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Already Locked',
+                          'Already locked',
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.emerald600,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.gray600,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           AppFormatters.currency(locked),
                           style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.emerald600,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.emerald400
+                                : AppColors.emerald700,
                           ),
                         ),
                       ],
@@ -331,7 +307,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                           'Unbacked',
                           style: AppTypography.labelSmall.copyWith(
                             color: isDark
-                                ? AppColors.gray400
+                                ? AppColors.darkTextSecondary
                                 : AppColors.gray600,
                           ),
                         ),
@@ -339,10 +315,12 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                         Text(
                           AppFormatters.currency(unbacked),
                           style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w500,
                             color: unbacked > 0
                                 ? AppColors.warning
-                                : AppColors.emerald600,
+                                : (isDark
+                                      ? AppColors.darkText
+                                      : AppColors.gray900),
                           ),
                         ),
                       ],
@@ -361,9 +339,8 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                   spacing: AppSpacing.sm,
                   children: [
                     ActionChip(
-                      avatar: const Icon(Icons.flash_on_rounded, size: 14),
                       label: Text(
-                        'Full Unbacked (${AppFormatters.currency(unbacked)})',
+                        'Full unbacked (${AppFormatters.currency(unbacked)})',
                       ),
                       onPressed: () {
                         setState(() {
@@ -378,7 +355,7 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
             // Amount Input
             CustomInputField(
               controller: _amountController,
-              label: 'Amount to Lock',
+              label: 'Amount to lock',
               prefixText: '₹ ',
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -391,17 +368,21 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
             // Bank Account Dropdown
             if (widget.bankAccounts.isEmpty) ...[
               Text(
-                'Lock From Bank Account',
+                'Lock from bank account',
                 style: AppTypography.labelMedium.copyWith(
-                  color: isDark ? AppColors.gray300 : AppColors.gray700,
-                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.gray600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.danger.withValues(alpha: 0.08),
+                  border: Border.all(
+                    color: isDark ? AppColors.darkBorder : AppColors.gray200,
+                  ),
                   borderRadius: AppBorderRadius.smallBorder,
                 ),
                 child: Row(
@@ -414,9 +395,11 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'No bank accounts available. Please add a bank account first.',
+                        'No bank accounts yet. Add a bank account first.',
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.danger,
+                          color: isDark
+                              ? AppColors.darkText
+                              : AppColors.gray900,
                         ),
                       ),
                     ),
@@ -425,20 +408,19 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
               ),
             ] else
               AppChoicePickerField<int>(
-                label: 'Lock From Bank Account',
-                sheetTitle: 'Select Bank Account',
+                label: 'Lock from bank account',
+                sheetTitle: 'Select bank account',
                 initialValue: _selectedBankAccountId,
                 items: widget.bankAccounts.map((acc) {
                   final available = _availableToLockMap[acc.id] ?? 0.0;
                   final availText = _loadingBalances
-                      ? '...'
-                      : 'Avail: ${AppFormatters.currency(available)}';
+                      ? '…'
+                      : 'Available: ${AppFormatters.currency(available)}';
                   return AppChoiceItem<int>(
                     value: acc.id!,
                     label: acc.name,
                     subtitle: availText,
-                    icon: Icons.account_balance_wallet_rounded,
-                    iconColor: AppColors.emerald600,
+                    icon: Icons.account_balance_wallet_outlined,
                   );
                 }).toList(),
                 onChanged: (val) =>
@@ -449,8 +431,8 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
             // Optional Note
             CustomInputField(
               controller: _noteController,
-              label: 'Note (Optional)',
-              hint: 'e.g. Reserved for monthly bill',
+              label: 'Note (optional)',
+              hint: 'e.g. reserved for monthly bill',
               prefixIcon: Icons.notes_rounded,
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -472,19 +454,10 @@ class _LockCcFundsModalState extends State<LockCcFundsModal> {
                         ),
                       )
                     : const Icon(Icons.lock_rounded, size: 18),
-                label: Text(
-                  _isLoading ? 'Locking...' : 'Lock Funds',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+                label: Text(_isLoading ? 'Locking…' : 'Lock funds'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.purple,
-                  foregroundColor: Colors.white,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
             ),

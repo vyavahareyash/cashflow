@@ -82,7 +82,7 @@ void main() {
     await pumpUntilLoaded(tester);
 
     // Verify initial total includes both categories (20000 + 5000 = 25000)
-    expect(find.text('Spending by Category'), findsOneWidget);
+    expect(find.text('Spending by category'), findsOneWidget);
     expect(
       find.text('Total: ${AppFormatters.currency(25000.0)}'),
       findsOneWidget,
@@ -157,7 +157,7 @@ void main() {
       await pumpUntilLoaded(tester);
 
       // Verify Monthly Spending Trends exists
-      expect(find.text('Monthly Spending Trends'), findsOneWidget);
+      expect(find.text('Monthly spending trends'), findsOneWidget);
 
       // Duration selector pills (3M, 6M, 12M)
       expect(find.text('3M'), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
       await pumpUntilLoaded(tester);
 
       // Open category dropdown and select 'Groceries'
-      await tester.tap(find.text('All Categories'));
+      await tester.tap(find.text('All categories'));
       await pumpUntilLoaded(tester);
 
       // Tap Groceries item in dropdown popup

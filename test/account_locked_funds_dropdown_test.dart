@@ -131,7 +131,7 @@ void main() {
           const Key('account_locked_funds_toggle_1'),
         );
         expect(toggleFinder, findsOneWidget);
-        expect(find.text('Locked Funds (2 goals)'), findsOneWidget);
+        expect(find.text('Locked funds (2 goals)'), findsOneWidget);
         expect(find.text(AppFormatters.currency(25000.0)), findsWidgets);
 
         // Breakdown rows should NOT be visible initially

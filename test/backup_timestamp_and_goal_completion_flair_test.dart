@@ -64,15 +64,15 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verified existing expectations remain intact
-        expect(find.text('Goal reached! Ready to settle'), findsOneWidget);
-        expect(find.text('Goal Reached'), findsOneWidget);
+        expect(find.text('Goal reached, ready to settle'), findsOneWidget);
+        expect(find.text('Goal reached'), findsOneWidget);
 
         // Verified celebratory flair banner is rendered
         expect(
-          find.text('Ready to Settle • Sinking fund 100% funded'),
+          find.text('Ready to settle · sinking fund 100% funded'),
           findsOneWidget,
         );
-        expect(find.text('🎉'), findsOneWidget);
+        expect(find.text('🎉'), findsNothing);
       },
     );
 
@@ -95,10 +95,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Ready to Settle • Sinking fund 100% funded'),
+          find.text('Ready to settle · sinking fund 100% funded'),
           findsNothing,
         );
-        expect(find.text('Goal reached! Ready to settle'), findsNothing);
+        expect(find.text('Goal reached, ready to settle'), findsNothing);
       },
     );
   });

@@ -543,77 +543,48 @@ class _DashboardScreenState extends State<DashboardScreen>
         .length;
     if (validDraftsCount == 0) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.info.withValues(alpha: 0.15)
-            : const Color(0xFFEFF6FF),
-        borderRadius: AppBorderRadius.mediumBorder,
-        border: Border.all(
-          color: AppColors.info.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+
+    return CustomCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.xs + 2),
-            decoration: BoxDecoration(
-              color: AppColors.info.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.sms_outlined,
-              color: AppColors.info,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
+          Icon(Icons.sms_outlined, color: secondary, size: 20),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '$validDraftsCount Unreviewed SMS Transaction${validDraftsCount > 1 ? 's' : ''}',
-                  style: AppTypography.labelMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? AppColors.darkText
-                        : const Color(0xFF1E3A8A),
+                  '$validDraftsCount unreviewed SMS transaction${validDraftsCount > 1 ? 's' : ''}',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: isDark ? AppColors.darkText : AppColors.gray900,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   'Tap to review, edit details, and approve',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : const Color(0xFF3B82F6),
-                    fontSize: 11,
-                  ),
+                  style: AppTypography.bodySmall.copyWith(color: secondary),
                 ),
               ],
             ),
           ),
-          TextButton(
+          const SizedBox(width: AppSpacing.sm),
+          OutlinedButton(
             onPressed: _openSmsStagingSheet,
-            style: TextButton.styleFrom(
-              backgroundColor: AppColors.info,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              minimumSize: Size.zero,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(64, 36),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppBorderRadius.smallBorder,
-              ),
             ),
-            child: const Text(
-              'Review',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            ),
+            child: const Text('Review'),
           ),
         ],
       ),
@@ -889,76 +860,102 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // --- GOALS / PLANS SNAPSHOT ---
-  Widget _buildGoalsSection(bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // Section header: title in primary text, quiet trailing link.
+  Widget _buildSectionHeader(
+    String title,
+    String linkLabel,
+    VoidCallback onPressed,
+    bool isDark,
+  ) {
+    return Row(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Sinking Funds & Goals',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.titleMedium.copyWith(
+              color: isDark ? AppColors.darkText : AppColors.gray900,
             ),
-            const SizedBox(width: AppSpacing.xs),
-            TextButton(
-              onPressed: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(3, subTabIndex: 2);
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AccountsScreen(initialTabIndex: 2),
-                    ),
-                  );
-                }
-              },
-              child: Text(
-                'View All (${_goals.length})',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.emerald600,
-                  fontWeight: FontWeight.w700,
-                ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.gray600,
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            textStyle: AppTypography.labelLarge.copyWith(
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          child: Text(linkLabel),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyCard(String message, IconData? icon, bool isDark) {
+    final muted = isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+    return CustomCard(
+      child: Center(
+        child: Column(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 32, color: muted),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        if (_goals.isEmpty)
-          CustomCard(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.savings_outlined,
-                      size: 32,
-                      color: isDark ? AppColors.gray500 : AppColors.gray400,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'No sinking funds or goals planned yet',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                  ],
+      ),
+    );
+  }
+
+  // --- GOALS / PLANS SNAPSHOT ---
+  Widget _buildGoalsSection(bool isDark) {
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          'Sinking funds & goals',
+          'View all (${_goals.length})',
+          () {
+            if (widget.onNavigateTab != null) {
+              widget.onNavigateTab!(3, subTabIndex: 2);
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AccountsScreen(initialTabIndex: 2),
                 ),
-              ),
-            ),
+              );
+            }
+          },
+          isDark,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (_goals.isEmpty)
+          _buildEmptyCard(
+            'No sinking funds or goals planned yet',
+            Icons.savings_outlined,
+            isDark,
           )
         else
           SizedBox(
-            height: 120,
+            height: 128,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _goals.length,
@@ -970,9 +967,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                     ? (goal.currentSaved / goal.totalTarget)
                     : 0.0;
                 return SizedBox(
-                  width: 210,
+                  width: 220,
                   child: CustomCard(
-                    padding: const EdgeInsets.all(AppSpacing.md),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     onTap: () {
                       if (widget.onNavigateTab != null) {
                         widget.onNavigateTab!(3, subTabIndex: 2);
@@ -988,59 +985,25 @@ class _DashboardScreenState extends State<DashboardScreen>
                     },
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                goal.name,
-                                style: AppTypography.titleMedium.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        // Title takes the free space, wrapping to two lines.
+                        Expanded(
+                          child: Text(
+                            goal.name,
+                            style: AppTypography.labelLarge.copyWith(
+                              color: text,
                             ),
-                            Text(
-                              '${(goalProgress * 100).toStringAsFixed(0)}%',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.emerald600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        ClipRRect(
-                          borderRadius: AppBorderRadius.pillBorder,
-                          child: LinearProgressIndicator(
-                            value: goalProgress.clamp(0.0, 1.0),
-                            minHeight: 6,
-                            backgroundColor: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.gray200,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppColors.emerald600,
-                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
                               child: Text(
-                                goal.deadlineStatusText(),
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: goal.isOverdue()
-                                      ? AppColors.danger
-                                      : (isDark
-                                            ? AppColors.gray400
-                                            : AppColors.gray600),
-                                  fontSize: 10,
-                                  fontWeight: goal.isOverdue()
-                                      ? FontWeight.w600
-                                      : FontWeight.normal,
+                                '${AppFormatters.compactCurrency(goal.currentSaved, isPrivate: _isPrivate)} of ${AppFormatters.compactCurrency(goal.totalTarget, isPrivate: _isPrivate)}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: secondary,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1048,12 +1011,42 @@ class _DashboardScreenState extends State<DashboardScreen>
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              '${AppFormatters.compactCurrency(goal.currentSaved, isPrivate: _isPrivate)} / ${AppFormatters.compactCurrency(goal.totalTarget, isPrivate: _isPrivate)}',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontWeight: FontWeight.w600,
+                              '${(goalProgress * 100).toStringAsFixed(0)}%',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: text,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        ClipRRect(
+                          borderRadius: AppBorderRadius.pillBorder,
+                          child: LinearProgressIndicator(
+                            value: goalProgress.clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor: isDark
+                                ? AppColors.darkSurfaceElevated
+                                : AppColors.gray100,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isDark
+                                  ? AppColors.emerald400
+                                  : AppColors.emerald700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          goal.deadlineStatusText(),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: goal.isOverdue()
+                                ? AppColors.danger
+                                : (isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.gray500),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -1072,82 +1065,106 @@ class _DashboardScreenState extends State<DashboardScreen>
         ? _accounts
         : _accounts.take(3).toList();
 
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Physical Accounts',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            TextButton(
-              onPressed: () {
-                if (widget.onNavigateTab != null) {
-                  widget.onNavigateTab!(3, subTabIndex: 0);
-                }
-              },
-              child: Text(
-                'Manage (${_accounts.length})',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.emerald600,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+        _buildSectionHeader(
+          'Physical accounts',
+          'Manage (${_accounts.length})',
+          () {
+            if (widget.onNavigateTab != null) {
+              widget.onNavigateTab!(3, subTabIndex: 0);
+            }
+          },
+          isDark,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.md),
         if (_accounts.isEmpty)
-          CustomCard(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(
-                  'No accounts added yet. Tap + to add one.',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                ),
-              ),
-            ),
+          _buildEmptyCard(
+            'No accounts added yet. Tap + to add one.',
+            null,
+            isDark,
           )
         else ...[
-          ...displayedAccounts.map((acc) => _buildAccountItem(acc, isDark)),
-          if (_accounts.length > 3)
+          _buildListCard(
+            displayedAccounts
+                .map((acc) => _buildAccountItem(acc, isDark))
+                .toList(),
+            isDark,
+          ),
+          if (_accounts.length > 3) ...[
+            const SizedBox(height: AppSpacing.xs),
             Center(
               child: TextButton.icon(
                 key: const Key('dashboard_accounts_toggle_show_all'),
                 onPressed: () =>
                     setState(() => _showAllAccounts = !_showAllAccounts),
+                style: TextButton.styleFrom(foregroundColor: secondary),
                 icon: Icon(
                   _showAllAccounts
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
                   size: 18,
-                  color: AppColors.emerald600,
                 ),
                 label: Text(
                   _showAllAccounts
-                      ? 'Show Less'
-                      : 'Show More (${_accounts.length - 3} more)',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.emerald600,
-                    fontWeight: FontWeight.w600,
+                      ? 'Show less'
+                      : 'Show ${_accounts.length - 3} more',
+                  style: AppTypography.labelLarge.copyWith(
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
             ),
+          ],
         ],
       ],
+    );
+  }
+
+  // One card holding ledger rows split by hairlines.
+  Widget _buildListCard(List<Widget> rows, bool isDark) {
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
+    return CustomCard(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: AppBorderRadius.largeBorder,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    indent: AppSpacing.lg,
+                    endIndent: AppSpacing.lg,
+                    color: hairline,
+                  ),
+                rows[i],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(IconData icon, bool isDark) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurfaceElevated : AppColors.gray100,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        icon,
+        size: 18,
+        color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
+      ),
     );
   }
 
@@ -1160,96 +1177,76 @@ class _DashboardScreenState extends State<DashboardScreen>
       double.infinity,
     );
 
-    return CustomCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
-      ),
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+
+    return InkWell(
+      mouseCursor: SystemMouseCursors.click,
       onTap: () {
         if (widget.onNavigateTab != null) {
           widget.onNavigateTab!(3, subTabIndex: 0);
         }
       },
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color:
-                  (isCC
-                          ? AppColors.purple
-                          : (isBank ? AppColors.info : AppColors.emerald600))
-                      .withValues(alpha: 0.12),
-              borderRadius: AppBorderRadius.mediumBorder,
-            ),
-            child: Icon(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            _buildAvatar(
               isCC
-                  ? Icons.credit_card_rounded
+                  ? Icons.credit_card_outlined
                   : (isBank
-                        ? Icons.account_balance_rounded
-                        : Icons.wallet_rounded),
-              color: isCC
-                  ? AppColors.purple
-                  : (isBank ? AppColors.info : AppColors.emerald600),
-              size: 20,
+                        ? Icons.account_balance_outlined
+                        : Icons.wallet_outlined),
+              isDark,
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    acc.name,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: text,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    isCC ? 'Credit card (liability)' : acc.type,
+                    style: AppTypography.bodySmall.copyWith(color: secondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  acc.name,
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
+                  AppFormatters.currency(
+                    isCC && acc.balance < 0 ? 0.0 : acc.balance,
+                    isPrivate: _isPrivate,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: text,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 Text(
-                  isCC ? 'Credit Card (Liability)' : acc.type,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
+                  totalLocked > 0 && !isCC
+                      ? '${AppFormatters.compactCurrency(usableBalance, isPrivate: _isPrivate)} usable'
+                      : (isCC ? 'Outstanding' : 'Balance'),
+                  style: AppTypography.bodySmall.copyWith(color: secondary),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                AppFormatters.currency(
-                  isCC && acc.balance < 0 ? 0.0 : acc.balance,
-                  isPrivate: _isPrivate,
-                ),
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: (isCC && acc.balance > 0)
-                      ? AppColors.danger
-                      : (isDark ? AppColors.darkText : AppColors.gray900),
-                ),
-              ),
-              if (totalLocked > 0 && !isCC)
-                Text(
-                  '${AppFormatters.compactCurrency(usableBalance, isPrivate: _isPrivate)} usable',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.emerald400 : AppColors.emerald600,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )
-              else
-                Text(
-                  isCC ? 'Outstanding' : 'Balance',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1259,51 +1256,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Recent Activity',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            TextButton(
-              onPressed: () {
-                if (widget.onNavigateTab != null) widget.onNavigateTab!(1);
-              },
-              child: Text(
-                'Full History',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.emerald600,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
+        _buildSectionHeader('Recent activity', 'Full history', () {
+          if (widget.onNavigateTab != null) widget.onNavigateTab!(1);
+        }, isDark),
+        const SizedBox(height: AppSpacing.md),
         if (_recentTransactions.isEmpty)
-          CustomCard(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(
-                  'No transactions logged yet',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
-                ),
-              ),
-            ),
-          )
+          _buildEmptyCard('No transactions logged yet', null, isDark)
         else
-          ..._recentTransactions.map((tx) => _buildTransactionItem(tx, isDark)),
+          _buildListCard(
+            _recentTransactions
+                .map((tx) => _buildTransactionItem(tx, isDark))
+                .toList(),
+            isDark,
+          ),
       ],
     );
   }
@@ -1323,24 +1288,28 @@ class _DashboardScreenState extends State<DashboardScreen>
     final accountDescription = isTransfer && destinationAccountName != null
         ? '$accountName → $destinationAccountName'
         : accountName;
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     final amountPrefix = isIncome
         ? '+'
         : isTransfer
         ? ''
-        : '-';
+        : '−';
     final amountColor = isIncome
-        ? AppColors.emerald700
+        ? AppColors.success
         : isTransfer
-        ? (isDark ? AppColors.gray300 : AppColors.gray700)
-        : AppColors.danger;
+        ? secondary
+        : text;
 
-    return CustomCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
           CategoryBadge(label: categoryName, iconOnly: true),
-          const SizedBox(width: AppSpacing.sm + 2),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1348,27 +1317,29 @@ class _DashboardScreenState extends State<DashboardScreen>
                 Text(
                   note != null && note.isNotEmpty ? note : categoryName,
                   style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
+                    color: text,
+                    fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   note != null && note.isNotEmpty
-                      ? '$categoryName • $accountDescription • ${DateFormat('MMM dd').format(date)}'
-                      : '$accountDescription • ${DateFormat('MMM dd').format(date)}',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
-                  ),
+                      ? '$categoryName · $accountDescription · ${DateFormat('MMM dd').format(date)}'
+                      : '$accountDescription · ${DateFormat('MMM dd').format(date)}',
+                  style: AppTypography.bodySmall.copyWith(color: secondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             '$amountPrefix${AppFormatters.currency(amount, isPrivate: _isPrivate)}',
-            style: AppTypography.titleMedium.copyWith(
+            style: AppTypography.bodyMedium.copyWith(
               color: amountColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -1408,7 +1379,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         isScrollControlled: true,
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: AppBorderRadius.xlarge),
         ),
         builder: (ctx) {
           return StatefulBuilder(
@@ -1416,12 +1387,16 @@ class _DashboardScreenState extends State<DashboardScreen>
               final availableCats = selectedType == 'income'
                   ? incomeCategories
                   : expenseCategories;
+              final sheetText = isDark ? AppColors.darkText : AppColors.gray900;
+              final sheetSecondary = isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.gray600;
               return Padding(
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.of(context).viewInsets.bottom,
-                  left: AppSpacing.lg,
-                  right: AppSpacing.lg,
-                  top: AppSpacing.lg,
+                  left: AppSpacing.xxl,
+                  right: AppSpacing.xxl,
+                  top: AppSpacing.sm,
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -1430,7 +1405,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     children: [
                       Center(
                         child: Container(
-                          width: 40,
+                          width: 36,
                           height: 4,
                           decoration: BoxDecoration(
                             color: isDark
@@ -1440,53 +1415,54 @@ class _DashboardScreenState extends State<DashboardScreen>
                           ),
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Log Transaction',
-                            style: AppTypography.headlineMedium.copyWith(
-                              fontWeight: FontWeight.bold,
+                            'Log transaction',
+                            style: AppTypography.titleLarge.copyWith(
+                              color: sheetText,
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close_rounded),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: sheetSecondary,
+                            ),
                             tooltip: 'Close',
                             onPressed: () => Navigator.pop(ctx),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
 
                       // Transaction Type Selector
                       AppChoicePickerField<String>(
                         label: 'Type',
-                        sheetTitle: 'Select Transaction Type',
+                        sheetTitle: 'Select transaction type',
                         initialValue: selectedType,
                         items: const [
                           AppChoiceItem(
                             value: 'expense',
                             label: 'Expense',
                             icon: Icons.arrow_upward_rounded,
-                            iconColor: AppColors.danger,
                           ),
                           AppChoiceItem(
                             value: 'income',
                             label: 'Income',
                             icon: Icons.arrow_downward_rounded,
-                            iconColor: AppColors.success,
                           ),
                           AppChoiceItem(
                             value: 'transfer',
                             label: 'Transfer',
                             icon: Icons.swap_horiz_rounded,
-                            iconColor: AppColors.info,
                           ),
                           AppChoiceItem(
                             value: 'goal_lock',
-                            label: 'Goal Lock',
+                            label: 'Goal lock',
                             icon: Icons.savings_rounded,
-                            iconColor: AppColors.purple,
                           ),
                         ],
                         onChanged: (val) {
@@ -1521,7 +1497,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           }
                         },
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
 
                       // Amount input
                       CustomInputField(
@@ -1533,7 +1509,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           decimal: true,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
 
                       // Category Selector (expense & income)
                       if (selectedType != 'transfer' &&
@@ -1543,7 +1519,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             'tx_cat_dropdown_${selectedType}_$selectedCategoryId',
                           ),
                           label: 'Category',
-                          sheetTitle: 'Select Category',
+                          sheetTitle: 'Select category',
                           initialValue:
                               availableCats.any(
                                 (c) => c.id == selectedCategoryId,
@@ -1556,7 +1532,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                               value: cat.id!,
                               label: cat.name,
                               icon: style.icon,
-                              iconColor: style.color,
                             );
                           }).toList(),
                           selectedWidgetBuilder: (context, item) {
@@ -1582,7 +1557,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           onChanged: (val) =>
                               setStateSheet(() => selectedCategoryId = val),
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
 
                       // Goal Selector (goal_lock only)
@@ -1590,14 +1565,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                         if (_goals.isEmpty)
                           Text(
                             'No goals available. Create a goal first.',
-                            style: AppTypography.labelSmall.copyWith(
+                            style: AppTypography.bodySmall.copyWith(
                               color: AppColors.danger,
                             ),
                           )
                         else
                           AppChoicePickerField<int>(
                             label: 'Goal',
-                            sheetTitle: 'Select Goal',
+                            sheetTitle: 'Select goal',
                             initialValue: selectedGoalId,
                             items: _goals
                                 .map(
@@ -1607,14 +1582,13 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     subtitle:
                                         '₹${goal.currentSaved.toStringAsFixed(0)} / ₹${goal.totalTarget.toStringAsFixed(0)}',
                                     icon: Icons.savings_rounded,
-                                    iconColor: AppColors.purple,
                                   ),
                                 )
                                 .toList(),
                             onChanged: (val) =>
                                 setStateSheet(() => selectedGoalId = val),
                           ),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
 
                       // Account Selector
@@ -1633,11 +1607,11 @@ class _DashboardScreenState extends State<DashboardScreen>
 
                           return AppChoicePickerField<int>(
                             label: selectedType == 'income'
-                                ? 'To Account'
-                                : 'From Account',
+                                ? 'To account'
+                                : 'From account',
                             sheetTitle: selectedType == 'income'
-                                ? 'Select Destination Account'
-                                : 'Select Source Account',
+                                ? 'Select destination account'
+                                : 'Select source account',
                             initialValue: selectedAccountId,
                             items: eligibleAccounts.map((acc) {
                               final balanceText = acc.isCreditCard
@@ -1650,9 +1624,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 icon: acc.isCreditCard
                                     ? Icons.credit_card_rounded
                                     : Icons.account_balance_wallet_rounded,
-                                iconColor: acc.isCreditCard
-                                    ? AppColors.purple
-                                    : AppColors.emerald600,
                               );
                             }).toList(),
                             selectedWidgetBuilder: (context, item) {
@@ -1672,9 +1643,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     Icon(
                                       item.icon,
                                       size: 18,
-                                      color:
-                                          item.iconColor ??
-                                          AppColors.emerald600,
+                                      color: sheetSecondary,
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                   ],
@@ -1682,9 +1651,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     child: Text(
                                       item.label,
                                       style: AppTypography.bodyLarge.copyWith(
-                                        color: isDark
-                                            ? AppColors.darkText
-                                            : AppColors.gray900,
+                                        color: sheetText,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1693,10 +1660,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     const SizedBox(width: AppSpacing.sm),
                                     Text(
                                       item.subtitle!,
-                                      style: AppTypography.labelSmall.copyWith(
-                                        color: isDark
-                                            ? AppColors.gray400
-                                            : AppColors.gray500,
+                                      style: AppTypography.bodySmall.copyWith(
+                                        color: sheetSecondary,
                                       ),
                                     ),
                                   ],
@@ -1733,7 +1698,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           );
                         },
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
 
                       // Credit Card Fund Lock Section (for CC expense)
                       if (selectedType == 'expense' &&
@@ -1743,14 +1708,18 @@ class _DashboardScreenState extends State<DashboardScreen>
                                   ?.isCreditCard ==
                               true) ...[
                         Container(
-                          padding: const EdgeInsets.all(AppSpacing.md),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.xs,
+                            AppSpacing.lg,
+                            AppSpacing.lg,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.purple.withValues(alpha: 0.12)
-                                : AppColors.purple.withValues(alpha: 0.06),
-                            borderRadius: AppBorderRadius.mediumBorder,
+                            borderRadius: AppBorderRadius.smallBorder,
                             border: Border.all(
-                              color: AppColors.purple.withValues(alpha: 0.25),
+                              color: isDark
+                                  ? AppColors.darkBorder
+                                  : AppColors.gray200,
                             ),
                           ),
                           child: Column(
@@ -1759,30 +1728,28 @@ class _DashboardScreenState extends State<DashboardScreen>
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(
-                                  'Lock Funds in Bank Account',
-                                  style: AppTypography.labelMedium.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                  'Lock funds in bank account',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    color: sheetText,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 subtitle: Text(
                                   'Reserve cash to pay this credit card bill',
                                   style: AppTypography.bodySmall.copyWith(
-                                    color: isDark
-                                        ? AppColors.gray400
-                                        : AppColors.gray600,
+                                    color: sheetSecondary,
                                   ),
                                 ),
                                 value: lockCcFunds,
-                                activeThumbColor: AppColors.purple,
                                 onChanged: (val) {
                                   setStateSheet(() => lockCcFunds = val);
                                 },
                               ),
                               if (lockCcFunds) ...[
-                                const SizedBox(height: AppSpacing.xs),
+                                const SizedBox(height: AppSpacing.sm),
                                 AppChoicePickerField<int>(
-                                  label: 'Reserve From Account',
-                                  sheetTitle: 'Select Account to Reserve From',
+                                  label: 'Reserve from account',
+                                  sheetTitle: 'Select account to reserve from',
                                   initialValue:
                                       bankAccounts.any(
                                         (b) =>
@@ -1799,7 +1766,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                                               '₹${acc.balance.toStringAsFixed(0)}',
                                           icon: Icons
                                               .account_balance_wallet_rounded,
-                                          iconColor: AppColors.emerald600,
                                         ),
                                       )
                                       .toList(),
@@ -1813,7 +1779,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             ],
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
 
                       if (selectedType == 'transfer') ...[
@@ -1831,8 +1797,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                             selectedDestinationAccountId = currentDestId;
 
                             return AppChoicePickerField<int>(
-                              label: 'To Account',
-                              sheetTitle: 'Select Destination Account',
+                              label: 'To account',
+                              sheetTitle: 'Select destination account',
                               initialValue: selectedDestinationAccountId,
                               items: eligibleDestinations
                                   .map(
@@ -1843,7 +1809,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                                           '₹${acc.balance.toStringAsFixed(0)}',
                                       icon:
                                           Icons.account_balance_wallet_rounded,
-                                      iconColor: AppColors.emerald600,
                                     ),
                                   )
                                   .toList(),
@@ -1864,9 +1829,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                       Icon(
                                         item.icon,
                                         size: 18,
-                                        color:
-                                            item.iconColor ??
-                                            AppColors.emerald600,
+                                        color: sheetSecondary,
                                       ),
                                       const SizedBox(width: AppSpacing.sm),
                                     ],
@@ -1874,9 +1837,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                       child: Text(
                                         item.label,
                                         style: AppTypography.bodyLarge.copyWith(
-                                          color: isDark
-                                              ? AppColors.darkText
-                                              : AppColors.gray900,
+                                          color: sheetText,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -1885,12 +1846,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                                       const SizedBox(width: AppSpacing.sm),
                                       Text(
                                         item.subtitle!,
-                                        style: AppTypography.labelSmall
-                                            .copyWith(
-                                              color: isDark
-                                                  ? AppColors.gray400
-                                                  : AppColors.gray500,
-                                            ),
+                                        style: AppTypography.bodySmall.copyWith(
+                                          color: sheetSecondary,
+                                        ),
                                       ),
                                     ],
                                   ],
@@ -1902,41 +1860,42 @@ class _DashboardScreenState extends State<DashboardScreen>
                             );
                           },
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
 
                       // Note Input
                       CustomInputField(
                         controller: noteController,
-                        label: 'Note (Optional)',
+                        label: 'Note (optional)',
                         hint: 'e.g. Weekly grocery shopping',
                         prefixIcon: Icons.notes_rounded,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
 
                       // Date Selector
+                      Text(
+                        'Date',
+                        style: AppTypography.labelMedium.copyWith(
+                          color: sheetSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       ListTile(
+                        dense: true,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
+                          horizontal: AppSpacing.lg,
                         ),
                         title: Text(
-                          'Date',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isDark
-                                ? AppColors.gray400
-                                : AppColors.gray600,
-                          ),
-                        ),
-                        subtitle: Text(
                           DateFormat('EEEE, MMM dd, yyyy')
                               .format(_selectedDate),
                           style: AppTypography.bodyLarge.copyWith(
-                            fontWeight: FontWeight.w600,
+                            color: sheetText,
                           ),
                         ),
-                        trailing: const Icon(
-                          Icons.calendar_month_rounded,
-                          color: AppColors.emerald700,
+                        trailing: Icon(
+                          Icons.calendar_month_outlined,
+                          size: 20,
+                          color: sheetSecondary,
                         ),
                         onTap: () async {
                           final picked = await showDatePicker(
@@ -1961,23 +1920,23 @@ class _DashboardScreenState extends State<DashboardScreen>
                           }
                         },
                         shape: RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                           side: BorderSide(
                             color: isDark
                                 ? AppColors.darkBorder
-                                : AppColors.gray300,
+                                : AppColors.gray200,
                           ),
                         ),
                         tileColor: isDark
-                            ? AppColors.darkSurface
-                            : AppColors.gray50,
+                            ? AppColors.darkSurfaceElevated
+                            : AppColors.gray100,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: AppSpacing.xxl),
 
                       // Submit Button
                       SizedBox(
                         width: double.infinity,
-                        height: AppComponentSizes.buttonHeightLarge,
+                        height: AppComponentSizes.buttonHeightMedium,
                         child: ElevatedButton(
                           onPressed: () async {
                             if (amountController.text.isEmpty ||
@@ -2123,18 +2082,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                             unawaited(_loadAllData());
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: AppBorderRadius.mediumBorder,
-                            ),
+                            backgroundColor: isDark
+                                ? AppColors.emerald400
+                                : AppColors.emerald700,
+                            foregroundColor: isDark
+                                ? AppColors.emerald900
+                                : AppColors.white,
                           ),
                           child: Text(
                             selectedType == 'income'
-                                ? 'Save Income'
+                                ? 'Save income'
                                 : selectedType == 'transfer'
-                                ? 'Save Transfer'
-                                : 'Save Expense',
+                                ? 'Save transfer'
+                                : 'Save expense',
                             style: AppTypography.labelLarge,
                           ),
                         ),

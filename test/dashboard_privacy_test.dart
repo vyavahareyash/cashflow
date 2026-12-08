@@ -281,8 +281,8 @@ void main() {
           if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
         }
 
-        expect(find.byTooltip('Hide Balance'), findsOneWidget);
-        expect(find.byTooltip('Show Balance'), findsNothing);
+        expect(find.byTooltip('Hide balance'), findsOneWidget);
+        expect(find.byTooltip('Show balance'), findsNothing);
       },
     );
 
@@ -312,8 +312,8 @@ void main() {
           if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
         }
 
-        expect(find.byTooltip('Show Balance'), findsOneWidget);
-        expect(find.byTooltip('Hide Balance'), findsNothing);
+        expect(find.byTooltip('Show balance'), findsOneWidget);
+        expect(find.byTooltip('Hide balance'), findsNothing);
       },
     );
 
@@ -343,12 +343,12 @@ void main() {
         }
 
         // Starts masked
-        expect(find.byTooltip('Show Balance'), findsOneWidget);
+        expect(find.byTooltip('Show balance'), findsOneWidget);
 
         // User reveals balance during session
-        await tester.tap(find.byTooltip('Show Balance'));
+        await tester.tap(find.byTooltip('Show balance'));
         await tester.pump();
-        expect(find.byTooltip('Hide Balance'), findsOneWidget);
+        expect(find.byTooltip('Hide balance'), findsOneWidget);
 
         // App transitions to background and resumes
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -365,8 +365,8 @@ void main() {
         }
 
         // Must be re-masked
-        expect(find.byTooltip('Show Balance'), findsOneWidget);
-        expect(find.byTooltip('Hide Balance'), findsNothing);
+        expect(find.byTooltip('Show balance'), findsOneWidget);
+        expect(find.byTooltip('Hide balance'), findsNothing);
       },
     );
 
@@ -396,7 +396,7 @@ void main() {
         }
 
         // Starts unmasked
-        expect(find.byTooltip('Hide Balance'), findsOneWidget);
+        expect(find.byTooltip('Hide balance'), findsOneWidget);
 
         // App transitions to background and resumes
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -413,8 +413,8 @@ void main() {
         }
 
         // Stays unmasked
-        expect(find.byTooltip('Hide Balance'), findsOneWidget);
-        expect(find.byTooltip('Show Balance'), findsNothing);
+        expect(find.byTooltip('Hide balance'), findsOneWidget);
+        expect(find.byTooltip('Show balance'), findsNothing);
       },
     );
   });

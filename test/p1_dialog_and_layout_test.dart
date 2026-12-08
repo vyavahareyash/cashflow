@@ -18,7 +18,7 @@ void main() {
                   onPressed: () => AppDialogs.showWarning(
                     context,
                     title: 'Custom Error Title',
-                    message: 'Please enter an amount > 0',
+                    message: 'Enter an amount greater than zero',
                   ),
                   child: const Text('Show Dialog'),
                 ),
@@ -35,7 +35,7 @@ void main() {
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
         expect(find.text('Custom Error Title'), findsOneWidget);
-        expect(find.text('Please enter an amount > 0'), findsOneWidget);
+        expect(find.text('Enter an amount greater than zero'), findsOneWidget);
         expect(find.text('OK'), findsOneWidget);
 
         // Tap OK and verify dialog closes
@@ -68,7 +68,7 @@ void main() {
       await tester.tap(find.text('Show Default'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Validation Error'), findsOneWidget);
+      expect(find.text('Validation error'), findsOneWidget);
       expect(find.text('Destination account is required'), findsOneWidget);
       expect(find.text('OK'), findsOneWidget);
 
@@ -114,7 +114,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify dialog is open
-        expect(find.text('Edit Account'), findsOneWidget);
+        expect(find.text('Edit account'), findsOneWidget);
 
         // Verify title row has Delete icon button
         expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
@@ -186,7 +186,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify Edit Credit Card title
-        expect(find.text('Edit Credit Card'), findsOneWidget);
+        expect(find.text('Edit credit card'), findsOneWidget);
 
         // Verify header delete icon
         expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
@@ -255,7 +255,7 @@ void main() {
 
           final completeBtn = find.widgetWithText(
             ElevatedButton,
-            'Complete Transfer',
+            'Complete transfer',
           );
 
           // 1. Empty amount validation
@@ -279,7 +279,10 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(find.byType(AlertDialog), findsOneWidget);
-          expect(find.text('Please enter an amount > 0'), findsOneWidget);
+          expect(
+            find.text('Enter an amount greater than zero'),
+            findsOneWidget,
+          );
           expect(find.byType(SnackBar), findsNothing);
 
           await tester.tap(find.text('OK'));

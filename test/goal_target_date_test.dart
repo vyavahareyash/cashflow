@@ -155,7 +155,7 @@ void main() {
           targetDate: '2026-09-01',
           currentSaved: 1000.0,
         ).deadlineStatusText(today: fixedToday),
-        'Goal Reached',
+        'Goal reached',
       );
 
       expect(
@@ -328,8 +328,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Goal reached! Ready to settle'), findsOneWidget);
-        expect(find.text('Goal Reached'), findsOneWidget);
+        expect(find.text('Goal reached, ready to settle'), findsOneWidget);
+        expect(find.text('Goal reached'), findsOneWidget);
         expect(find.textContaining('still needed'), findsNothing);
         expect(find.textContaining('to hit target on time'), findsNothing);
       },
@@ -363,10 +363,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify initial fields
-        expect(find.text('Edit Sinking Fund'), findsOneWidget);
+        expect(find.text('Edit sinking fund'), findsOneWidget);
         expect(find.text('Vacation Fund'), findsOneWidget);
         expect(find.text('75000'), findsOneWidget);
-        expect(find.text('Target Date'), findsOneWidget);
+        expect(find.text('Target date'), findsOneWidget);
         expect(find.text('Aug 20, 2027'), findsOneWidget);
 
         // Tap Update button

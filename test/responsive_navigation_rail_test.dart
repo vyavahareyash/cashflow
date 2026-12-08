@@ -184,7 +184,7 @@ void main() {
       await tester.tap(find.byKey(const Key('nav_item_1')));
       await settleApp(tester);
 
-      expect(find.text('Activity Ledger'), findsWidgets);
+      expect(find.text('Activity ledger'), findsWidgets);
     });
   });
 
@@ -211,8 +211,13 @@ void main() {
         find.byKey(const Key('dashboard_log_transaction_action')),
         findsOneWidget,
       );
-      expect(find.text('Monthly Budget Pace'), findsOneWidget);
-      expect(find.text('Physical Accounts'), findsOneWidget);
+      expect(find.text('Monthly budget pace'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Physical accounts'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Physical accounts'), findsOneWidget);
     });
 
     testWidgets('renders 2-column layout on wide viewports (>=640px)', (
@@ -237,9 +242,9 @@ void main() {
         find.byKey(const Key('dashboard_log_transaction_action')),
         findsOneWidget,
       );
-      expect(find.text('Monthly Budget Pace'), findsOneWidget);
-      expect(find.text('Physical Accounts'), findsOneWidget);
-      expect(find.text('Sinking Funds & Goals'), findsOneWidget);
+      expect(find.text('Monthly budget pace'), findsOneWidget);
+      expect(find.text('Physical accounts'), findsOneWidget);
+      expect(find.text('Sinking funds & goals'), findsOneWidget);
     });
   });
 

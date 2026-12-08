@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:cashflow/components/walkthrough/walkthrough_concept_carousel.dart';
 import 'package:cashflow/components/walkthrough/walkthrough_constants.dart';
 import 'package:cashflow/services/database_helper.dart';
-import 'package:cashflow/theme/theme_constants.dart';
 
 /// Central state manager coordinating the walkthrough carousel, live spotlight tour,
 /// tab transitions, and isolated demo database lifecycle.
@@ -109,15 +108,9 @@ class WalkthroughController extends ChangeNotifier {
           content: const Text(
             'Ready to start? Add your primary account or configure your salary day in Settings.',
           ),
-          backgroundColor: AppColors.emerald700,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: 'Got it',
-            textColor: Colors.white,
             onPressed: () {
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
             },
@@ -143,16 +136,11 @@ class WalkthroughController extends ChangeNotifier {
     await DatabaseHelper.instance.setWalkthroughCompleted(completed: true);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Welcome to Cashflow! Add your primary account to get started.',
+        const SnackBar(
+          content: Text(
+            'Welcome to Cashflow. Add your primary account to get started.',
           ),
-          backgroundColor: AppColors.emerald700,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          duration: const Duration(seconds: 4),
+          duration: Duration(seconds: 4),
         ),
       );
     }

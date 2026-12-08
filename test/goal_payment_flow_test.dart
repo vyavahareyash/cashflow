@@ -389,7 +389,7 @@ void main() {
                         const SizedBox(height: AppSpacing.md),
                         CustomInputField(
                           controller: amountController,
-                          label: 'Payment Amount',
+                          label: 'Payment amount',
                           prefixText: '₹ ',
                           prefixIcon: Icons.payment_rounded,
                         ),
@@ -416,7 +416,7 @@ void main() {
                           items: [
                             const DropdownMenuItem<int?>(
                               value: null,
-                              child: Text('No Category / Sinking Fund'),
+                              child: Text('No category / sinking fund'),
                             ),
                             ...categories.map(
                               (c) => DropdownMenuItem<int?>(
@@ -431,13 +431,13 @@ void main() {
                         const SizedBox(height: AppSpacing.md),
                         CustomInputField(
                           controller: noteController,
-                          label: 'Note / Payee (Optional)',
+                          label: 'Note / payee (optional)',
                           prefixIcon: Icons.notes_rounded,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         ElevatedButton(
                           onPressed: () {},
-                          child: const Text('Confirm Payment'),
+                          child: const Text('Confirm payment'),
                         ),
                       ],
                     ),
@@ -458,7 +458,7 @@ void main() {
         expect(find.text('HDFC Checking (₹8000.0 locked)'), findsOneWidget);
         expect(find.text('Insurance'), findsOneWidget);
         expect(find.text('Health insurance renewal'), findsOneWidget);
-        expect(find.text('Confirm Payment'), findsOneWidget);
+        expect(find.text('Confirm payment'), findsOneWidget);
       },
     );
 

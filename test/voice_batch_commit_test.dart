@@ -273,11 +273,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Staged Transactions'), findsOneWidget);
-        expect(find.text('Approve All (3)'), findsOneWidget);
+        expect(find.text('Staged transactions'), findsOneWidget);
+        expect(find.text('Approve all (3)'), findsOneWidget);
 
         // Tap Approve All
-        await tester.tap(find.text('Approve All (3)'));
+        await tester.tap(find.text('Approve all (3)'));
         await tester.pumpAndSettle();
 
         // Verify all 3 transactions committed to batch callback
@@ -372,12 +372,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Verify Approve Valid (2) is visible, Approve All is disabled
-        expect(find.text('Approve Valid (2)'), findsOneWidget);
-        expect(find.text('Approve All (3)'), findsOneWidget);
+        // Verify Approve valid (2) is visible, Approve All is disabled
+        expect(find.text('Approve valid (2)'), findsOneWidget);
+        expect(find.text('Approve all (3)'), findsOneWidget);
 
-        // Tap Approve Valid (2)
-        await tester.tap(find.text('Approve Valid (2)'));
+        // Tap Approve valid (2)
+        await tester.tap(find.text('Approve valid (2)'));
         await tester.pumpAndSettle();
 
         expect(committedBatch1.length, equals(2));
@@ -394,21 +394,21 @@ void main() {
 
         // Sheet is still open and incomplete draft remains on screen
         expect(find.text('Chai Stall'), findsOneWidget);
-        expect(find.text('Select Account'), findsWidgets);
+        expect(find.text('Select account'), findsWidgets);
 
         // Tap account chip on the remaining draft to select account
-        await tester.tap(find.text('Select Account').first);
+        await tester.tap(find.text('Select account').first);
         await tester.pumpAndSettle();
 
         // Choose Checking
         await tester.tap(find.text('Checking'));
         await tester.pumpAndSettle();
 
-        // Now draft is valid, Approve All (1) is available
-        expect(find.text('Approve All (1)'), findsOneWidget);
+        // Now draft is valid, Approve all (1) is available
+        expect(find.text('Approve all (1)'), findsOneWidget);
 
-        // Tap Approve All (1)
-        await tester.tap(find.text('Approve All (1)'));
+        // Tap Approve all (1)
+        await tester.tap(find.text('Approve all (1)'));
         await tester.pumpAndSettle();
 
         expect(committedBatch2.length, equals(1));

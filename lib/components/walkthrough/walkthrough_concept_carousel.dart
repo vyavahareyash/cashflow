@@ -69,8 +69,8 @@ class _WalkthroughConceptCarouselState
     if (_currentPage < kWalkthroughConcepts.length - 1) {
       _pageController.animateToPage(
         _currentPage + 1,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOutCubic,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
     }
   }
@@ -79,8 +79,8 @@ class _WalkthroughConceptCarouselState
     if (_currentPage > 0) {
       _pageController.animateToPage(
         _currentPage - 1,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOutCubic,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
     }
   }
@@ -91,24 +91,23 @@ class _WalkthroughConceptCarouselState
     final size = MediaQuery.of(context).size;
     final isSmallScreen = size.height < 680;
 
-    final backgroundColor = isDark ? const Color(0xFF16231E) : Colors.white;
-    final cardBorderColor = isDark
-        ? const Color(0xFF284136)
-        : AppColors.gray200;
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) widget.onSkip();
       },
       child: Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: cardBorderColor, width: 1.5),
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xxl,
         ),
-        backgroundColor: backgroundColor,
-        elevation: 16,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppBorderRadius.xlargeBorder,
+          side: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.gray200,
+          ),
+        ),
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 420,
@@ -117,31 +116,21 @@ class _WalkthroughConceptCarouselState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header Row: Tagline + Step counter + Skip Button
+              // Header Row: Step counter + Skip Button
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 10, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  0,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald500.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        'STEP ${_currentPage + 1} OF ${kWalkthroughConcepts.length}',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: isDark
-                              ? AppColors.emerald300
-                              : AppColors.emerald700,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          fontSize: 10,
-                        ),
+                    Text(
+                      'Step ${_currentPage + 1} of ${kWalkthroughConcepts.length}',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: _mutedText(isDark),
                       ),
                     ),
                     TextButton(
@@ -149,9 +138,7 @@ class _WalkthroughConceptCarouselState
                       onPressed: widget.onSkip,
                       style: TextButton.styleFrom(
                         visualDensity: VisualDensity.compact,
-                        foregroundColor: isDark
-                            ? AppColors.gray400
-                            : AppColors.gray600,
+                        foregroundColor: _secondaryText(isDark),
                       ),
                       child: const Text('Skip'),
                     ),
@@ -170,20 +157,24 @@ class _WalkthroughConceptCarouselState
                   },
                   itemBuilder: (context, index) {
                     final concept = kWalkthroughConcepts[index];
-                    return _buildConceptSlide(
-                      concept,
-                      isDark: isDark,
-                      isSmallScreen: isSmallScreen,
-                    );
+                    return _buildConceptSlide(concept, isDark: isDark);
                   },
                 ),
               ),
 
-              const Divider(height: 1),
+              Divider(
+                height: 1,
+                color: isDark ? AppColors.darkBorder : AppColors.gray200,
+              ),
 
               // Footer Controls: Dots + Back / Next / Action Buttons
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                ),
                 child: _buildFooterControls(isDark),
               ),
             ],
@@ -193,122 +184,115 @@ class _WalkthroughConceptCarouselState
     );
   }
 
+  static Color _primaryText(bool isDark) =>
+      isDark ? AppColors.darkText : AppColors.gray900;
+
+  static Color _secondaryText(bool isDark) =>
+      isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+
+  static Color _mutedText(bool isDark) =>
+      isDark ? AppColors.darkTextSecondary : AppColors.gray500;
+
+  static Color _accent(bool isDark) =>
+      isDark ? AppColors.emerald400 : AppColors.emerald700;
+
   Widget _buildConceptSlide(
     WalkthroughConcept concept, {
     required bool isDark,
-    required bool isSmallScreen,
   }) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.xs,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Glowing Icon Container
-          Container(
-            width: isSmallScreen ? 46 : 52,
-            height: isSmallScreen ? 46 : 52,
-            decoration: BoxDecoration(
-              color: concept.iconColor.withValues(alpha: isDark ? 0.20 : 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: concept.iconColor.withValues(alpha: 0.35),
-                width: 2,
+          // Concept tag with its icon
+          Row(
+            children: [
+              Icon(concept.icon, size: 16, color: _mutedText(isDark)),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  concept.tag,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: _mutedText(isDark),
+                  ),
+                ),
               ),
-            ),
-            child: Icon(
-              concept.icon,
-              size: isSmallScreen ? 24 : 26,
-              color: concept.iconColor,
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
-
-          // Concept Tag
-          Text(
-            concept.tag,
-            style: AppTypography.labelSmall.copyWith(
-              color: concept.iconColor,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
-              fontSize: 10.5,
-            ),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.sm),
 
           // Title
           Text(
             concept.title,
-            textAlign: TextAlign.center,
-            style: AppTypography.headlineMedium.copyWith(
-              fontWeight: FontWeight.bold,
-              fontSize: isSmallScreen ? 17 : 18.5,
-              color: isDark ? Colors.white : AppColors.gray900,
+            style: AppTypography.titleLarge.copyWith(
+              color: _primaryText(isDark),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.sm),
 
           // Description
           Text(
             concept.description,
-            textAlign: TextAlign.center,
             style: AppTypography.bodyMedium.copyWith(
-              color: isDark ? AppColors.gray300 : AppColors.gray700,
-              fontSize: 12.5,
-              height: 1.35,
+              color: _secondaryText(isDark),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.md),
 
-          // Formula or Badge Pill (if provided)
+          // Formula (if provided)
           if (concept.formula != null) ...[
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E3128) : AppColors.emerald50,
-                borderRadius: BorderRadius.circular(10),
+                color: isDark
+                    ? AppColors.darkSurfaceElevated
+                    : AppColors.gray50,
+                borderRadius: AppBorderRadius.smallBorder,
                 border: Border.all(
-                  color: isDark
-                      ? AppColors.emerald600.withValues(alpha: 0.35)
-                      : AppColors.emerald200,
+                  color: isDark ? AppColors.darkBorder : AppColors.gray200,
                 ),
               ),
               child: Text(
                 concept.formula!,
-                textAlign: TextAlign.center,
                 style: AppTypography.labelMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? AppColors.emerald300 : AppColors.emerald800,
-                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: _primaryText(isDark),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.md),
           ],
 
           // Key Bullet Points
           ...concept.bulletPoints.map(
             (bullet) => Padding(
-              padding: const EdgeInsets.only(bottom: 7),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
                     child: Icon(
-                      Icons.check_circle_rounded,
-                      size: 15,
-                      color: concept.iconColor,
+                      Icons.check_rounded,
+                      size: 16,
+                      color: _mutedText(isDark),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       bullet,
                       style: AppTypography.bodySmall.copyWith(
-                        color: isDark ? AppColors.gray300 : AppColors.gray700,
-                        fontSize: 12,
+                        color: _secondaryText(isDark),
                       ),
                     ),
                   ),
@@ -323,6 +307,10 @@ class _WalkthroughConceptCarouselState
 
   Widget _buildFooterControls(bool isDark) {
     final isLastPage = _currentPage == kWalkthroughConcepts.length - 1;
+    final primaryStyle = ElevatedButton.styleFrom(
+      backgroundColor: _accent(isDark),
+      foregroundColor: isDark ? AppColors.darkBg : AppColors.white,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -333,20 +321,21 @@ class _WalkthroughConceptCarouselState
           children: List.generate(kWalkthroughConcepts.length, (index) {
             final isSelected = _currentPage == index;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: isSelected ? 20 : 6,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+              width: isSelected ? 16 : 6,
               height: 6,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.emerald600
-                    : (isDark ? AppColors.gray700 : AppColors.gray300),
-                borderRadius: BorderRadius.circular(3),
+                    ? _accent(isDark)
+                    : (isDark ? AppColors.darkBorder : AppColors.gray200),
+                borderRadius: AppBorderRadius.pillBorder,
               ),
             );
           }),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         if (!isLastPage) ...[
           // Intermediate Pages: Back / Next
@@ -356,9 +345,7 @@ class _WalkthroughConceptCarouselState
                 TextButton(
                   onPressed: _prevPage,
                   style: TextButton.styleFrom(
-                    foregroundColor: isDark
-                        ? AppColors.gray300
-                        : AppColors.gray700,
+                    foregroundColor: _secondaryText(isDark),
                   ),
                   child: const Text('Back'),
                 )
@@ -371,17 +358,7 @@ class _WalkthroughConceptCarouselState
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                 label: const Text('Next'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald700,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
+                style: primaryStyle,
               ),
             ],
           ),
@@ -393,37 +370,16 @@ class _WalkthroughConceptCarouselState
                 child: OutlinedButton(
                   key: const Key('walkthrough_explore_button'),
                   onPressed: widget.onFinish,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: isDark
-                        ? AppColors.gray300
-                        : AppColors.gray800,
-                    side: BorderSide(
-                      color: isDark ? AppColors.gray700 : AppColors.gray300,
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: const Text('Explore App'),
+                  child: const Text('Explore app'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: ElevatedButton.icon(
+                child: ElevatedButton(
                   key: const Key('walkthrough_take_tour_button'),
                   onPressed: widget.onTakeTour,
-                  icon: const Icon(Icons.explore_rounded, size: 16),
-                  label: const Text('Screen Tour'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.emerald700,
-                    foregroundColor: Colors.white,
-                    elevation: 2,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
+                  style: primaryStyle,
+                  child: const Text('Screen tour'),
                 ),
               ),
             ],

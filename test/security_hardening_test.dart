@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cashflow/components/ledger_marks.dart';
 import 'package:cashflow/main.dart';
 import 'package:cashflow/models/account_model.dart';
 import 'package:cashflow/models/category_model.dart';
@@ -415,14 +416,14 @@ void main() {
         await tester.pump();
 
         // Lock icon is displayed in center
-        expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
 
         // App logo is rendered
-        expect(find.byType(Image), findsOneWidget);
+        expect(find.byType(CashflowMark), findsOneWidget);
 
         // Verify Align with negative y-alignment (elevated above center)
         final alignFinder = find.ancestor(
-          of: find.byType(ClipRRect),
+          of: find.byType(CashflowMark),
           matching: find.byType(Align),
         );
         expect(alignFinder, findsOneWidget);
@@ -431,7 +432,7 @@ void main() {
 
         // Verify Center contains lock icon container
         final centerFinder = find.ancestor(
-          of: find.byIcon(Icons.lock_rounded),
+          of: find.byIcon(Icons.lock_outline_rounded),
           matching: find.byType(Center),
         );
         expect(centerFinder, findsOneWidget);

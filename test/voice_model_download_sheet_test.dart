@@ -33,13 +33,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check text
-      expect(find.text('Offline AI Models Required'), findsOneWidget);
-      expect(find.textContaining('100% Offline & Private'), findsOneWidget);
+      expect(find.text('Offline AI models required'), findsOneWidget);
+      expect(find.textContaining('100% offline & private'), findsOneWidget);
       expect(
-        find.textContaining('One-Time Download (~230 MB)'),
+        find.textContaining('One-time download (~230 MB)'),
         findsOneWidget,
       );
-      expect(find.textContaining('On-Demand Memory'), findsOneWidget);
+      expect(find.textContaining('On-demand memory'), findsOneWidget);
 
       // Check buttons
       expect(
@@ -52,21 +52,21 @@ void main() {
       );
     });
 
-    testWidgets('2. Tap "Not Now" dismisses the modal bottom sheet cleanly', (
+    testWidgets('2. Tap "Not now" dismisses the modal bottom sheet cleanly', (
       tester,
     ) async {
       await tester.pumpWidget(buildTestApp());
       await tester.tap(find.byKey(const Key('open_sheet_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Offline AI Models Required'), findsOneWidget);
+      expect(find.text('Offline AI models required'), findsOneWidget);
 
       await tester.tap(
         find.byKey(const Key('voice_model_download_cancel_button')),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Offline AI Models Required'), findsNothing);
+      expect(find.text('Offline AI models required'), findsNothing);
     });
 
     testWidgets(
@@ -120,8 +120,11 @@ void main() {
         await tester.tap(find.byKey(const Key('open_sheet_button')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Downloading AI Model Pack'), findsOneWidget);
-        expect(find.text('Cancel Download'), findsOneWidget);
+        expect(
+          find.textContaining('Downloading AI model pack'),
+          findsOneWidget,
+        );
+        expect(find.text('Cancel download'), findsOneWidget);
         expect(find.text('View in Settings'), findsOneWidget);
         expect(find.text('45%'), findsOneWidget);
 

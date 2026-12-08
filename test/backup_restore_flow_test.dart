@@ -195,7 +195,7 @@ void main() {
                     child: const Row(
                       children: [
                         Icon(Icons.cloud_done_rounded),
-                        Text('Backup Status'),
+                        Text('Backup status'),
                       ],
                     ),
                   ),
@@ -216,7 +216,7 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.text('Backup Status'), findsOneWidget);
+        expect(find.text('Backup status'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
         expect(
           find.byKey(const Key('backup_status_message_banner')),
@@ -241,7 +241,7 @@ void main() {
                   onPressed: () {
                     ScaffoldMessenger.of(ctx).showSnackBar(
                       const SnackBar(
-                        content: Text('JSON data imported successfully!'),
+                        content: Text('JSON data imported successfully'),
                         backgroundColor: Color(0xFF047857),
                       ),
                     );
@@ -257,7 +257,7 @@ void main() {
       await tester.tap(find.text('Simulate Import'));
       await tester.pump();
 
-      expect(find.text('JSON data imported successfully!'), findsOneWidget);
+      expect(find.text('JSON data imported successfully'), findsOneWidget);
     });
   });
 }

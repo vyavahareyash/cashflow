@@ -17,12 +17,12 @@ void main() {
     await _waitForScreen(tester, 'Cashflow');
 
     // 1. Seed demo finances via Settings screen
-    await tester.tap(find.byTooltip('Settings & Data Backup'));
-    await _waitForScreen(tester, 'Settings & Data');
+    await tester.tap(find.byTooltip('Settings'));
+    await _waitForScreen(tester, 'Settings & data');
     final backupScrollable = find.byType(Scrollable).first;
     final populateButton = find.widgetWithText(
       ElevatedButton,
-      'Populate Sample Data',
+      'Populate sample data',
     );
     await tester.drag(backupScrollable, const Offset(0, -500));
     await tester.pumpAndSettle();
@@ -32,14 +32,14 @@ void main() {
       scrollable: backupScrollable,
     );
     await tester.tap(populateButton);
-    await _waitForText(tester, 'Populate Sample Demo Finances?');
+    await _waitForText(tester, 'Populate sample demo finances?');
     final loadDemoButton = find.widgetWithText(
       ElevatedButton,
-      'Load Demo Data',
+      'Load demo data',
     );
     await tester.tap(loadDemoButton);
-    await _waitForText(tester, 'Sample finances populated successfully!');
-    await _waitForScreen(tester, 'Settings & Data');
+    await _waitForText(tester, 'Sample finances populated successfully');
+    await _waitForScreen(tester, 'Settings & data');
     await tester.pageBack();
     await _waitForScreen(tester, 'Cashflow');
 
@@ -55,10 +55,10 @@ void main() {
     await _markScreen('01-dashboard-light');
 
     // 01b: Dashboard Overview (Privacy Mode)
-    await tester.tap(find.byTooltip('Hide Balance'));
+    await tester.tap(find.byTooltip('Hide balance'));
     await tester.pumpAndSettle();
     await _markScreen('01b-dashboard-privacy-light');
-    await tester.tap(find.byTooltip('Show Balance'));
+    await tester.tap(find.byTooltip('Show balance'));
     await tester.pumpAndSettle();
 
     // 02: Log Transaction Modal - Expense Tab
@@ -87,23 +87,23 @@ void main() {
 
     // 05: Budgets Screen (accessed via Dashboard action)
     await tester.tap(find.byKey(const Key('dashboard_add_budget_action')));
-    await _waitForScreen(tester, 'Monthly Budgets');
+    await _waitForScreen(tester, 'Monthly budgets');
     await _markScreen('05-budget-light');
 
     // 06: Add Category Dialog
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Category Name');
+    await _waitForText(tester, 'Category name');
     await _markScreen('06-modal-add-category-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     // 07: Edit Category Dialog
-    final editCatBtn = find.byTooltip('Edit Category').first;
+    final editCatBtn = find.byTooltip('Edit category').first;
     await _ensureVisibleAndSettled(tester, editCatBtn);
     await tester.tap(editCatBtn);
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Category Name');
+    await _waitForText(tester, 'Category name');
     await _markScreen('07-modal-edit-category-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -114,33 +114,33 @@ void main() {
 
     // 08: Goals / Sinking Funds Screen (accessed via Dashboard action)
     await tester.tap(find.byKey(const Key('dashboard_lock_goal_action')));
-    await _waitForScreen(tester, 'Sinking Funds');
+    await _waitForScreen(tester, 'Sinking funds');
     await _markScreen('08-goals-light');
 
     // 09: Add Goal Dialog
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Create Sinking Fund / Goal');
+    await _waitForText(tester, 'Create sinking fund / goal');
     await _markScreen('09-modal-add-goal-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     // 10: Locked Allocations Modal
-    final breakdownBtn = find.byTooltip('Contribution Breakdown').first;
+    final breakdownBtn = find.byTooltip('Contribution breakdown').first;
     await _ensureVisibleAndSettled(tester, breakdownBtn);
     await tester.tap(breakdownBtn);
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Goal Contributions & Activity');
+    await _waitForText(tester, 'Goal contributions & activity');
     await _markScreen('10-modal-lock-funds-light');
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     // 11: Edit Goal Dialog
-    final editGoalBtn = find.byTooltip('Edit Goal').first;
+    final editGoalBtn = find.byTooltip('Edit goal').first;
     await _ensureVisibleAndSettled(tester, editGoalBtn);
     await tester.tap(editGoalBtn);
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Edit Sinking Fund');
+    await _waitForText(tester, 'Edit sinking fund');
     await _markScreen('11-modal-edit-goal-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -151,11 +151,11 @@ void main() {
 
     // 12: Accounts Screen (accessed via bottom navigation)
     await tester.tap(find.text('Accounts'));
-    await _waitForScreen(tester, 'My Accounts');
+    await _waitForScreen(tester, 'Accounts');
     await _markScreen('12-accounts-light');
 
     // 13: Accounts Dropdown Expanded
-    final lockedFundsToggle = find.textContaining('Locked Funds (').first;
+    final lockedFundsToggle = find.textContaining('Locked funds (').first;
     await _ensureVisibleAndSettled(tester, lockedFundsToggle);
     await tester.tap(lockedFundsToggle);
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
@@ -177,23 +177,23 @@ void main() {
     await _ensureVisibleAndSettled(tester, accountOptionsBtn);
     await tester.tap(accountOptionsBtn);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit Account'));
+    await tester.tap(find.text('Edit account'));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Edit Account');
+    await _waitForText(tester, 'Edit account');
     await _markScreen('14b-modal-edit-account-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     // 15: Activity Ledger Tab (accessed via bottom navigation)
     await tester.tap(find.text('Activity'));
-    await _waitForScreen(tester, 'Activity Ledger');
+    await _waitForScreen(tester, 'Activity ledger');
     for (var frame = 0; frame < 5; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await _markScreen('15-activity-ledger-light');
 
     // 15b: Activity Ledger Advanced Filters Modal
-    await tester.tap(find.byTooltip('Advanced Filters'));
+    await tester.tap(find.byTooltip('More filters'));
     await tester.pumpAndSettle();
     await _waitForText(tester, 'Filters');
     await _markScreen('15b-modal-ledger-filters-light');
@@ -203,7 +203,7 @@ void main() {
     // 15c: Activity Ledger CSV Export Dialog
     await tester.tap(find.byTooltip('Export CSV'));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Export Transactions CSV');
+    await _waitForText(tester, 'Export transactions CSV');
     await _markScreen('15c-modal-export-csv-light');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -213,21 +213,21 @@ void main() {
 
     // 16: Spending Analytics Screen (accessed via bottom navigation)
     await tester.tap(find.text('Analytics'));
-    await _waitForScreen(tester, 'Spending Analytics');
+    await _waitForScreen(tester, 'Spending analytics');
     for (var frame = 0; frame < 5; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await _markScreen('16-analytics-trends-light');
 
     // 16b: Spending Analytics 6-Month Trends Scrolled
-    final monthlyTrendsChart = find.text('Monthly Spending Trends');
+    final monthlyTrendsChart = find.text('Monthly spending trends');
     await _ensureVisibleAndSettled(tester, monthlyTrendsChart);
     await _markScreen('16b-analytics-trends-scroll-light');
 
     // 17: Voice AI Offline Model Prompt Modal (accessed via center voice FAB)
     await tester.tap(find.byKey(const Key('dashboard_voice_entry_fab')));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Offline AI Models Required');
+    await _waitForText(tester, 'Offline AI models required');
     await _markScreen('17-voice-ai-modal-light');
     await tester.tap(
       find.byKey(const Key('voice_model_download_cancel_button')),
@@ -269,31 +269,31 @@ void main() {
     final sheetContext = tester.element(find.byType(Scaffold).first);
     await VoiceTransactionStagingSheet.show(sheetContext, drafts: sampleDrafts);
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Staged Transactions');
+    await _waitForText(tester, 'Staged transactions');
     await _markScreen('17c-voice-staging-light');
     await tester.tap(find.byTooltip('Close and Discard Drafts'));
     await tester.pumpAndSettle();
 
     // 18: Backup & Restore Screen (accessed via top AppBar action)
-    await tester.tap(find.byTooltip('Settings & Data Backup'));
-    await _waitForScreen(tester, 'Settings & Data');
+    await tester.tap(find.byTooltip('Settings'));
+    await _waitForScreen(tester, 'Settings & data');
     await _markScreen('18-backup-restore-light');
 
     // 18b: Settings Screen Scrolled (Voice AI Models Management Section)
-    final voiceAiHeader = find.text('Voice AI & Offline Models');
+    final voiceAiHeader = find.text('Voice AI & offline models');
     await _ensureVisibleAndSettled(tester, voiceAiHeader);
     await _markScreen('18b-backup-restore-voice-scroll-light');
 
     // Return to main screen
     await tester.pageBack();
-    await _waitForScreen(tester, 'Spending Analytics');
+    await _waitForScreen(tester, 'Spending analytics');
 
     // ==========================================
     // PASS 2: DARK MODE EXHAUSTIVE CAPTURE
     // ==========================================
 
     // Toggle to Dark Mode
-    await tester.tap(find.byTooltip('Toggle Theme'));
+    await tester.tap(find.byTooltip('Toggle theme'));
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
 
     // 19: Dashboard Overview (Dark)
@@ -302,10 +302,10 @@ void main() {
     await _markScreen('19-dashboard-dark');
 
     // 19b: Dashboard Overview (Privacy Mode Dark)
-    await tester.tap(find.byTooltip('Hide Balance'));
+    await tester.tap(find.byTooltip('Hide balance'));
     await tester.pumpAndSettle();
     await _markScreen('19b-dashboard-privacy-dark');
-    await tester.tap(find.byTooltip('Show Balance'));
+    await tester.tap(find.byTooltip('Show balance'));
     await tester.pumpAndSettle();
 
     // 20: Log Transaction Modal (Dark)
@@ -318,22 +318,22 @@ void main() {
 
     // 21: Budgets Screen (Dark)
     await tester.tap(find.byKey(const Key('dashboard_add_budget_action')));
-    await _waitForScreen(tester, 'Monthly Budgets');
+    await _waitForScreen(tester, 'Monthly budgets');
     await _markScreen('21-budget-dark');
     await tester.pageBack();
     await _waitForScreen(tester, 'Cashflow');
 
     // 22: Goals / Sinking Funds Screen (Dark)
     await tester.tap(find.byKey(const Key('dashboard_lock_goal_action')));
-    await _waitForScreen(tester, 'Sinking Funds');
+    await _waitForScreen(tester, 'Sinking funds');
     await _markScreen('22-goals-dark');
 
     // 23: Locked Allocations Modal (Dark)
-    final darkBreakdownBtn = find.byTooltip('Contribution Breakdown').first;
+    final darkBreakdownBtn = find.byTooltip('Contribution breakdown').first;
     await _ensureVisibleAndSettled(tester, darkBreakdownBtn);
     await tester.tap(darkBreakdownBtn);
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Goal Contributions & Activity');
+    await _waitForText(tester, 'Goal contributions & activity');
     await _markScreen('23-modal-lock-funds-dark');
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -342,11 +342,11 @@ void main() {
 
     // 24: Accounts Screen (Dark)
     await tester.tap(find.text('Accounts'));
-    await _waitForScreen(tester, 'My Accounts');
+    await _waitForScreen(tester, 'Accounts');
     await _markScreen('24-accounts-dark');
 
     // 25: Accounts Dropdown Expanded (Dark)
-    final darkLockedFundsToggle = find.textContaining('Locked Funds (').first;
+    final darkLockedFundsToggle = find.textContaining('Locked funds (').first;
     await _ensureVisibleAndSettled(tester, darkLockedFundsToggle);
     await tester.tap(darkLockedFundsToggle);
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
@@ -356,14 +356,14 @@ void main() {
 
     // 26: Activity Ledger Tab (Dark)
     await tester.tap(find.text('Activity'));
-    await _waitForScreen(tester, 'Activity Ledger');
+    await _waitForScreen(tester, 'Activity ledger');
     for (var frame = 0; frame < 5; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await _markScreen('26-activity-ledger-dark');
 
     // 26b: Activity Ledger Advanced Filters Modal (Dark)
-    await tester.tap(find.byTooltip('Advanced Filters'));
+    await tester.tap(find.byTooltip('More filters'));
     await tester.pumpAndSettle();
     await _waitForText(tester, 'Filters');
     await _markScreen('26b-modal-ledger-filters-dark');
@@ -372,21 +372,21 @@ void main() {
 
     // 27: Spending Analytics Trends Chart (Dark)
     await tester.tap(find.text('Analytics'));
-    await _waitForScreen(tester, 'Spending Analytics');
+    await _waitForScreen(tester, 'Spending analytics');
     for (var frame = 0; frame < 5; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await _markScreen('27-analytics-trends-dark');
 
     // 27b: Spending Analytics Trends Chart Scrolled (Dark)
-    final darkTrendsChart = find.text('Monthly Spending Trends');
+    final darkTrendsChart = find.text('Monthly spending trends');
     await _ensureVisibleAndSettled(tester, darkTrendsChart);
     await _markScreen('27b-analytics-trends-scroll-dark');
 
     // 28: Voice AI Offline Model Prompt Modal (Dark)
     await tester.tap(find.byKey(const Key('dashboard_voice_entry_fab')));
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Offline AI Models Required');
+    await _waitForText(tester, 'Offline AI models required');
     await _markScreen('28-voice-ai-modal-dark');
     await tester.tap(
       find.byKey(const Key('voice_model_download_cancel_button')),
@@ -409,27 +409,27 @@ void main() {
       drafts: sampleDrafts,
     );
     await tester.pumpAndSettle();
-    await _waitForText(tester, 'Staged Transactions');
+    await _waitForText(tester, 'Staged transactions');
     await _markScreen('28c-voice-staging-dark');
     await tester.tap(find.byTooltip('Close and Discard Drafts'));
     await tester.pumpAndSettle();
 
     // 29: Backup & Restore Screen (Dark)
-    await tester.tap(find.byTooltip('Settings & Data Backup'));
-    await _waitForScreen(tester, 'Settings & Data');
+    await tester.tap(find.byTooltip('Settings'));
+    await _waitForScreen(tester, 'Settings & data');
     await _markScreen('29-backup-restore-dark');
 
     // 29b: Settings Screen Scrolled (Dark Voice AI Models Management Section)
-    final darkVoiceAiHeader = find.text('Voice AI & Offline Models');
+    final darkVoiceAiHeader = find.text('Voice AI & offline models');
     await _ensureVisibleAndSettled(tester, darkVoiceAiHeader);
     await _markScreen('29b-backup-restore-voice-scroll-dark');
 
     // Return to main navigation screen
     await tester.pageBack();
-    await _waitForScreen(tester, 'Spending Analytics');
+    await _waitForScreen(tester, 'Spending analytics');
 
     // Restore to Light Mode
-    await tester.tap(find.byTooltip('Toggle Theme'));
+    await tester.tap(find.byTooltip('Toggle theme'));
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
 
     expect(find.byType(BackupRestoreScreen), findsNothing);

@@ -8,6 +8,8 @@ class AppChoiceItem<T> {
   final String label;
   final String? subtitle;
   final IconData? icon;
+
+  /// Kept for API compatibility; icons render in the neutral secondary role.
   final Color? iconColor;
   final Widget? leading;
   final Widget? trailing;
@@ -60,7 +62,7 @@ class AppChoicePickerField<T> extends FormField<T> {
     super.enabled = true,
     super.autovalidateMode,
     bool? enableSearch,
-    this.searchHint = 'Search...',
+    this.searchHint = 'Search…',
     this.selectedWidgetBuilder,
     this.itemTileBuilder,
   }) : enableSearch = enableSearch ?? (items.length > 5),
@@ -70,10 +72,15 @@ class AppChoicePickerField<T> extends FormField<T> {
            final isDark = Theme.of(context).brightness == Brightness.dark;
            final borderColor = state.hasError
                ? AppColors.danger
-               : (isDark ? AppColors.darkBorder : AppColors.gray300);
-           final fillColor = isDark ? AppColors.darkSurface : AppColors.gray50;
+               : (isDark ? AppColors.darkBorder : AppColors.gray200);
+           final fillColor = isDark
+               ? AppColors.darkSurfaceElevated
+               : AppColors.gray100;
            final textColor = isDark ? AppColors.darkText : AppColors.gray900;
            final hintColor = isDark ? AppColors.gray500 : AppColors.gray400;
+           final secondaryColor = isDark
+               ? AppColors.darkTextSecondary
+               : AppColors.gray600;
 
            final selectedItem = items.cast<AppChoiceItem<T>?>().firstWhere(
              (item) => item?.value == state.value,
@@ -91,7 +98,7 @@ class AppChoicePickerField<T> extends FormField<T> {
                builder: (modalCtx) => _ChoicePickerSheet<T>(
                  title:
                      sheetTitle ??
-                     (label != null ? 'Select $label' : 'Select Option'),
+                     (label != null ? 'Select $label' : 'Select option'),
                  items: items,
                  selectedValue: state.value,
                  enableSearch: enableSearch ?? (items.length > 5),
@@ -114,15 +121,14 @@ class AppChoicePickerField<T> extends FormField<T> {
                  Text(
                    label,
                    style: AppTypography.labelMedium.copyWith(
-                     color: isDark ? AppColors.gray300 : AppColors.gray700,
-                     fontWeight: FontWeight.w600,
+                     color: secondaryColor,
                    ),
                  ),
-                 const SizedBox(height: AppSpacing.xs),
+                 const SizedBox(height: AppSpacing.sm),
                ],
                InkWell(
                  onTap: enabled ? showPicker : null,
-                 borderRadius: AppBorderRadius.mediumBorder,
+                 borderRadius: AppBorderRadius.smallBorder,
                  child: Container(
                    padding: const EdgeInsets.symmetric(
                      horizontal: AppSpacing.lg,
@@ -130,7 +136,7 @@ class AppChoicePickerField<T> extends FormField<T> {
                    ),
                    decoration: BoxDecoration(
                      color: fillColor,
-                     borderRadius: AppBorderRadius.mediumBorder,
+                     borderRadius: AppBorderRadius.smallBorder,
                      border: Border.all(
                        color: borderColor,
                        width: state.hasError ? 1.5 : 1.0,
@@ -146,13 +152,14 @@ class AppChoicePickerField<T> extends FormField<T> {
                                  hintText,
                                  textColor,
                                  hintColor,
+                                 secondaryColor,
                                ),
                        ),
                        const SizedBox(width: AppSpacing.sm),
                        Icon(
                          Icons.keyboard_arrow_down_rounded,
-                         color: isDark ? AppColors.gray400 : AppColors.gray600,
-                         size: 22,
+                         color: secondaryColor,
+                         size: 20,
                        ),
                      ],
                    ),
@@ -180,6 +187,7 @@ class AppChoicePickerField<T> extends FormField<T> {
     String? hintText,
     Color textColor,
     Color hintColor,
+    Color iconColor,
   ) {
     if (item == null) {
       return Text(
@@ -196,11 +204,7 @@ class AppChoicePickerField<T> extends FormField<T> {
           item.leading!,
           const SizedBox(width: AppSpacing.sm),
         ] else if (item.icon != null) ...[
-          Icon(
-            item.icon,
-            size: 18,
-            color: item.iconColor ?? AppColors.emerald600,
-          ),
+          Icon(item.icon, size: 18, color: iconColor),
           const SizedBox(width: AppSpacing.sm),
         ],
         Flexible(
@@ -279,7 +283,7 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
       color: sheetBg,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       clipBehavior: Clip.antiAlias,
-      elevation: 8,
+      elevation: 0,
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.75,
@@ -311,15 +315,16 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                       widget.title,
                       style: AppTypography.titleLarge.copyWith(
                         color: isDark ? AppColors.darkText : AppColors.gray900,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Icons.close_rounded, size: 20),
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.gray600,
                   ),
                 ],
               ),
@@ -369,7 +374,7 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                       vertical: AppSpacing.sm,
                     ),
                     border: const OutlineInputBorder(
-                      borderRadius: AppBorderRadius.mediumBorder,
+                      borderRadius: AppBorderRadius.smallBorder,
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -418,18 +423,22 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                           );
                         }
 
+                        final secondary = isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.gray600;
+                        final accent = isDark
+                            ? AppColors.emerald400
+                            : AppColors.emerald700;
                         return Material(
                           color: isSelected
                               ? (isDark
-                                    ? AppColors.emerald900.withValues(
-                                        alpha: 0.35,
-                                      )
+                                    ? AppColors.darkSurfaceElevated
                                     : AppColors.emerald50)
                               : Colors.transparent,
-                          borderRadius: AppBorderRadius.mediumBorder,
+                          borderRadius: AppBorderRadius.smallBorder,
                           child: InkWell(
                             onTap: item.enabled ? onSelect : null,
-                            borderRadius: AppBorderRadius.mediumBorder,
+                            borderRadius: AppBorderRadius.smallBorder,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.md,
@@ -445,18 +454,15 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                                       width: 36,
                                       height: 36,
                                       decoration: BoxDecoration(
-                                        color:
-                                            (item.iconColor ??
-                                                    AppColors.emerald600)
-                                                .withValues(alpha: 0.12),
+                                        color: isDark
+                                            ? AppColors.darkSurfaceElevated
+                                            : AppColors.gray100,
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
                                         item.icon,
                                         size: 18,
-                                        color:
-                                            item.iconColor ??
-                                            AppColors.emerald600,
+                                        color: secondary,
                                       ),
                                     ),
                                     const SizedBox(width: AppSpacing.md),
@@ -471,14 +477,9 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                                           item.label,
                                           style: AppTypography.bodyMedium
                                               .copyWith(
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
+                                                fontWeight: FontWeight.w500,
                                                 color: isSelected
-                                                    ? (isDark
-                                                          ? AppColors.emerald300
-                                                          : AppColors
-                                                                .emerald800)
+                                                    ? accent
                                                     : (isDark
                                                           ? AppColors.darkText
                                                           : AppColors.gray900),
@@ -489,11 +490,7 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                                           Text(
                                             item.subtitle!,
                                             style: AppTypography.bodySmall
-                                                .copyWith(
-                                                  color: isDark
-                                                      ? AppColors.gray400
-                                                      : AppColors.gray500,
-                                                ),
+                                                .copyWith(color: secondary),
                                           ),
                                         ],
                                       ],
@@ -505,9 +502,9 @@ class _ChoicePickerSheetState<T> extends State<_ChoicePickerSheet<T>> {
                                   ],
                                   if (isSelected) ...[
                                     const SizedBox(width: AppSpacing.sm),
-                                    const Icon(
-                                      Icons.check_circle_rounded,
-                                      color: AppColors.emerald600,
+                                    Icon(
+                                      Icons.check_rounded,
+                                      color: accent,
                                       size: 20,
                                     ),
                                   ],

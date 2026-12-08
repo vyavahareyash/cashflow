@@ -533,6 +533,21 @@ class AppTheme {
           borderSide: BorderSide(color: primary, width: 1.5),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? (isDark ? AppColors.darkSurfaceElevated : AppColors.emerald50)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? primary : text,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: hairline)),
+          textStyle: const WidgetStatePropertyAll(buttonText),
+        ),
+        selectedIcon: const SizedBox.shrink(),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: raised,
         side: BorderSide(color: hairline),

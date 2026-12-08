@@ -100,7 +100,7 @@ void main() {
         await tester.pump();
 
         // Verify that export confirmation dialog is displayed
-        expect(find.text('Export Transactions CSV'), findsOneWidget);
+        expect(find.text('Export transactions CSV'), findsOneWidget);
         expect(find.byKey(const Key('export_filename_input')), findsOneWidget);
         expect(find.byKey(const Key('export_confirm_button')), findsOneWidget);
         expect(find.byKey(const Key('export_cancel_button')), findsOneWidget);
@@ -137,7 +137,7 @@ void main() {
         });
         await tester.pump();
 
-        expect(find.text('Export Transactions CSV'), findsOneWidget);
+        expect(find.text('Export transactions CSV'), findsOneWidget);
 
         // Tap Cancel button
         await tester.tap(find.byKey(const Key('export_cancel_button')));
@@ -148,7 +148,7 @@ void main() {
         await tester.pump();
 
         // Dialog dismissed
-        expect(find.text('Export Transactions CSV'), findsNothing);
+        expect(find.text('Export transactions CSV'), findsNothing);
         expect(find.text('CSV export cancelled'), findsOneWidget);
 
         await tester.pump(const Duration(seconds: 11));

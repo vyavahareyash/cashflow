@@ -216,7 +216,7 @@ void main() {
         await tester.pump();
         await waitForRecordingReady(tester);
 
-        expect(find.text('Voice Transaction Journaling'), findsOneWidget);
+        expect(find.text('Voice transaction journaling'), findsOneWidget);
         expect(
           find.byKey(const Key('voice_recording_mic_button')),
           findsOneWidget,
@@ -273,17 +273,17 @@ void main() {
         await tester.pump();
         await waitForRecordingReady(tester);
 
-        // Initially active: shows 'Listening' and 'MIC ON'
+        // Initially active: shows 'Listening' and 'Mic on'
         expect(find.text('Listening'), findsOneWidget);
-        expect(find.text('MIC ON'), findsOneWidget);
+        expect(find.text('Mic on'), findsOneWidget);
         expect(coordinator.isMicPaused, isFalse);
 
         // Tap central mic button -> pauses listening
         await tester.tap(find.byKey(const Key('voice_recording_mic_button')));
         await tester.pump();
 
-        expect(find.text('Mic Off'), findsOneWidget);
-        expect(find.text('MIC OFF'), findsOneWidget);
+        // Header status and the caption under the button
+        expect(find.text('Mic off'), findsNWidgets(2));
         expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
         expect(coordinator.isMicPaused, isTrue);
 
@@ -292,7 +292,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('Listening'), findsOneWidget);
-        expect(find.text('MIC ON'), findsOneWidget);
+        expect(find.text('Mic on'), findsOneWidget);
         expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
         expect(coordinator.isMicPaused, isFalse);
       },
@@ -307,7 +307,7 @@ void main() {
         await waitForRecordingReady(tester);
 
         expect(find.text('Listening'), findsOneWidget);
-        expect(find.text('MIC ON'), findsOneWidget);
+        expect(find.text('Mic on'), findsOneWidget);
 
         // Simulate Android STT silence timeout or stop event:
         // coordinator's isMicActiveListenable is updated to false
@@ -316,8 +316,8 @@ void main() {
         await tester.pump();
 
         // UI automatically reflects Android stopped listening
-        expect(find.text('Mic Off'), findsOneWidget);
-        expect(find.text('MIC OFF'), findsOneWidget);
+        // Header status and the caption under the button
+        expect(find.text('Mic off'), findsNWidgets(2));
         expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
         expect(
           find.text('Microphone paused. Tap mic to resume'),
@@ -329,7 +329,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('Listening'), findsOneWidget);
-        expect(find.text('MIC ON'), findsOneWidget);
+        expect(find.text('Mic on'), findsOneWidget);
         expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
       },
     );
@@ -359,7 +359,7 @@ void main() {
         expect(editField, findsOneWidget);
         expect(
           find.text(
-            'Mic off: Tap above to edit before submitting or tap mic to resume',
+            'Mic off: tap above to edit before submitting or tap mic to resume',
           ),
           findsOneWidget,
         );

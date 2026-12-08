@@ -33,14 +33,9 @@ class PayCcBillModal extends StatefulWidget {
     required List<Account> bankAccounts,
     required VoidCallback onPaymentCompleted,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => PayCcBillModal(
         ccAccount: ccAccount,
         creditCard: creditCard,
@@ -103,7 +98,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
     if (amount <= 0) {
       await AppDialogs.showWarning(
         context,
-        message: 'Please enter a valid payment amount.',
+        message: 'Please enter a valid payment amount',
       );
       return;
     }
@@ -111,7 +106,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
     if (_selectedBankAccountId == null) {
       await AppDialogs.showWarning(
         context,
-        message: 'Please select a bank account to pay from.',
+        message: 'Please select a bank account to pay from',
       );
       return;
     }
@@ -125,7 +120,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
       await AppDialogs.showWarning(
         context,
         message:
-            'Insufficient balance in ${bankAcc.name} (${AppFormatters.currency(bankAcc.balance)} available).',
+            'Insufficient balance in ${bankAcc.name} (${AppFormatters.currency(bankAcc.balance)} available)',
       );
       return;
     }
@@ -144,9 +139,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Successfully paid ${AppFormatters.currency(amount)} towards ${widget.ccAccount.name}.',
+              'Paid ${AppFormatters.currency(amount)} towards ${widget.ccAccount.name}',
             ),
-            backgroundColor: AppColors.emerald700,
           ),
         );
       }
@@ -155,7 +149,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
         setState(() => _isLoading = false);
         await AppDialogs.showWarning(
           context,
-          title: 'Payment Failed',
+          title: 'Payment failed',
           message: e.toString(),
         );
       }
@@ -197,28 +191,11 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: AppColors.purple.withValues(alpha: 0.15),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: const Icon(
-                        Icons.credit_card_rounded,
-                        color: AppColors.purple,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Pay Card Bill',
-                      style: AppTypography.headlineMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Pay card bill',
+                  style: AppTypography.headlineMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -235,11 +212,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
               decoration: BoxDecoration(
                 color: isDark
                     ? AppColors.darkSurfaceElevated
-                    : AppColors.gray50,
-                borderRadius: AppBorderRadius.mediumBorder,
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                ),
+                    : AppColors.gray100,
+                borderRadius: AppBorderRadius.smallBorder,
               ),
               child: Row(
                 children: [
@@ -248,10 +222,10 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Current Due',
+                          'Current due',
                           style: AppTypography.labelSmall.copyWith(
                             color: isDark
-                                ? AppColors.gray400
+                                ? AppColors.darkTextSecondary
                                 : AppColors.gray600,
                           ),
                         ),
@@ -259,8 +233,10 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                         Text(
                           AppFormatters.currency(totalDue),
                           style: AppTypography.titleLarge.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? AppColors.white : AppColors.gray900,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.darkText
+                                : AppColors.gray900,
                           ),
                         ),
                       ],
@@ -277,17 +253,21 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Locked in Bank',
+                          'Locked in bank',
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.emerald600,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.gray600,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           AppFormatters.currency(locked),
                           style: AppTypography.titleLarge.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.emerald600,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.emerald400
+                                : AppColors.emerald700,
                           ),
                         ),
                       ],
@@ -300,10 +280,10 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
 
             // Option Selector
             Text(
-              'Select Amount',
+              'Select amount',
               style: AppTypography.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.gray300 : AppColors.gray700,
+                fontWeight: FontWeight.w500,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -313,9 +293,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                 value: 0,
                 groupValue: _selectedOption,
                 contentPadding: EdgeInsets.zero,
-                activeColor: AppColors.emerald700,
                 title: Text(
-                  'Pay Locked Amount (${AppFormatters.currency(locked)})',
+                  'Pay locked amount (${AppFormatters.currency(locked)})',
                   style: AppTypography.bodyMedium.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -323,7 +302,9 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                 subtitle: Text(
                   'Releases locked cash reserves from linked bank account',
                   style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.gray400 : AppColors.gray500,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.gray500,
                   ),
                 ),
                 onChanged: (val) {
@@ -338,9 +319,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
               value: locked > 0 ? 1 : 0,
               groupValue: _selectedOption,
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.emerald700,
               title: Text(
-                'Pay Full Outstanding (${AppFormatters.currency(totalDue)})',
+                'Pay full outstanding (${AppFormatters.currency(totalDue)})',
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
@@ -357,9 +337,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
               value: 2,
               groupValue: _selectedOption,
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.emerald700,
               title: Text(
-                'Custom Amount',
+                'Custom amount',
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
@@ -378,18 +357,10 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   prefixText: '₹ ',
                   hintText: 'Enter amount to pay',
-                  filled: true,
-                  fillColor: isDark ? AppColors.darkSurface : AppColors.gray50,
-                  border: OutlineInputBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                    borderSide: BorderSide(
-                      color: isDark ? AppColors.darkBorder : AppColors.gray300,
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
+                  contentPadding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.md,
                   ),
@@ -402,8 +373,8 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
 
             // Pay From Account Selector
             AppChoicePickerField<int>(
-              label: 'Pay From Bank Account',
-              sheetTitle: 'Select Bank Account',
+              label: 'Pay from bank account',
+              sheetTitle: 'Select bank account',
               initialValue: _selectedBankAccountId,
               items: widget.bankAccounts
                   .map(
@@ -411,8 +382,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                       value: acc.id!,
                       label: acc.name,
                       subtitle: AppFormatters.currency(acc.balance),
-                      icon: Icons.account_balance_wallet_rounded,
-                      iconColor: AppColors.emerald600,
+                      icon: Icons.account_balance_wallet_outlined,
                     ),
                   )
                   .toList(),
@@ -423,15 +393,12 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
             // Submit Button
             SizedBox(
               width: double.infinity,
-              height: AppComponentSizes.buttonHeightLarge,
+              height: AppComponentSizes.buttonHeightMedium,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _handlePayment,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald700,
-                  foregroundColor: Colors.white,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppBorderRadius.mediumBorder,
-                  ),
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
                 child: _isLoading
                     ? const SizedBox(
@@ -442,13 +409,7 @@ class _PayCcBillModalState extends State<PayCcBillModal> {
                           color: Colors.white,
                         ),
                       )
-                    : Text(
-                        'Confirm Payment',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    : const Text('Confirm payment'),
               ),
             ),
           ],

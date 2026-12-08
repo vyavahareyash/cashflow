@@ -216,9 +216,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Slide 1: 100% Offline & Private
-        expect(find.text('100% Offline & Private'), findsOneWidget);
-        expect(find.text('OFFLINE-FIRST PRIVACY'), findsOneWidget);
+        // Slide 1: 100% offline & private
+        expect(find.text('100% offline & private'), findsOneWidget);
+        expect(find.text('Offline-first privacy'), findsOneWidget);
         expect(
           find.byKey(const Key('walkthrough_skip_button')),
           findsOneWidget,
@@ -227,22 +227,22 @@ void main() {
         // Tap Next to Slide 2
         await tester.tap(find.byKey(const Key('walkthrough_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Safe-to-Spend Usable Balance'), findsOneWidget);
+        expect(find.text('Safe-to-spend usable balance'), findsOneWidget);
 
         // Tap Next to Slide 3
         await tester.tap(find.byKey(const Key('walkthrough_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Virtual Goal Locks'), findsOneWidget);
+        expect(find.text('Virtual goal locks'), findsOneWidget);
 
         // Tap Next to Slide 4
         await tester.tap(find.byKey(const Key('walkthrough_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Payday Cycle & Daily Burn'), findsOneWidget);
+        expect(find.text('Payday cycle & daily burn'), findsOneWidget);
 
         // Tap Next to Slide 5 (Final)
         await tester.tap(find.byKey(const Key('walkthrough_next_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Private Voice Journaling'), findsOneWidget);
+        expect(find.text('Private voice journaling'), findsOneWidget);
 
         // Final slide has both 'Explore App' and 'Screen Tour'
         expect(
@@ -317,12 +317,12 @@ void main() {
 
       // Banner text exists
       expect(
-        find.text('Walkthrough Demo Mode — Your data is preserved'),
+        find.text('Walkthrough demo mode — your data is preserved'),
         findsOneWidget,
       );
 
       // Step 1: Safe-to-Spend Balance Card
-      expect(find.text('Safe-to-Spend Balance Card'), findsOneWidget);
+      expect(find.text('Safe-to-spend balance card'), findsOneWidget);
 
       // Tap Next
       await tester.tap(find.byKey(const Key('walkthrough_tour_next_button')));
@@ -330,25 +330,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
 
       // Step 2: Privacy Mode Toggle
-      expect(find.text('Privacy Mode Toggle'), findsOneWidget);
+      expect(find.text('Privacy mode toggle'), findsOneWidget);
 
       // Tap Next to Step 3
       await tester.tap(find.byKey(const Key('walkthrough_tour_next_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('AI Voice Journaling & Quick Add'), findsOneWidget);
+      expect(find.text('AI voice journaling & quick add'), findsOneWidget);
 
       // Tap Next to Step 4
       await tester.tap(find.byKey(const Key('walkthrough_tour_next_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Sinking Funds & Goal Locks'), findsOneWidget);
+      expect(find.text('Sinking funds & goal locks'), findsOneWidget);
 
       // Tap Next to Step 5 (Final)
       await tester.tap(find.byKey(const Key('walkthrough_tour_next_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Accounts & Physical Cash'), findsOneWidget);
+      expect(find.text('Accounts & physical cash'), findsOneWidget);
       expect(
         find.byKey(const Key('walkthrough_tour_finish_button')),
         findsOneWidget,
@@ -383,7 +383,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section title
-      final titleFinder = find.text('App Walkthrough & Concepts');
+      final titleFinder = find.text('App walkthrough & concepts');
       await tester.ensureVisible(titleFinder);
       expect(titleFinder, findsOneWidget);
 
@@ -429,7 +429,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
 
         // Concept dialog is automatically shown on first install
-        expect(find.text('100% Offline & Private'), findsOneWidget);
+        expect(find.text('100% offline & private'), findsOneWidget);
 
         // Fast forward to final slide
         for (int i = 0; i < 4; i++) {
@@ -457,7 +457,7 @@ void main() {
 
         // Spotlight overlay is active and demo mode banner is displayed
         expect(
-          find.text('Walkthrough Demo Mode — Your data is preserved'),
+          find.text('Walkthrough demo mode — your data is preserved'),
           findsOneWidget,
         );
         expect(DatabaseHelper.instance.isWalkthroughDemoMode, isTrue);
@@ -495,7 +495,7 @@ void main() {
 
         // Spotlight is closed, demo mode reverted, walkthrough marked completed
         expect(
-          find.text('Walkthrough Demo Mode — Your data is preserved'),
+          find.text('Walkthrough demo mode — your data is preserved'),
           findsNothing,
         );
         expect(DatabaseHelper.instance.isWalkthroughDemoMode, isFalse);

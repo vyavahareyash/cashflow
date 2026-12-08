@@ -8,7 +8,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:cashflow/theme/theme_constants.dart';
 import 'package:cashflow/services/sync/live_sync_service.dart';
 import 'package:cashflow/services/sync/sync_models.dart';
-import 'package:cashflow/components/custom_card.dart';
+
 import 'package:cashflow/components/custom_button.dart';
 
 class LiveSyncScreen extends StatefulWidget {
@@ -107,14 +107,14 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Enter Connection Details'),
+        title: const Text('Enter connection details'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: ipController,
               decoration: const InputDecoration(
-                labelText: 'Host IP Address',
+                labelText: 'Host IP address',
                 hintText: 'e.g. 192.168.43.1',
               ),
               keyboardType: TextInputType.number,
@@ -132,7 +132,7 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
             TextField(
               controller: pinController,
               decoration: const InputDecoration(
-                labelText: '6-Digit PIN or Token',
+                labelText: '6-digit PIN or token',
                 hintText: 'e.g. 123456',
               ),
               keyboardType: TextInputType.text,
@@ -179,17 +179,40 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
     }
   }
 
+  Color _secondary(bool isDark) =>
+      isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+  Color _primary(bool isDark) =>
+      isDark ? AppColors.darkText : AppColors.gray900;
+  Color _raised(bool isDark) =>
+      isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
+
+  /// Hairline card on the graphite ramp; subtle shadow in light only.
+  Widget _card(bool isDark, Widget child, {EdgeInsets? padding}) {
+    return Container(
+      padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.white,
+        borderRadius: AppBorderRadius.largeBorder,
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.gray200,
+        ),
+        boxShadow: isDark ? null : const [AppShadows.subtle],
+      ),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Live Device Sync', style: AppTypography.titleLarge),
+        title: const Text('Live device sync', style: AppTypography.titleLarge),
         actions: [
           IconButton(
-            tooltip: 'Sync Help & Privacy',
-            icon: const Icon(Icons.privacy_tip_outlined),
+            tooltip: 'Sync help & privacy',
+            icon: const Icon(Icons.privacy_tip_outlined, size: 20),
             onPressed: () => _showPrivacyInfoDialog(context),
           ),
         ],
@@ -198,12 +221,17 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
         valueListenable: _syncService.statusNotifier,
         builder: (context, status, _) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.xxxl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildNetworkRequirementBanner(isDark),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.lg),
                 if (status == SyncStatus.connected)
                   _buildConnectedView(isDark)
                 else ...[
@@ -223,36 +251,38 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
   }
 
   Widget _buildNetworkRequirementBanner(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceElevated : AppColors.emerald50,
-        borderRadius: AppBorderRadius.mediumBorder,
-        border: Border.all(color: AppColors.emerald500.withValues(alpha: 0.3)),
-      ),
-      child: Row(
+    return _card(
+      isDark,
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.wifi, color: AppColors.emerald600, size: 22),
-          const SizedBox(width: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            child: Icon(
+              Icons.wifi_rounded,
+              color: _secondary(isDark),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Local Network Required',
+                  'Local network required',
                   style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.emerald400 : AppColors.emerald900,
+                    fontWeight: FontWeight.w500,
+                    color: _primary(isDark),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '1. Connect both devices to the same Wi-Fi router, OR\n'
-                  '2. Turn on phone Mobile Hotspot & connect Desktop to it.\n'
+                  '1. Connect both devices to the same Wi-Fi router, or\n'
+                  '2. Turn on phone mobile hotspot & connect desktop to it.\n'
                   'Zero data ever leaves your local network.',
                   style: AppTypography.bodySmall.copyWith(
-                    color: isDark ? AppColors.gray300 : AppColors.gray700,
+                    color: _secondary(isDark),
                   ),
                 ),
               ],
@@ -268,13 +298,13 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
       segments: const [
         ButtonSegment<bool>(
           value: false,
-          label: Text('Scan QR Code'),
-          icon: Icon(Icons.qr_code_scanner),
+          label: Text('Scan QR code'),
+          icon: Icon(Icons.qr_code_scanner_rounded, size: 18),
         ),
         ButtonSegment<bool>(
           value: true,
-          label: Text('Show QR Code'),
-          icon: Icon(Icons.qr_code),
+          label: Text('Show QR code'),
+          icon: Icon(Icons.qr_code_rounded, size: 18),
         ),
       ],
       selected: {_isHostMode},
@@ -293,31 +323,33 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
         final pin = _syncService.activePinNotifier.value ?? '------';
 
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CustomCard(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
+            _card(
+              isDark,
+              Column(
                 children: [
                   Text(
-                    'Point Mobile App at this QR Code',
+                    'Point the mobile app at this QR code',
                     style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w600,
+                      color: _primary(isDark),
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   if (qrPayload != null && qrPayload.isNotEmpty)
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: AppBorderRadius.mediumBorder,
+                        // QR codes need a white quiet zone in both themes.
+                        color: AppColors.white,
+                        borderRadius: AppBorderRadius.smallBorder,
                       ),
                       child: QrImageView(
                         data: qrPayload,
                         version: QrVersions.auto,
                         size: 220.0,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.white,
                       ),
                     )
                   else
@@ -327,57 +359,61 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                     ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Listening on local network...',
+                    'Listening on local network…',
                     style: AppTypography.bodySmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
+                      color: _secondary(isDark),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            CustomCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
+            _card(
+              isDark,
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Manual Connection Fallback',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? AppColors.gray200 : AppColors.gray800,
+                    'Manual connection fallback',
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: _primary(isDark),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        '6-Digit PIN:',
-                        style: AppTypography.bodySmall,
+                      Text(
+                        '6-digit PIN',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: _secondary(isDark),
+                        ),
                       ),
                       SelectableText(
                         pin,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
-                          color: AppColors.emerald600,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: isDark
+                              ? AppColors.emerald400
+                              : AppColors.emerald700,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'IP Address & Port:',
-                        style: AppTypography.bodySmall,
+                      Text(
+                        'IP address & port',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: _secondary(isDark),
+                        ),
                       ),
                       SelectableText(
                         '$ip:$port',
-                        style: AppTypography.bodySmall.copyWith(
-                          fontWeight: FontWeight.bold,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: _primary(isDark),
                         ),
                       ),
                     ],
@@ -393,15 +429,17 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
 
   Widget _buildScannerView(bool isDark, SyncStatus status) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomCard(
+        _card(
+          isDark,
           padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
+          Column(
             children: [
               Container(
                 height: 280,
                 decoration: const BoxDecoration(
-                  borderRadius: AppBorderRadius.mediumBorder,
+                  borderRadius: AppBorderRadius.smallBorder,
                   color: Colors.black,
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -418,10 +456,10 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                             height: 200,
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: AppColors.emerald500,
+                                color: AppColors.white.withValues(alpha: 0.8),
                                 width: 2,
                               ),
-                              borderRadius: AppBorderRadius.mediumBorder,
+                              borderRadius: AppBorderRadius.smallBorder,
                             ),
                           ),
                           if (_isProcessingScan)
@@ -429,22 +467,30 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                               color: Colors.black54,
                               child: const Center(
                                 child: CircularProgressIndicator(
-                                  color: AppColors.emerald400,
+                                  color: AppColors.white,
                                 ),
                               ),
                             ),
                         ],
                       )
-                    : const Center(child: Text('Camera unavailable')),
+                    : Center(
+                        child: Text(
+                          'Camera unavailable',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.gray300,
+                          ),
+                        ),
+                      ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 'Scan the QR code displayed on your other device',
                 style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
+                  color: _secondary(isDark),
                 ),
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: AppSpacing.xs),
             ],
           ),
         ),
@@ -466,72 +512,39 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
         _syncService.peerDeviceNameNotifier.value ?? 'Paired Device';
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomCard(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
+        _card(
+          isDark,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald500.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.sync_alt_rounded,
-                  size: 48,
-                  color: AppColors.emerald600,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Live Sync Active',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.emerald600,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: AppColors.success,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'Live sync active',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: _primary(isDark),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Connected to $peerName',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: isDark ? AppColors.gray300 : AppColors.gray700,
+                'Connected to $peerName · real-time P2P encrypted socket',
+                style: AppTypography.bodySmall.copyWith(
+                  color: _secondary(isDark),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceElevated
-                      : AppColors.gray100,
-                  borderRadius: AppBorderRadius.smallBorder,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.emerald500,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      'Real-time P2P encrypted socket',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
               ValueListenableBuilder<String?>(
                 valueListenable: _syncService.lastMergeSummaryNotifier,
                 builder: (context, summary, _) {
@@ -539,22 +552,20 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                     return const SizedBox.shrink();
                   }
                   return Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: AppSpacing.md),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.emerald500.withValues(alpha: 0.1),
+                      color: _raised(isDark),
                       borderRadius: AppBorderRadius.smallBorder,
-                      border: Border.all(
-                        color: AppColors.emerald500.withValues(alpha: 0.2),
-                      ),
                     ),
                     child: Text(
                       summary,
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.emerald600,
-                        fontWeight: FontWeight.bold,
+                        color: _primary(isDark),
                       ),
                     ),
                   );
@@ -563,9 +574,8 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 'Every transaction, goal lock, and balance adjustment is synchronized instantly between your devices.',
-                textAlign: TextAlign.center,
                 style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
+                  color: _secondary(isDark),
                 ),
               ),
             ],
@@ -574,46 +584,46 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
         const SizedBox(height: AppSpacing.lg),
 
         // DIRECTIONAL ACTIONS & RECOVERY
-        CustomCard(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
+        _card(
+          isDark,
+          Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Sync & Recovery Actions',
+                'Sync & recovery actions',
                 style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.bold,
+                  color: _primary(isDark),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Choose how to sync data between devices if changes differ or you need to recover deleted data:',
                 style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
+                  color: _secondary(isDark),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               CustomButton(
-                label: 'Safe Merge Both Devices (Additive)',
+                label: 'Safe merge both devices (additive)',
                 icon: Icons.call_merge_rounded,
                 variant: ButtonVariant.primary,
                 onPressed: () {
                   unawaited(_syncService.triggerSafeMerge());
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Safe merge requested...')),
+                    const SnackBar(content: Text('Safe merge requested…')),
                   );
                 },
               ),
               const SizedBox(height: AppSpacing.sm),
               CustomButton(
-                label: 'Push & Overwrite Other Device',
+                label: 'Push & overwrite other device',
                 icon: Icons.upload_rounded,
                 variant: ButtonVariant.outlined,
                 onPressed: () async {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Overwrite Remote Device?'),
+                      title: const Text('Overwrite remote device?'),
                       content: const Text(
                         'This will replace ALL data on the other device with this device\'s current database.\n\n'
                         'Use this if you want this device to be the single source of truth.',
@@ -629,7 +639,7 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Overwrite Remote'),
+                          child: const Text('Overwrite remote'),
                         ),
                       ],
                     ),
@@ -641,14 +651,14 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               CustomButton(
-                label: 'Restore Local from Other Device',
+                label: 'Restore local from other device',
                 icon: Icons.download_rounded,
                 variant: ButtonVariant.outlined,
                 onPressed: () async {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Restore from Remote Device?'),
+                      title: const Text('Restore from remote device?'),
                       content: const Text(
                         'This will replace ALL local data on THIS device with the other device\'s data.\n\n'
                         'Use this to recover from accidental deletions.',
@@ -664,7 +674,7 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Replace Local Data'),
+                          child: const Text('Replace local data'),
                         ),
                       ],
                     ),
@@ -679,10 +689,11 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                 builder: (context, canUndo, _) {
                   if (!canUndo) return const SizedBox.shrink();
                   return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: AppSpacing.sm),
                       CustomButton(
-                        label: 'Undo Last Sync (Rollback)',
+                        label: 'Undo last sync (rollback)',
                         icon: Icons.undo_rounded,
                         variant: ButtonVariant.secondary,
                         onPressed: () async {
@@ -693,8 +704,8 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
                               SnackBar(
                                 content: Text(
                                   undone
-                                      ? 'Reverted to pre-sync database snapshot!'
-                                      : 'No snapshot to undo.',
+                                      ? 'Reverted to pre-sync database snapshot'
+                                      : 'No snapshot to undo',
                                 ),
                               ),
                             );
@@ -710,9 +721,9 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         CustomButton(
-          label: 'Disconnect Live Sync',
+          label: 'Disconnect live sync',
           variant: ButtonVariant.danger,
-          icon: Icons.link_off,
+          icon: Icons.link_off_rounded,
           onPressed: () {
             unawaited(_syncService.disconnect());
           },
@@ -726,12 +737,12 @@ class _LiveSyncScreenState extends State<LiveSyncScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Live Sync Privacy Guarantee'),
+          title: const Text('Live sync privacy guarantee'),
           content: const Text(
-            '• Zero Cloud: Sockets connect directly between your devices over local Wi-Fi or Mobile Hotspot.\n\n'
-            '• Zero Analytics / Telemetry: No sync logs or personal financial data ever touch an external server.\n\n'
-            '• Local Authentication: Connections are verified with a 1-time session token and PIN.\n\n'
-            '• Offline Freedom: If disconnected, both devices continue working fully offline without degradation.',
+            '• Zero cloud: sockets connect directly between your devices over local Wi-Fi or mobile hotspot.\n\n'
+            '• Zero analytics / telemetry: no sync logs or personal financial data ever touch an external server.\n\n'
+            '• Local authentication: connections are verified with a 1-time session token and PIN.\n\n'
+            '• Offline freedom: if disconnected, both devices continue working fully offline without degradation.',
           ),
           actions: [
             TextButton(

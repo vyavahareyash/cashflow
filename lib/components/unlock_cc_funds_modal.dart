@@ -31,14 +31,9 @@ class UnlockCcFundsModal extends StatefulWidget {
     required double lockedAmount,
     required VoidCallback onUnlockCompleted,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => UnlockCcFundsModal(
         ccAccount: ccAccount,
         creditCard: creditCard,
@@ -112,7 +107,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
     if (_contributions.isEmpty) {
       await AppDialogs.showWarning(
         context,
-        message: 'No locked funds found to unlock for this card.',
+        message: 'No locked funds found to unlock for this card',
       );
       return;
     }
@@ -147,9 +142,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Unlocked ${AppFormatters.currency(_getTotalAcrossAll())} across ${amountsPerAccount.length} accounts back to spendable funds!',
+                'Unlocked ${AppFormatters.currency(_getTotalAcrossAll())} across ${amountsPerAccount.length} accounts back to spendable funds',
               ),
-              backgroundColor: AppColors.emerald700,
             ),
           );
         }
@@ -162,7 +156,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
           setState(() => _isSubmitting = false);
           await AppDialogs.showWarning(
             context,
-            message: 'Please enter a valid amount to unlock.',
+            message: 'Please enter a valid amount to unlock',
           );
           return;
         }
@@ -172,7 +166,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
           await AppDialogs.showWarning(
             context,
             message:
-                'Unlock amount cannot exceed locked amount (${AppFormatters.currency(maxUnlockable)}).',
+                'Unlock amount cannot exceed locked amount (${AppFormatters.currency(maxUnlockable)})',
           );
           return;
         }
@@ -193,9 +187,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Unlocked ${AppFormatters.currency(enteredAmount)} back to spendable bank balance!',
+                'Unlocked ${AppFormatters.currency(enteredAmount)} back to spendable bank balance',
               ),
-              backgroundColor: AppColors.emerald700,
             ),
           );
         }
@@ -205,7 +198,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
         setState(() => _isSubmitting = false);
         await AppDialogs.showWarning(
           context,
-          title: 'Unlock Failed',
+          title: 'Unlock failed',
           message: e.toString(),
         );
       }
@@ -248,28 +241,11 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.15),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: const Icon(
-                        Icons.lock_open_rounded,
-                        color: AppColors.warning,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Unlock Card Reserve',
-                      style: AppTypography.headlineMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Unlock card reserve',
+                  style: AppTypography.headlineMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -282,7 +258,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
             Text(
               'Release reserved funds from your credit card back into your bank account\'s spendable balance.',
               style: AppTypography.labelSmall.copyWith(
-                color: isDark ? AppColors.gray400 : AppColors.gray600,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.gray600,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -297,12 +273,14 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
             else if (_contributions.isEmpty)
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.gray100,
-                  borderRadius: AppBorderRadius.mediumBorder,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.darkSurfaceElevated
+                      : AppColors.gray100,
+                  borderRadius: AppBorderRadius.smallBorder,
                 ),
                 child: const Text(
-                  'No funds are currently locked for this credit card.',
+                  'No funds are locked for this credit card',
                   style: AppTypography.bodyMedium,
                 ),
               )
@@ -313,11 +291,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColors.darkSurfaceElevated
-                      : AppColors.gray50,
-                  borderRadius: AppBorderRadius.mediumBorder,
-                  border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.gray200,
-                  ),
+                      : AppColors.gray100,
+                  borderRadius: AppBorderRadius.smallBorder,
                 ),
                 child: Row(
                   children: [
@@ -326,10 +301,10 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Card Outstanding',
+                            'Card outstanding',
                             style: AppTypography.labelSmall.copyWith(
                               color: isDark
-                                  ? AppColors.gray400
+                                  ? AppColors.darkTextSecondary
                                   : AppColors.gray600,
                             ),
                           ),
@@ -337,9 +312,9 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                           Text(
                             AppFormatters.currency(widget.ccAccount.balance),
                             style: AppTypography.titleMedium.copyWith(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w500,
                               color: isDark
-                                  ? AppColors.white
+                                  ? AppColors.darkText
                                   : AppColors.gray900,
                             ),
                           ),
@@ -357,17 +332,21 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Total Locked',
+                            'Total locked',
                             style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.warning,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.gray600,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             AppFormatters.currency(totalAcrossAll),
                             style: AppTypography.titleMedium.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.warning,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? AppColors.darkText
+                                  : AppColors.gray900,
                             ),
                           ),
                         ],
@@ -390,7 +369,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                       color: isDark ? AppColors.darkBorder : AppColors.gray200,
                     ),
                   ),
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
                   child: Row(
                     children: [
                       Expanded(
@@ -399,7 +378,9 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                             _unlockAllAccounts = false;
                           }),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
                             decoration: BoxDecoration(
                               color: !_unlockAllAccounts
                                   ? (isDark
@@ -410,17 +391,17 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'Specific Account',
+                              'Specific account',
                               style: AppTypography.labelMedium.copyWith(
                                 fontWeight: !_unlockAllAccounts
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
                                 color: !_unlockAllAccounts
                                     ? (isDark
-                                          ? AppColors.white
+                                          ? AppColors.darkText
                                           : AppColors.gray900)
                                     : (isDark
-                                          ? AppColors.gray400
+                                          ? AppColors.darkTextSecondary
                                           : AppColors.gray600),
                               ),
                             ),
@@ -433,7 +414,9 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                             _unlockAllAccounts = true;
                           }),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
                             decoration: BoxDecoration(
                               color: _unlockAllAccounts
                                   ? (isDark
@@ -444,17 +427,17 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'Unlock All (${AppFormatters.currency(totalAcrossAll)})',
+                              'Unlock all (${AppFormatters.currency(totalAcrossAll)})',
                               style: AppTypography.labelMedium.copyWith(
                                 fontWeight: _unlockAllAccounts
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
                                 color: _unlockAllAccounts
                                     ? (isDark
-                                          ? AppColors.white
+                                          ? AppColors.darkText
                                           : AppColors.gray900)
                                     : (isDark
-                                          ? AppColors.gray400
+                                          ? AppColors.darkTextSecondary
                                           : AppColors.gray600),
                               ),
                             ),
@@ -470,8 +453,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
               if (!_unlockAllAccounts) ...[
                 if (hasMultipleAccounts) ...[
                   AppChoicePickerField<int>(
-                    label: 'Unlock From Account',
-                    sheetTitle: 'Select Account to Unlock From',
+                    label: 'Unlock from account',
+                    sheetTitle: 'Select account to unlock from',
                     initialValue: _selectedAccountId,
                     items: _contributions.map((c) {
                       final accId = (c['account_id'] as num).toInt();
@@ -481,8 +464,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                         value: accId,
                         label: accName,
                         subtitle: 'Locked: ${AppFormatters.currency(amt)}',
-                        icon: Icons.account_balance_wallet_rounded,
-                        iconColor: AppColors.emerald600,
+                        icon: Icons.account_balance_wallet_outlined,
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -505,8 +487,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                     child: Text(
                       'Account: ${_contributions.first['account_name']} (${AppFormatters.currency(maxUnlockable)} locked)',
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.gray300 : AppColors.gray700,
-                        fontWeight: FontWeight.w600,
+                        color: isDark ? AppColors.darkText : AppColors.gray900,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -519,9 +501,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                     spacing: AppSpacing.sm,
                     children: [
                       ActionChip(
-                        avatar: const Icon(Icons.flash_on_rounded, size: 14),
                         label: Text(
-                          'Full Amount (${AppFormatters.currency(maxUnlockable)})',
+                          'Full amount (${AppFormatters.currency(maxUnlockable)})',
                         ),
                         onPressed: () {
                           setState(() {
@@ -537,7 +518,7 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                 // Amount Input
                 CustomInputField(
                   controller: _amountController,
-                  label: 'Amount to Unlock',
+                  label: 'Amount to unlock',
                   prefixText: '₹ ',
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -551,8 +532,8 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
               // Optional Note
               CustomInputField(
                 controller: _noteController,
-                label: 'Note (Optional)',
-                hint: 'e.g. Unlocked unused reserve',
+                label: 'Note (optional)',
+                hint: 'e.g. unlocked unused reserve',
                 prefixIcon: Icons.notes_rounded,
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -576,21 +557,14 @@ class _UnlockCcFundsModalState extends State<UnlockCcFundsModal> {
                       : const Icon(Icons.lock_open_rounded, size: 18),
                   label: Text(
                     _isSubmitting
-                        ? 'Unlocking...'
+                        ? 'Unlocking…'
                         : (_unlockAllAccounts
-                              ? 'Unlock All (${AppFormatters.currency(totalAcrossAll)})'
-                              : 'Unlock Funds'),
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                              ? 'Unlock all (${AppFormatters.currency(totalAcrossAll)})'
+                              : 'Unlock funds'),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.warning,
-                    foregroundColor: Colors.white,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppBorderRadius.mediumBorder,
-                    ),
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   ),
                 ),
               ),

@@ -14,9 +14,9 @@ Labels are `content-desc`/`text` values as `scripts/adb_ui.sh` matches them. A l
 
 | Screen | How to reach it from Home | Ready when this is on screen | Verified |
 |---|---|---|---|
-| Home | after reset, or tap `Home` | `Safe-to-Spend Balance` (card) | 2026-12-07 |
+| Home | after reset, or tap `Home` | `Safe-to-spend` (card) | 2026-12-07 |
 | Monthly Budgets | tap `Budgets` (tile on Home) | `Add Category` (the card's own label starts with the percent, e.g. `62, Total Monthly Budget`, so `wait "Total Monthly Budget"` misses it) | 2026-12-07 |
-| Settings & Data | tap `Settings & Data Backup` (gear, top right) | `Settings & Data` | 2026-12-07 |
+| Settings & Data | tap `Settings` (gear, top right) | `Settings & Data` | 2026-12-07 |
 | Data, Sync & Backups | Settings → `scrollto "Data, Sync & Backups" up` → tap | `Populate Sample Data` after scrolling down | 2026-12-08 |
 | Privacy & Security (and the other settings sections) | Settings → `scrollto "<section title>" up` → tap; `Back` returns to the hub | `Start in Privacy Mode` | 2026-12-08 |
 | My Accounts | bottom nav `Accounts` | `Add Account` | 2026-12-08 |
@@ -25,7 +25,7 @@ Labels are `content-desc`/`text` values as `scripts/adb_ui.sh` matches them. A l
 | Edit / delete a transaction | bottom nav `Activity` → the row's `Transaction options` → `Edit` or `Delete` | `Edit Expenses` (edit sheet title) | 2026-12-08 |
 | Pay a card bill | My Accounts → scroll to `Credit Cards` → `Pay Bill` on the card → `Custom Amount` for any amount | `Pay Card Bill` | 2026-12-08 |
 
-The bottom nav has `Home`, `Activity`, `Voice`, `Analytics` and `Accounts`. The top bar has `Settings & Data Backup` and `Toggle Theme`.
+The bottom nav has `Home`, `Activity`, `Voice`, `Analytics` and `Accounts`. The top bar has `Settings` and `Toggle theme`.
 
 ## Gotchas
 
@@ -49,4 +49,4 @@ The bottom nav has `Home`, `Activity`, `Voice`, `Analytics` and `Accounts`. The 
 
 These are already reported, so the reviewer lists them as "known", not as new findings. Delete an entry once it has been fixed.
 
-- 2026-12-07, Monthly Budgets, dark mode (screenshot taken ~1.5 s after `Toggle Theme`): the "Category Allocations" heading, the category card titles and the selected switcher labels (`Budgets`, `Expense Categories`) are near-invisible dark text. Not yet confirmed as settled state rather than mid-transition.
+- 2026-12-07, Monthly Budgets, dark mode (screenshot taken ~1.5 s after `Toggle theme`): the "Category Allocations" heading, the category card titles and the selected switcher labels (`Budgets`, `Expense Categories`) are near-invisible dark text. Not yet confirmed as settled state rather than mid-transition.

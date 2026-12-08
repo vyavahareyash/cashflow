@@ -234,16 +234,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Web Speech Engine Ready'), findsOneWidget);
-        expect(find.text('100% Client-Side & Private'), findsOneWidget);
-        expect(find.text('Zero Download Required'), findsOneWidget);
-        expect(find.text('Deterministic Heuristic Parser'), findsOneWidget);
-        expect(find.text('Start Voice Journaling'), findsOneWidget);
+        expect(find.text('Web speech engine ready'), findsOneWidget);
+        expect(find.text('100% client-side & private'), findsOneWidget);
+        expect(find.text('Zero download required'), findsOneWidget);
+        expect(find.text('Deterministic heuristic parser'), findsOneWidget);
+        expect(find.text('Start voice journaling'), findsOneWidget);
         expect(find.text('Dismiss'), findsOneWidget);
 
         // Verify mobile-only download components are absent
         expect(find.byKey(const Key('voice_model_progress_bar')), findsNothing);
-        expect(find.text('Offline AI Models Required'), findsNothing);
+        expect(find.text('Offline AI models required'), findsNothing);
       },
     );
 
@@ -264,8 +264,8 @@ void main() {
         await tester.ensureVisible(cardFinder);
 
         expect(cardFinder, findsOneWidget);
-        expect(find.text('Ready (Zero Download)'), findsOneWidget);
-        expect(find.text('0.0 MB Footprint'), findsOneWidget);
+        expect(find.text('Ready (zero download)'), findsOneWidget);
+        expect(find.text('0.0 MB footprint'), findsOneWidget);
         expect(
           find.byKey(const Key('web_speech_active_banner')),
           findsOneWidget,
@@ -310,7 +310,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(
-          find.text('Web Speech Voice Engine (Zero Download)'),
+          find.text('Web speech voice engine (zero download)'),
           findsOneWidget,
         );
         expect(
@@ -491,12 +491,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Staged Transactions'), findsOneWidget);
+      expect(find.text('Staged transactions'), findsOneWidget);
       expect(find.text('Trader Joes'), findsOneWidget);
       expect(find.text('₹45'), findsOneWidget);
       expect(find.text('Primary Checking'), findsOneWidget);
       expect(find.text('Groceries'), findsOneWidget);
-      expect(find.text('Approve All (1)'), findsOneWidget);
+      expect(find.text('Approve all (1)'), findsOneWidget);
     });
 
     test('commits batch transactions atomically to SQLite database', () async {
