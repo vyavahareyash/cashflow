@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -12,6 +11,7 @@ import 'package:cashflow/screens/backup_restore_screen.dart';
 import 'package:cashflow/services/database_helper.dart';
 import 'package:cashflow/services/platform_database.dart';
 import 'package:cashflow/theme/theme_constants.dart';
+import 'package:cashflow/components/ledger_marks.dart';
 import 'package:cashflow/components/voice_model_download_sheet.dart';
 import 'package:cashflow/components/voice_recording_modal.dart';
 import 'package:cashflow/services/model_management_service.dart';
@@ -166,19 +166,8 @@ class _MoneyTrackerAppState extends State<MoneyTrackerApp>
         debugShowCheckedModeBanner: false,
         title: 'Cashflow',
         themeMode: _themeMode,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.emerald700),
-          scaffoldBackgroundColor: AppColors.gray50,
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColors.emerald700,
-            brightness: Brightness.dark,
-          ),
-          scaffoldBackgroundColor: AppColors.darkBg,
-        ),
+        theme: AppTheme.build(Brightness.light),
+        darkTheme: AppTheme.build(Brightness.dark),
         home: Scaffold(
           body: SafeArea(
             child: GestureDetector(
@@ -187,54 +176,35 @@ class _MoneyTrackerAppState extends State<MoneyTrackerApp>
               child: SizedBox.expand(
                 child: Stack(
                   children: [
-                    Align(
-                      alignment: const Alignment(0, -0.6),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24),
-                        child: Image.asset(
-                          'assets/icon/app_icon.jpeg',
-                          width: 96,
-                          height: 96,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            width: 96,
-                            height: 96,
-                            decoration: BoxDecoration(
-                              color: AppColors.emerald700,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: const Icon(
-                              Icons.account_balance_wallet_rounded,
-                              size: 48,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
+                    const Align(
+                      alignment: Alignment(0, -0.6),
+                      child: CashflowMark(size: 64),
                     ),
                     Center(
                       child: Builder(
                         builder: (context) {
                           final isDark =
                               Theme.of(context).brightness == Brightness.dark;
-                          return Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              color:
-                                  (isDark
-                                          ? AppColors.emerald400
-                                          : AppColors.emerald700)
-                                      .withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.lock_rounded,
-                              size: 32,
-                              color: isDark
-                                  ? AppColors.emerald400
-                                  : AppColors.emerald700,
-                            ),
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.lock_outline_rounded,
+                                size: 24,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.gray600,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                'Tap to unlock',
+                                style: AppTypography.bodyMedium.copyWith(
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.gray600,
+                                ),
+                              ),
+                            ],
                           );
                         },
                       ),
@@ -260,114 +230,8 @@ class _MoneyTrackerAppState extends State<MoneyTrackerApp>
           child: child ?? const SizedBox.shrink(),
         );
       },
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.emerald700,
-          brightness: Brightness.light,
-          primary: AppColors.emerald700,
-          surface: AppColors.white,
-        ),
-        scaffoldBackgroundColor: AppColors.gray50,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.white,
-          foregroundColor: AppColors.gray900,
-          elevation: 0,
-          scrolledUnderElevation: 0.5,
-          centerTitle: false,
-        ),
-        dialogTheme: const DialogThemeData(
-          constraints: BoxConstraints(maxWidth: AppBreakpoints.maxDialogWidth),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: AppColors.white,
-          elevation: 3,
-          indicatorColor: AppColors.emerald100,
-          iconTheme: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return const IconThemeData(color: AppColors.emerald800, size: 22);
-            }
-            return const IconThemeData(color: AppColors.gray500, size: 22);
-          }),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AppTypography.labelSmall.copyWith(
-                color: AppColors.emerald800,
-                fontWeight: FontWeight.bold,
-              );
-            }
-            return AppTypography.labelSmall.copyWith(color: AppColors.gray500);
-          }),
-        ),
-        dividerTheme: const DividerThemeData(
-          color: AppColors.gray200,
-          thickness: 1,
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: AppColors.white,
-          surfaceTintColor: Colors.transparent,
-          constraints: BoxConstraints(
-            maxWidth: AppBreakpoints.maxModalSheetWidth,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.emerald700,
-          brightness: Brightness.dark,
-          primary: AppColors.emerald500,
-          surface: AppColors.darkSurface,
-        ),
-        scaffoldBackgroundColor: AppColors.darkBg,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.darkSurface,
-          foregroundColor: AppColors.darkText,
-          elevation: 0,
-          scrolledUnderElevation: 0.5,
-          centerTitle: false,
-        ),
-        dialogTheme: const DialogThemeData(
-          constraints: BoxConstraints(maxWidth: AppBreakpoints.maxDialogWidth),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: AppColors.darkSurface,
-          elevation: 3,
-          indicatorColor: AppColors.emerald900.withValues(alpha: 0.6),
-          iconTheme: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return const IconThemeData(color: AppColors.emerald400, size: 22);
-            }
-            return const IconThemeData(color: AppColors.gray400, size: 22);
-          }),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return AppTypography.labelSmall.copyWith(
-                color: AppColors.emerald400,
-                fontWeight: FontWeight.bold,
-              );
-            }
-            return AppTypography.labelSmall.copyWith(color: AppColors.gray400);
-          }),
-        ),
-        dividerTheme: const DividerThemeData(
-          color: AppColors.darkBorder,
-          thickness: 1,
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: AppColors.darkSurface,
-          surfaceTintColor: Colors.transparent,
-          constraints: BoxConstraints(
-            maxWidth: AppBreakpoints.maxModalSheetWidth,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-        ),
-      ),
+      theme: AppTheme.build(Brightness.light),
+      darkTheme: AppTheme.build(Brightness.dark),
       themeMode: _themeMode,
     );
   }
@@ -471,46 +335,41 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     final titles = [
       'Cashflow',
-      'Activity Ledger',
-      'Spending Analytics',
+      'Activity ledger',
+      'Spending analytics',
       _accountsSubTabIndex == 1
-          ? 'Monthly Budgets'
+          ? 'Monthly budgets'
           : _accountsSubTabIndex == 2
-          ? 'Sinking Funds'
-          : 'My Accounts',
+          ? 'Sinking funds'
+          : 'Accounts',
     ];
+    final iconColor = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final titleStyle = AppTypography.titleLarge.copyWith(
+      color: isDark ? AppColors.darkText : AppColors.gray900,
+    );
+    final appBarActions = <Widget>[
+      IconButton(
+        tooltip: 'Settings',
+        icon: Icon(Icons.settings_outlined, color: iconColor, size: 20),
+        onPressed: _openSettingsScreen,
+      ),
+      IconButton(
+        tooltip: 'Toggle theme',
+        onPressed: widget.onThemeToggle,
+        icon: Icon(
+          isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          color: iconColor,
+          size: 20,
+        ),
+      ),
+      const SizedBox(width: AppSpacing.sm),
+    ];
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
 
     final contentScaffold = Scaffold(
       appBar: AppBar(
-        title: Text(
-          titles[_selectedIndex],
-          style: AppTypography.headlineMedium.copyWith(
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Settings & Data Backup',
-            icon: Icon(
-              Icons.settings_outlined,
-              color: isDark ? AppColors.darkText : AppColors.gray700,
-              size: 22,
-            ),
-            onPressed: _openSettingsScreen,
-          ),
-
-          IconButton(
-            tooltip: 'Toggle Theme',
-            onPressed: widget.onThemeToggle,
-            icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: isDark ? AppColors.warning : AppColors.gray700,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
+        title: Text(titles[_selectedIndex], style: titleStyle),
+        actions: appBarActions,
       ),
       body: AnimatedBuilder(
         animation: ModelManagementService.instance,
@@ -547,62 +406,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
           )
         : Scaffold(
-            extendBody: true,
             appBar: AppBar(
               title: Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: AppBorderRadius.smallBorder,
-                    child: Image.asset(
-                      'assets/icon/app_icon.jpeg',
-                      width: 28,
-                      height: 28,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald500.withValues(alpha: 0.15),
-                          borderRadius: AppBorderRadius.smallBorder,
-                        ),
-                        child: const Icon(
-                          Icons.account_balance_wallet_rounded,
-                          color: AppColors.emerald600,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    titles[_selectedIndex],
-                    style: AppTypography.headlineMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                    ),
-                  ),
+                  if (_selectedIndex == 0) ...[
+                    const CashflowMark(size: 24),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Text(titles[_selectedIndex], style: titleStyle),
                 ],
               ),
-              actions: [
-                IconButton(
-                  tooltip: 'Settings & Data Backup',
-                  icon: Icon(
-                    Icons.settings_outlined,
-                    color: isDark ? AppColors.darkText : AppColors.gray700,
-                    size: 22,
-                  ),
-                  onPressed: _openSettingsScreen,
-                ),
-                IconButton(
-                  tooltip: 'Toggle Theme',
-                  onPressed: widget.onThemeToggle,
-                  icon: Icon(
-                    isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                    color: isDark ? AppColors.warning : AppColors.gray700,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
+              actions: appBarActions,
             ),
             body: AnimatedBuilder(
               animation: ModelManagementService.instance,
@@ -622,84 +436,47 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               },
               child: IndexedStack(index: _selectedIndex, children: screens),
             ),
-            bottomNavigationBar: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Container(
-                  height: 68,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(34),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? 0.40 : 0.08,
-                        ),
-                        blurRadius: 24,
-                        spreadRadius: 0,
-                        offset: const Offset(0, 6),
+            bottomNavigationBar: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurface : AppColors.white,
+                border: Border(top: BorderSide(color: hairline)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: 64,
+                  child: Row(
+                    children: [
+                      _buildNavItem(
+                        index: 0,
+                        icon: Icons.dashboard_outlined,
+                        selectedIcon: Icons.dashboard_rounded,
+                        label: 'Home',
+                        isDark: isDark,
                       ),
-                      if (isDark)
-                        BoxShadow(
-                          color: AppColors.emerald500.withValues(alpha: 0.12),
-                          blurRadius: 16,
-                          offset: const Offset(0, 2),
-                        ),
+                      _buildNavItem(
+                        index: 1,
+                        icon: Icons.receipt_long_outlined,
+                        selectedIcon: Icons.receipt_long_rounded,
+                        label: 'Activity',
+                        isDark: isDark,
+                      ),
+                      _buildVoiceCenterButton(isDark),
+                      _buildNavItem(
+                        index: 2,
+                        icon: Icons.pie_chart_outline_rounded,
+                        selectedIcon: Icons.pie_chart_rounded,
+                        label: 'Analytics',
+                        isDark: isDark,
+                      ),
+                      _buildNavItem(
+                        index: 3,
+                        icon: Icons.account_balance_outlined,
+                        selectedIcon: Icons.account_balance_rounded,
+                        label: 'Accounts',
+                        isDark: isDark,
+                      ),
                     ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(34),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF14201C).withValues(alpha: 0.78)
-                              : Colors.white.withValues(alpha: 0.82),
-                          borderRadius: BorderRadius.circular(34),
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF284136)
-                                      .withValues(alpha: 0.85)
-                                : Colors.white.withValues(alpha: 0.9),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildNavItem(
-                              index: 0,
-                              icon: Icons.dashboard_outlined,
-                              selectedIcon: Icons.dashboard_rounded,
-                              label: 'Home',
-                              isDark: isDark,
-                            ),
-                            _buildNavItem(
-                              index: 1,
-                              icon: Icons.receipt_long_outlined,
-                              selectedIcon: Icons.receipt_long_rounded,
-                              label: 'Activity',
-                              isDark: isDark,
-                            ),
-                            _buildVoiceCenterButton(isDark),
-                            _buildNavItem(
-                              index: 2,
-                              icon: Icons.pie_chart_outline_rounded,
-                              selectedIcon: Icons.pie_chart_rounded,
-                              label: 'Analytics',
-                              isDark: isDark,
-                            ),
-                            _buildNavItem(
-                              index: 3,
-                              icon: Icons.account_balance_outlined,
-                              selectedIcon: Icons.account_balance_rounded,
-                              label: 'Accounts',
-                              isDark: isDark,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ),
@@ -810,8 +587,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   Expanded(
                     child: Text(
                       isVerifying
-                          ? 'Verifying AI Model Pack...'
-                          : 'Downloading AI Model Pack ($pct%)',
+                          ? 'Verifying voice model…'
+                          : 'Downloading voice model · $pct%',
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: FontWeight.w600,
                         color: isDark ? AppColors.darkText : AppColors.gray900,
@@ -822,7 +599,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'View in Settings',
+                    'Details',
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.emerald600,
                       fontWeight: FontWeight.w600,
@@ -866,73 +643,36 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _buildVoiceRailButton(bool isDark) {
+    final color = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     return Tooltip(
-      message: 'AI Voice Transaction Journaling',
+      message: 'Log by voice',
       child: Container(
         key: WalkthroughKeys.voiceFabKey,
         child: InkWell(
           key: const Key('dashboard_voice_entry_fab'),
           mouseCursor: SystemMouseCursors.click,
           onTap: _handleVoiceFabTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppBorderRadius.smallBorder,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.xs,
-            ),
+            padding: const EdgeInsets.all(AppSpacing.xs),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  height: 38,
-                  width: 38,
+                  height: 32,
+                  width: 56,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF34D399),
-                        Color(0xFF10B981),
-                        Color(0xFF059669),
-                        Color(0xFF047857),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: isDark ? const Color(0xFF6EE7B7) : Colors.white,
-                      width: 2.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF10B981)
-                            .withValues(alpha: isDark ? 0.55 : 0.40),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    color: isDark
+                        ? AppColors.darkSurfaceElevated
+                        : AppColors.gray100,
+                    borderRadius: AppBorderRadius.pillBorder,
                   ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/icon/ai_voice_icon.jpg',
-                      width: 38,
-                      height: 38,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.mic_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
+                  child: Icon(Icons.mic_none_rounded, color: color, size: 20),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Voice',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.emerald300 : AppColors.emerald800,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10,
-                  ),
+                  style: AppTypography.labelSmall.copyWith(color: color),
                 ),
               ],
             ),
@@ -943,6 +683,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _buildNavigationRail(bool isDark) {
+    final selected = isDark ? AppColors.darkText : AppColors.gray900;
+    final unselected = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     return NavigationRail(
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
       selectedIndex: _selectedIndex,
@@ -952,56 +694,29 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       groupAlignment: -0.85,
       leading: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.sm,
+          top: AppSpacing.md,
           bottom: AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: AppBorderRadius.smallBorder,
-              child: Image.asset(
-                'assets/icon/app_icon.jpeg',
-                width: 32,
-                height: 32,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald500.withValues(alpha: 0.15),
-                    borderRadius: AppBorderRadius.smallBorder,
-                  ),
-                  child: const Icon(
-                    Icons.account_balance_wallet_rounded,
-                    color: AppColors.emerald600,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
+            const CashflowMark(size: 32),
+            const SizedBox(height: AppSpacing.lg),
             _buildVoiceRailButton(isDark),
           ],
         ),
       ),
-      selectedIconTheme: IconThemeData(
-        color: isDark ? AppColors.emerald400 : AppColors.emerald800,
-        size: 24,
-      ),
-      unselectedIconTheme: IconThemeData(
-        color: isDark ? AppColors.gray400 : AppColors.gray500,
-        size: 24,
-      ),
+      selectedIconTheme: IconThemeData(color: selected, size: 20),
+      unselectedIconTheme: IconThemeData(color: unselected, size: 20),
       selectedLabelTextStyle: AppTypography.labelSmall.copyWith(
-        color: isDark ? AppColors.emerald400 : AppColors.emerald800,
-        fontWeight: FontWeight.bold,
+        color: selected,
       ),
       unselectedLabelTextStyle: AppTypography.labelSmall.copyWith(
-        color: isDark ? AppColors.gray400 : AppColors.gray500,
+        color: unselected,
       ),
       indicatorColor: isDark
-          ? AppColors.emerald900.withValues(alpha: 0.5)
-          : AppColors.emerald100,
+          ? AppColors.darkSurfaceElevated
+          : AppColors.emerald50,
       destinations: const [
         NavigationRailDestination(
           icon: KeyedSubtree(
@@ -1051,100 +766,67 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  /// Voice sits in the middle of the bar as an action, drawn like the tabs
+  /// around it on a raised neutral pill so it reads as "do", not "go to".
   Widget _buildVoiceCenterButton(bool isDark) {
+    final color = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
     return Expanded(
       child: Tooltip(
-        message: 'AI Voice Transaction Journaling',
+        message: 'Log by voice',
         child: Container(
           key: WalkthroughKeys.voiceFabKey,
           child: InkWell(
             key: const Key('dashboard_voice_entry_fab'),
             mouseCursor: SystemMouseCursors.click,
             onTap: _handleVoiceFabTap,
-            borderRadius: BorderRadius.circular(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  height: 42,
-                  width: 42,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? const [
-                              Color(0xFF34D399),
-                              Color(0xFF10B981),
-                              Color(0xFF059669),
-                              Color(0xFF047857),
-                            ]
-                          : const [
-                              Color(0xFF34D399),
-                              Color(0xFF10B981),
-                              Color(0xFF059669),
-                              Color(0xFF047857),
-                            ],
-                    ),
-                    border: Border.all(
-                      color: isDark ? const Color(0xFF6EE7B7) : Colors.white,
-                      width: 2.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF10B981)
-                            .withValues(alpha: isDark ? 0.55 : 0.40),
-                        blurRadius: 12,
-                        spreadRadius: 1,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/icon/ai_voice_icon.jpg',
-                      width: 42,
-                      height: 42,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          const Icon(
-                            Icons.mic_rounded,
-                            color: Colors.white,
-                            size: 21,
-                          ),
-                          Positioned(
-                            top: 3,
-                            right: 3,
-                            child: Icon(
-                              Icons.auto_awesome,
-                              color: Colors.amber.shade300,
-                              size: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Voice',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isDark ? AppColors.emerald300 : AppColors.emerald800,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ],
+            borderRadius: AppBorderRadius.smallBorder,
+            child: _navItemBody(
+              icon: Icons.mic_none_rounded,
+              label: 'Voice',
+              color: color,
+              pillColor: isDark
+                  ? AppColors.darkSurfaceElevated
+                  : AppColors.gray100,
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _navItemBody({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color pillColor,
+    FontWeight weight = FontWeight.w400,
+  }) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          height: 28,
+          width: 52,
+          decoration: BoxDecoration(
+            color: pillColor,
+            borderRadius: AppBorderRadius.pillBorder,
+          ),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          label,
+          style: AppTypography.labelSmall.copyWith(
+            color: color,
+            fontWeight: weight,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 
@@ -1156,9 +838,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     required bool isDark,
   }) {
     final isSelected = _selectedIndex == index;
-    final primaryColor = isDark ? AppColors.emerald300 : AppColors.emerald800;
-    final unselectedColor = isDark ? AppColors.gray400 : AppColors.gray500;
-    final color = isSelected ? primaryColor : unselectedColor;
+    final color = isSelected
+        ? (isDark ? AppColors.emerald400 : AppColors.emerald700)
+        : (isDark ? AppColors.darkTextSecondary : AppColors.gray600);
 
     return Expanded(
       child: Material(
@@ -1167,43 +849,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           key: Key('nav_item_$index'),
           mouseCursor: SystemMouseCursors.click,
           onTap: () => _onItemTapped(index),
-          borderRadius: BorderRadius.circular(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (isDark
-                            ? AppColors.emerald900.withValues(alpha: 0.5)
-                            : AppColors.emerald100)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  isSelected ? selectedIcon : icon,
-                  color: color,
-                  size: 21,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: AppTypography.labelSmall.copyWith(
-                  color: color,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 10.5,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          borderRadius: AppBorderRadius.smallBorder,
+          child: _navItemBody(
+            icon: isSelected ? selectedIcon : icon,
+            label: label,
+            color: color,
+            pillColor: isSelected
+                ? (isDark ? AppColors.darkSurfaceElevated : AppColors.emerald50)
+                : Colors.transparent,
+            weight: isSelected ? FontWeight.w500 : FontWeight.w400,
           ),
         ),
       ),

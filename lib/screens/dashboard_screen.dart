@@ -11,6 +11,7 @@ import '../models/goal_model.dart';
 import '../models/salary_cycle.dart';
 import '../theme/theme_constants.dart';
 import '../components/custom_card.dart';
+import '../components/ledger_marks.dart';
 import '../components/custom_input.dart';
 import '../components/category_badge.dart';
 import '../components/choice_picker_field.dart';
@@ -244,7 +245,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 AppSpacing.lg,
                 AppSpacing.md,
                 AppSpacing.lg,
-                100,
+                AppSpacing.xxxl,
               ),
               children: [
                 // UNREVIEWED SMS TRANSACTIONS BANNER
@@ -252,27 +253,26 @@ class _DashboardScreenState extends State<DashboardScreen>
 
                 // 1. HERO USABLE BALANCE CARD
                 _buildHeroBalanceCard(isDark),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
 
                 // 2. QUICK ACTIONS BAR
                 _buildQuickActions(isDark),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxxl),
 
                 // 3. MONTHLY BUDGET PACE SNAPSHOT
                 _buildBudgetSnapshotCard(isDark),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxxl),
 
                 // 4. SINKING FUNDS / GOALS SNAPSHOT
                 _buildGoalsSection(isDark),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxxl),
 
                 // 5. ACCOUNTS OVERVIEW
                 _buildAccountsSection(isDark),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxxl),
 
                 // 6. RECENT TRANSACTIONS
                 _buildRecentTransactionsSection(isDark),
-                const SizedBox(height: AppSpacing.huge),
               ],
             );
           }
@@ -295,9 +295,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _buildHeroBalanceCard(isDark),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.md),
                         _buildQuickActions(isDark),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.xxl),
                         _buildBudgetSnapshotCard(isDark),
                       ],
                     ),
@@ -325,53 +325,39 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // --- HERO USABLE BALANCE CARD ---
+  // --- HERO: SAFE-TO-SPEND, SET AS A LEDGER SUM ---
   Widget _buildHeroBalanceCard(bool isDark) {
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final hairline = isDark ? AppColors.darkBorder : AppColors.gray200;
+
     return Container(
       key: WalkthroughKeys.balanceCardKey,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color(0xFF064E3B), // Deep Emerald
-            Color(0xFF047857), // Vivid Emerald
-            Color(0xFF0D9488), // Teal Accent
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppBorderRadius.xlargeBorder,
-        boxShadow: [AppShadows.cardGlow],
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.white,
+        borderRadius: AppBorderRadius.largeBorder,
+        border: Border.all(color: hairline),
+        boxShadow: isDark ? null : const [AppShadows.subtle],
       ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row: Label & Privacy Icon
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(
-                        'Safe-to-Spend Balance',
-                        style: AppTypography.labelMedium.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontWeight: FontWeight.w600,
+                        'Safe-to-spend',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: secondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -379,100 +365,83 @@ class _DashboardScreenState extends State<DashboardScreen>
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Tooltip(
-                      message: 'After goal sinking funds; budgets remain tracking limits',
+                      message: 'What is left in your accounts after goal locks. Budgets are tracked, not deducted.',
                       triggerMode: TooltipTriggerMode.tap,
                       child: Icon(
                         Icons.info_outline_rounded,
                         size: 16,
-                        color: Colors.white.withValues(alpha: 0.75),
+                        color: secondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
               IconButton(
                 key: WalkthroughKeys.privacyToggleKey,
                 icon: Icon(
                   _isPrivate
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                  color: Colors.white.withValues(alpha: 0.85),
-                  size: 20,
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: secondary,
+                  size: 18,
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                visualDensity: VisualDensity.compact,
                 onPressed: _togglePrivacy,
-                tooltip: _isPrivate ? 'Show Balance' : 'Hide Balance',
+                tooltip: _isPrivate ? 'Show balance' : 'Hide balance',
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // Main Balance Display
-          Text(
-            AppFormatters.currency(_usableBalance, isPrivate: _isPrivate),
-            style: AppTypography.displayLarge.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Formula Pills Row
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.18),
-              borderRadius: AppBorderRadius.mediumBorder,
-            ),
-            child: Row(
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _buildFormulaPill(
-                    'Physical',
-                    AppFormatters.compactCurrency(
-                      _totalBalance,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    AppFormatters.currency(
+                      _usableBalance,
                       isPrivate: _isPrivate,
                     ),
-                    Colors.white,
-                    Icons.account_balance_rounded,
-                  ),
-                ),
-                const Text(
-                  '-',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                Expanded(
-                  child: _buildFormulaPill(
-                    'Locked',
-                    AppFormatters.compactCurrency(
-                      _lockedAmount,
-                      isPrivate: _isPrivate,
+                    style: AppTypography.displayLarge.copyWith(
+                      fontSize: 40,
+                      height: 1.1,
+                      letterSpacing: -0.8,
+                      color: text,
                     ),
-                    const Color(0xFFFDE68A), // Light amber
-                    Icons.lock_clock_rounded,
                   ),
                 ),
-                Container(height: 28, width: 1, color: Colors.white24),
-                Expanded(
-                  child: _buildFormulaPill(
-                    'Budget cap',
-                    AppFormatters.compactCurrency(
-                      _totalBudgetLimit,
-                      isPrivate: _isPrivate,
-                    ),
-                    const Color(0xFF93C5FD), // Light blue
-                    Icons.pie_chart_rounded,
+                const SizedBox(height: AppSpacing.sm),
+                const DoubleRule(width: 40, color: AppColors.emerald600),
+                const SizedBox(height: AppSpacing.xl),
+                _buildLedgerLine(
+                  'In your accounts',
+                  AppFormatters.compactCurrency(
+                    _totalBalance,
+                    isPrivate: _isPrivate,
                   ),
+                  isDark,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _buildLedgerLine(
+                  'Locked for goals',
+                  '− ${AppFormatters.compactCurrency(_lockedAmount, isPrivate: _isPrivate)}',
+                  isDark,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Divider(height: 1, color: hairline),
+                ),
+                _buildLedgerLine(
+                  'Budget cap this cycle',
+                  AppFormatters.compactCurrency(
+                    _totalBudgetLimit,
+                    isPrivate: _isPrivate,
+                  ),
+                  isDark,
+                  muted: true,
                 ),
               ],
             ),
@@ -482,172 +451,88 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  Widget _buildFormulaPill(
+  Widget _buildLedgerLine(
     String label,
     String amount,
-    Color color,
-    IconData icon, {
-    String? tooltip,
+    bool isDark, {
+    bool muted = false,
   }) {
-    final pill = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 12, color: color.withValues(alpha: 0.8)),
-              const SizedBox(width: 3),
-              Text(
-                label,
-                style: AppTypography.labelSmall.copyWith(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 10,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            amount,
-            maxLines: 1,
-            style: AppTypography.labelMedium.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (tooltip != null) {
-      return Tooltip(
-        message: tooltip,
-        triggerMode: TooltipTriggerMode.tap,
-        child: pill,
-      );
-    }
-    return pill;
-  }
-
-  // --- QUICK ACTIONS BAR ---
-  Widget _buildQuickActions(bool isDark) {
+    final labelColor = muted
+        ? (isDark ? AppColors.darkTextSecondary : AppColors.gray500)
+        : (isDark ? AppColors.darkTextSecondary : AppColors.gray600);
+    final amountColor = muted
+        ? labelColor
+        : (isDark ? AppColors.darkText : AppColors.gray900);
     return Row(
       children: [
         Expanded(
-          child: _buildActionButton(
-            key: const Key('dashboard_log_transaction_action'),
-            label: 'Log Transaction',
-            icon: Icons.add_circle_rounded,
-            color: AppColors.emerald600,
-            isDark: isDark,
-            onTap: () => _showTransactionSheet(context),
+          child: Text(
+            label,
+            style: AppTypography.bodyMedium.copyWith(color: labelColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _buildActionButton(
-            key: const Key('dashboard_lock_goal_action'),
-            label: 'Goals',
-            icon: Icons.savings_rounded,
-            color: AppColors.warning,
-            isDark: isDark,
-            onTap: () {
-              if (widget.onNavigateTab != null) {
-                widget.onNavigateTab!(3, subTabIndex: 2);
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const AccountsScreen(initialTabIndex: 2),
-                  ),
-                );
-              }
-            },
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _buildActionButton(
-            key: const Key('dashboard_add_budget_action'),
-            label: 'Budgets',
-            icon: Icons.pie_chart_outline_rounded,
-            color: AppColors.info,
-            isDark: isDark,
-            onTap: () {
-              if (widget.onNavigateTab != null) {
-                widget.onNavigateTab!(3, subTabIndex: 1);
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const AccountsScreen(initialTabIndex: 1),
-                  ),
-                );
-              }
-            },
+        Text(
+          amount,
+          style: AppTypography.bodyMedium.copyWith(
+            color: amountColor,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildActionButton({
-    Key? key,
-    required String label,
-    required IconData icon,
-    required Color color,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      key: key,
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: AppBorderRadius.mediumBorder,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-            horizontal: AppSpacing.sm,
+  // --- QUICK ACTIONS: one primary, two quiet shortcuts ---
+  Widget _buildQuickActions(bool isDark) {
+    void openAccountsTab(int sub) {
+      if (widget.onNavigateTab != null) {
+        widget.onNavigateTab!(3, subTabIndex: sub);
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AccountsScreen(initialTabIndex: sub),
           ),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.white,
-            borderRadius: AppBorderRadius.mediumBorder,
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.gray200,
-              width: 1,
-            ),
-            boxShadow: isDark ? [] : [AppShadows.subtle],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.xs + 2),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label,
-                style: AppTypography.labelSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.darkText : AppColors.gray800,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+        );
+      }
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: FilledButton.icon(
+            key: const Key('dashboard_log_transaction_action'),
+            onPressed: () => _showTransactionSheet(context),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Log transaction'),
           ),
         ),
-      ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: OutlinedButton(
+            key: const Key('dashboard_lock_goal_action'),
+            onPressed: () => openAccountsTab(2),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            ),
+            child: const Text('Goals'),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: OutlinedButton(
+            key: const Key('dashboard_add_budget_action'),
+            onPressed: () => openAccountsTab(1),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            ),
+            child: const Text('Budgets'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -804,6 +689,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     final cycle = SalaryCycle.resolve(salaryDay: _salaryDay);
     final daysLeft = cycle.daysLeftInCycle;
     final perDayLeft = daysLeft > 0 ? (remainingBudget / daysLeft) : 0.0;
+    final cycleDays = cycle.nextCycleStart.difference(cycle.cycleStart).inDays;
+    final timeFraction = cycleDays > 0
+        ? ((cycleDays - daysLeft) / cycleDays).clamp(0.0, 1.0)
+        : 0.0;
+    final isOver = progress > 1.0;
+    final isAhead = !isOver && progress > timeFraction + 0.05;
+
+    final text = isDark ? AppColors.darkText : AppColors.gray900;
+    final secondary = isDark ? AppColors.darkTextSecondary : AppColors.gray600;
+    final track = isDark ? AppColors.darkSurfaceElevated : AppColors.gray100;
+    final fill = isOver
+        ? AppColors.danger
+        : (isDark ? AppColors.emerald400 : AppColors.emerald700);
 
     return CustomCard(
       onTap: () {
@@ -822,161 +720,120 @@ class _DashboardScreenState extends State<DashboardScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald500.withValues(alpha: 0.12),
-                        borderRadius: AppBorderRadius.smallBorder,
-                      ),
-                      child: const Icon(
-                        Icons.donut_large_rounded,
-                        color: AppColors.emerald600,
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        'Monthly Budget Pace',
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Monthly budget pace',
+                  style: AppTypography.titleMedium.copyWith(color: text),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Details',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.emerald600,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.emerald600,
-                  ),
-                ],
+              Icon(Icons.chevron_right_rounded, size: 18, color: secondary),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Spent so far',
+            style: AppTypography.bodySmall.copyWith(color: secondary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                AppFormatters.currency(
+                  _totalSpentThisMonth,
+                  isPrivate: _isPrivate,
+                ),
+                style: AppTypography.headlineMedium.copyWith(
+                  color: isOver ? AppColors.danger : text,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  'of ${AppFormatters.compactCurrency(_totalBudgetLimit, isPrivate: _isPrivate)}',
+                  style: AppTypography.bodyMedium.copyWith(color: secondary),
+                ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Progress Bar
-          ClipRRect(
-            borderRadius: AppBorderRadius.pillBorder,
-            child: LinearProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
-              minHeight: 10,
-              backgroundColor: isDark
-                  ? AppColors.darkBorder
-                  : AppColors.gray200,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                progress > 1.0 ? AppColors.danger : AppColors.emerald600,
-              ),
+          // Pace bar: spend against a tick for how far through the cycle we are.
+          SizedBox(
+            height: 16,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final w = c.maxWidth;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 4,
+                      height: 8,
+                      child: ClipRRect(
+                        borderRadius: AppBorderRadius.pillBorder,
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          minHeight: 8,
+                          backgroundColor: track,
+                          valueColor: AlwaysStoppedAnimation<Color>(fill),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: (w * timeFraction - 1).clamp(0.0, w - 2),
+                      top: 0,
+                      bottom: 0,
+                      width: 2,
+                      child: Tooltip(
+                        message:
+                            'Today, day ${cycleDays - daysLeft} of $cycleDays',
+                        child: ColoredBox(color: text),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // Metrics Breakdown
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Spent so far',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    Text(
-                      AppFormatters.currency(
-                        _totalSpentThisMonth,
-                        isPrivate: _isPrivate,
-                      ),
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: progress > 1.0
-                            ? AppColors.danger
-                            : (isDark ? AppColors.darkText : AppColors.gray900),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'Remaining',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: isDark ? AppColors.gray400 : AppColors.gray600,
-                      ),
-                    ),
-                    Text(
-                      '${AppFormatters.compactCurrency(remainingBudget, isPrivate: _isPrivate)} left of ${AppFormatters.compactCurrency(_totalBudgetLimit, isPrivate: _isPrivate)}',
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.emerald600,
-                      ),
-                      textAlign: TextAlign.end,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: AppSpacing.xs,
+          Row(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.schedule_rounded,
-                    size: 13,
-                    color: isDark ? AppColors.gray400 : AppColors.gray600,
+              Expanded(
+                child: Text(
+                  '${AppFormatters.compactCurrency(remainingBudget, isPrivate: _isPrivate)} left of ${AppFormatters.compactCurrency(_totalBudgetLimit, isPrivate: _isPrivate)}',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: text,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '$daysLeft days left',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.gray400 : AppColors.gray600,
-                    ),
-                  ),
-                ],
+                ),
               ),
               Text(
-                '${AppFormatters.compactCurrency(perDayLeft, isPrivate: _isPrivate)}/day pace',
-                style: AppTypography.labelSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.gray400 : AppColors.gray600,
-                ),
+                '$daysLeft days left · ${AppFormatters.compactCurrency(perDayLeft, isPrivate: _isPrivate)}/day',
+                style: AppTypography.bodySmall.copyWith(color: secondary),
               ),
             ],
           ),
+          if (isAhead) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Spending ahead of the cycle',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.warning),
+            ),
+          ],
           if (_totalBudgetLimit > 0) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.lg),
+            Divider(
+              height: 1,
+              color: isDark ? AppColors.darkBorder : AppColors.gray200,
+            ),
+            const SizedBox(height: AppSpacing.md),
             Tooltip(
               message: _isPrivate
                   ? (isFullyFunded
@@ -986,80 +843,44 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ? 'Usable cash covers remaining budget with $slackFormatted slack'
                         : 'Remaining budget exceeds usable cash by $slackFormatted'),
               triggerMode: TooltipTriggerMode.tap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs + 2,
-                ),
-                decoration: BoxDecoration(
-                  color: isFullyFunded
-                      ? (isDark
-                            ? AppColors.emerald700.withValues(alpha: 0.15)
-                            : AppColors.emerald50.withValues(alpha: 0.8))
-                      : (isDark
-                            ? AppColors.danger.withValues(alpha: 0.15)
-                            : const Color(0xFFFEF2F2)),
-                  borderRadius: AppBorderRadius.smallBorder,
-                  border: Border.all(
-                    color: isFullyFunded
-                        ? AppColors.emerald500.withValues(
-                            alpha: isDark ? 0.3 : 0.25,
-                          )
-                        : AppColors.danger.withValues(
-                            alpha: isDark ? 0.3 : 0.25,
-                          ),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isFullyFunded
-                              ? Icons.shield_outlined
-                              : Icons.warning_amber_rounded,
-                          size: 14,
-                          color: isFullyFunded
-                              ? AppColors.emerald600
-                              : AppColors.danger,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Liquidity Coverage',
-                          style: AppTypography.labelSmall.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.darkText
-                                : AppColors.gray800,
-                          ),
-                        ),
-                      ],
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: isFullyFunded
+                          ? AppColors.success
+                          : AppColors.danger,
+                      shape: BoxShape.circle,
                     ),
-                    Flexible(
-                      child: Text(
-                        _isPrivate
-                            ? (isFullyFunded
-                                  ? 'Fully funded (••••)'
-                                  : 'Underfunded (••••)')
-                            : (isFullyFunded
-                                  ? '100% funded (+$slackFormatted slack)'
-                                  : 'Underfunded (-$slackFormatted gap)'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: AppTypography.labelSmall.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isFullyFunded
-                              ? AppColors.emerald600
-                              : AppColors.danger,
-                        ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'Liquidity coverage',
+                    style: AppTypography.bodySmall.copyWith(color: secondary),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    flex: 3,
+                    child: Text(
+                      _isPrivate
+                          ? (isFullyFunded
+                                ? 'Fully funded (••••)'
+                                : 'Underfunded (••••)')
+                          : (isFullyFunded
+                                ? 'Fully funded, $slackFormatted spare'
+                                : 'Short by $slackFormatted'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: isFullyFunded ? text : AppColors.danger,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
