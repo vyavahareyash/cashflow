@@ -88,7 +88,6 @@ class _CycleSettingsSectionState extends State<CycleSettingsSection> {
           content: Text(
             'Salary payday set to ${_formatDayOrdinal(clamped)} of the month',
           ),
-          backgroundColor: AppColors.emerald700,
           duration: const Duration(seconds: 2),
         ),
       );

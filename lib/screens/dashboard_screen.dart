@@ -426,7 +426,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _buildLedgerLine(
-                  'Locked for goals',
+                  'Locked funds',
                   '− ${AppFormatters.compactCurrency(_lockedAmount, isPrivate: _isPrivate)}',
                   isDark,
                 ),
@@ -1580,7 +1580,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     value: goal.id!,
                                     label: goal.name,
                                     subtitle:
-                                        '₹${goal.currentSaved.toStringAsFixed(0)} / ₹${goal.totalTarget.toStringAsFixed(0)}',
+                                        '${AppFormatters.currency(goal.currentSaved, hideDecimals: true)} / ${AppFormatters.currency(goal.totalTarget, hideDecimals: true)}',
                                     icon: Icons.savings_rounded,
                                   ),
                                 )
@@ -1615,8 +1615,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                             initialValue: selectedAccountId,
                             items: eligibleAccounts.map((acc) {
                               final balanceText = acc.isCreditCard
-                                  ? 'Due: ₹${(acc.balance < 0 ? 0.0 : acc.balance).toStringAsFixed(0)}'
-                                  : '₹${acc.balance.toStringAsFixed(0)}';
+                                  ? 'Due: ${AppFormatters.currency((acc.balance < 0 ? 0.0 : acc.balance), hideDecimals: true)}'
+                                  : AppFormatters.currency(
+                                      acc.balance,
+                                      hideDecimals: true,
+                                    );
                               return AppChoiceItem<int>(
                                 value: acc.id!,
                                 label: acc.name,
@@ -1762,8 +1765,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                                         (acc) => AppChoiceItem<int>(
                                           value: acc.id!,
                                           label: acc.name,
-                                          subtitle:
-                                              '₹${acc.balance.toStringAsFixed(0)}',
+                                          subtitle: AppFormatters.currency(
+                                            acc.balance,
+                                            hideDecimals: true,
+                                          ),
                                           icon: Icons
                                               .account_balance_wallet_rounded,
                                         ),
@@ -1805,8 +1810,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                                     (acc) => AppChoiceItem<int>(
                                       value: acc.id!,
                                       label: acc.name,
-                                      subtitle:
-                                          '₹${acc.balance.toStringAsFixed(0)}',
+                                      subtitle: AppFormatters.currency(
+                                        acc.balance,
+                                        hideDecimals: true,
+                                      ),
                                       icon:
                                           Icons.account_balance_wallet_rounded,
                                     ),

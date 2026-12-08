@@ -531,7 +531,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final creditAccounts = _accounts.where((a) => a.isCreditCard).toList();
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: Text(
                 _selectedTab == 1

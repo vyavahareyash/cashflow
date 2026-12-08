@@ -18,7 +18,7 @@ void main() {
       // 2. Verify Hero Balance Card & Formula Structure
       expect(find.text('Safe-to-spend'), findsOneWidget);
       expect(find.text('In your accounts'), findsOneWidget);
-      expect(find.text('Locked for goals'), findsOneWidget);
+      expect(find.text('Locked funds'), findsOneWidget);
       expect(find.text('Budget cap this cycle'), findsOneWidget);
 
       // 3. Verify Budget Pace & Section Headers

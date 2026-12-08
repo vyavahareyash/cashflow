@@ -195,7 +195,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: const Text(
                 'Spending analytics',
@@ -943,16 +943,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   color: _muted(isDark),
                                   strokeWidth: 1,
                                   dashArray: [4, 4],
-                                  label: HorizontalLineLabel(
-                                    show: true,
-                                    alignment: Alignment.topLeft,
-                                    padding: const EdgeInsets.only(
-                                      right: AppSpacing.xs,
-                                      bottom: AppSpacing.xxs,
-                                    ),
-                                    style: axisStyle,
-                                    labelResolver: (line) => 'Budget',
-                                  ),
                                 ),
                               ]
                             : [],

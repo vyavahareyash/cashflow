@@ -168,8 +168,8 @@ class _VoiceTransactionStagingSheetState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emerald700,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: () {
                 final parsed = double.tryParse(controller.text.trim());
@@ -460,8 +460,8 @@ class _VoiceTransactionStagingSheetState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emerald700,
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               onPressed: () =>
                   Navigator.of(dialogCtx).pop(controller.text.trim()),

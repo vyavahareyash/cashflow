@@ -71,7 +71,7 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
         key: const Key('settings_review_concepts_tile'),
         icon: Icons.lightbulb_outline_rounded,
         title: 'Review core concepts',
-        subtitle: 'Safe-to-Spend, Virtual Goal Locks & Payday Cycle Pacing',
+        subtitle: 'Safe-to-Spend, virtual goal locks & payday cycle pacing',
         onTap: () {
           unawaited(WalkthroughController.instance.startConceptReview(context));
         },

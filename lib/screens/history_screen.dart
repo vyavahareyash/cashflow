@@ -1538,7 +1538,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     ];
 
     return Scaffold(
-      appBar: Navigator.canPop(context)
+      appBar: (Scaffold.maybeOf(context) == null && Navigator.canPop(context))
           ? AppBar(
               title: const Text(
                 'Activity ledger',

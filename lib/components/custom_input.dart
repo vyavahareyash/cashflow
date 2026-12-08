@@ -70,10 +70,23 @@ class CustomInputField extends StatelessWidget {
             fillColor: fillColor,
             hintText: hint,
             hintStyle: AppTypography.bodyMedium.copyWith(color: hintColor),
-            prefixText: prefixText,
-            prefixStyle: AppTypography.bodyLarge.copyWith(color: secondary),
+            // prefixText only shows while focused; a prefix widget is always visible.
             prefixIcon: prefixIcon != null
                 ? Icon(prefixIcon, color: secondary, size: 18)
+                : prefixText != null
+                ? Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.md,
+                      right: AppSpacing.xs,
+                    ),
+                    child: Text(
+                      prefixText!,
+                      style: AppTypography.bodyLarge.copyWith(color: secondary),
+                    ),
+                  )
+                : null,
+            prefixIconConstraints: prefixIcon == null && prefixText != null
+                ? const BoxConstraints(minWidth: 0, minHeight: 0)
                 : null,
             suffixIcon: suffixIcon,
             border: OutlineInputBorder(

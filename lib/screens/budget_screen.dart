@@ -676,6 +676,15 @@ class _BudgetScreenState extends State<BudgetScreen> {
     SalaryCycle cycle,
   ) {
     final isOver = totalProgress > 1.0;
+    final overCount = _categories.where((c) {
+      final cap = c.monthlyBudget ?? 0;
+      return cap > 0 && (_spending[c.id] ?? 0) > cap;
+    }).length;
+    final status = isOver
+        ? 'Over budget'
+        : overCount > 0
+        ? '$overCount over budget'
+        : 'On track';
     final emerald = isDark ? AppColors.emerald400 : AppColors.emerald700;
 
     return Container(
@@ -699,9 +708,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
               ),
               const Spacer(),
               Text(
-                isOver ? 'Over budget' : 'On track',
+                status,
                 style: AppTypography.bodySmall.copyWith(
-                  color: isOver ? AppColors.danger : _secondary(isDark),
+                  color: isOver || overCount > 0
+                      ? AppColors.danger
+                      : _secondary(isDark),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -713,7 +724,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             style: AppTypography.displayLarge.copyWith(color: _text(isDark)),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const DoubleRule(),
+          const DoubleRule(width: 40, color: AppColors.emerald600),
           const SizedBox(height: AppSpacing.lg),
 
           ClipRRect(

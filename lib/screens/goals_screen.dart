@@ -970,7 +970,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ScaffoldMessenger.of(parentContext).showSnackBar(
                             const SnackBar(
                               content: Text('Goal transaction updated'),
-                              backgroundColor: AppColors.emerald700,
                             ),
                           );
                         } catch (e) {
@@ -984,7 +983,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         }
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.emerald700,
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.md,
                         ),
@@ -1070,10 +1068,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         await onDeleted();
         if (!parentContext.mounted) return;
         ScaffoldMessenger.of(parentContext).showSnackBar(
-          const SnackBar(
-            content: Text('Goal transaction deleted'),
-            backgroundColor: AppColors.emerald700,
-          ),
+          const SnackBar(content: Text('Goal transaction deleted')),
         );
       } catch (e) {
         if (!parentContext.mounted) return;
@@ -1172,7 +1167,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           return AppChoiceItem<int>(
                             value: acc.id!,
                             label: acc.name,
-                            subtitle: 'Available: ₹${avail.toStringAsFixed(0)}',
+                            subtitle:
+                                'Available: ${AppFormatters.currency(avail, hideDecimals: true)}',
                             icon: Icons.account_balance_rounded,
                           );
                         }).toList(),
@@ -1242,8 +1238,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimary,
                             shape: const RoundedRectangleBorder(
                               borderRadius: AppBorderRadius.smallBorder,
                             ),
@@ -1936,8 +1936,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                                   }
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.emerald700,
-                            foregroundColor: Colors.white,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimary,
                             disabledBackgroundColor: isDark
                                 ? AppColors.gray800
                                 : AppColors.gray300,
